@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 650" preserveAspectRatio="none">
+  <defs>
+    <path id="fir" d="M0 0 3 23 9 36 4 33 6 45 14 61 5 55 10 72 19 86 9 80 4 74 10 95 21 114 12 109 5 102 16 127 27 141 15 136 5 124 16 153 31 169 25 168 12 161 7 154 17 179 27 191 36 198 21 195 8 183 14 200 25 213 40 223 26 222 13 212 7 206 17 228 29 241 45 251 30 249 11 236 19 251 32 267 49 279 32 275 12 259 6 250 7 300H-6L-5 249 -16 262 -35 274 -47 276 -26 260 -16 247 -9 231 -32 247 -44 247 -25 232 -17 222 -7 198 -22 213 -39 220 -32 210 -21 201 -11 185 -6 172 -19 187 -34 192 -22 179 -12 159 -8 144 -20 158 -31 160 -16 143 -6 121 -15 131 -26 134 -14 116 -7 94 -13 105 -21 109 -10 87 -5 70 -12 79 -19 81 -8 58 -4 45 -13 57 -7 38 -3 23 -8 31Z"/>
+  </defs>
+  <g fill="#152f3b">
+    <use xlink:href="#fir" transform="translate(146 390) scale(.7 1)"/>
+    <use xlink:href="#fir" transform="translate(206 503) scale(.48 .63)"/>
+    <use xlink:href="#fir" transform="translate(250 569) scale(.33 .4)"/>
+    <use xlink:href="#fir" transform="translate(1310 494) scale(-.61 .7)"/>
+    <use xlink:href="#fir" transform="translate(1236 555) scale(.37 .46)"/>
+  </g>
+  <g fill="#081a27">
+    <use xlink:href="#fir" transform="translate(80 151) scale(1.62 1.95)"/>
+    <use xlink:href="#fir" transform="translate(178 472) scale(-.84 .82)"/>
+    <use xlink:href="#fir" transform="translate(224 553) scale(.44 .57)"/>
+    <use xlink:href="#fir" transform="translate(1355 243) scale(-1.35 1.6)"/>
+    <use xlink:href="#fir" transform="translate(1272 477) scale(-.76 .84)"/>
+    <use xlink:href="#fir" transform="translate(1203 579) scale(.42 .47)"/>
+    <path d="M0 506 249 641 420 650H0ZM1440 482 1324 583 1200 626 982 650H1440Z"/>
+  </g>
+</svg>

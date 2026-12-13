@@ -8,18 +8,36 @@ Digitaler Werkplatz von Kilian Pfister: [Startseite](https://misterpfister.net/)
 
 Statisches HTML, CSS und JavaScript. Keine Laufzeitpakete, externen Schriftdateien,
 Konten oder Tracking-Skripte. GitHub Pages veröffentlicht `main` aus dem Repository-
-Root. `CNAME` und die drei bestehenden URLs bleiben erhalten.
+Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 
 ## Funktionen
 
-- Startseite «Werkplatz 5 · Liquid Glass Lab»: Ein selbst geschriebenes
+- Die Startseite zeigt Winterpass, Bergsee und Viadukt als lokale Tag- und
+  Nachtbilder. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
+  Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
+  4,8 Sekunden und pausiert ausserhalb des sichtbaren Bereichs.
+- Die Panoramaansicht öffnet die Illustration im ganzen Browserfenster.
+  Ziehen oder Umschalt + Pfeiltaste verschiebt den Bildausschnitt.
+  Pfeiltasten wechseln das Motiv,
+  Escape schliesst die Ansicht. Tag und Nacht folgen dem Farbschema der
+  Website. Bei reduzierter Bewegung startet die Ansicht pausiert.
+- Der Fokusmodus unter `#focus` bietet 5, 25 und 50 Minuten. Schliessen
+  lässt die Uhr weiterlaufen. Nur Dauer, Restzeit und Endzeit liegen im
+  `sessionStorage` des Tabs. Ohne Speicherzugriff funktioniert die Uhr
+  bis zum Seitenwechsel. Es gibt keine Hintergrundbenachrichtigungen.
+- Die Lupe oder ⌘ K / Ctrl K öffnet den lokalen Projektindex. Pfeiltasten
+  wechseln zwischen Treffern, Enter öffnet den Treffer und Escape schliesst
+  den Dialog. Es werden keine Suchanfragen übertragen oder gespeichert.
+- Im Labor unterhalb der Rechnerkarten startet WebGL erst in der Nähe des
+  sichtbaren Bereichs (360 px Vorlauf, ausser bei erzwungener Stufe).
+  Ein selbst geschriebenes
   WebGL-Glasobjekt (Raymarching, kein Framework) morpht zwischen Notenskala,
   24-Stunden-Ring und Datenwürfel. Es reagiert auf Zeiger, Scrollen, Auswahl und
   Klick und hört danach ganz auf zu rendern. Im hellen Farbschema wird es zu
   Porzellan mit irisierender Glasur. Auf Handys läuft es als schmales Band, das
   beim Scrollen die drei Formen durchläuft. Auswahlknöpfe und horizontales
   Wischen halten die gewählte Form fest; vertikales Scrollen bleibt möglich.
-- Kleine Demos im Hero: Eine fiktive nächste Note verändert Schnitt und
+- Kleine Demos im Labor: Eine fiktive nächste Note verändert Schnitt und
   Glas-Skala, eine Schlafdauer verändert Bettzeit und Ring. «Look anpassen»
   öffnet Material-, Farb- und Lichtregler direkt in der Vorschau. Diese Werte
   bleiben in der Sitzung und berühren keine gespeicherten Rechnerdaten.
@@ -38,6 +56,9 @@ Root. `CNAME` und die drei bestehenden URLs bleiben erhalten.
   Ergebnis des Rechners und das Glasobjekt mit dem Tool-Symbol. Das Farbschema
   wechselt mit einer Kreisblende. Bei fehlender Unterstützung oder Reduced Motion
   bleiben es normale Links und ein sofortiger Wechsel.
+- Der Notenvergleich zeigt den gerundeten Schnitt für bis zu sechs mögliche
+  nächste Noten. Die Auswahl setzt die Simulation. Der Schlafrechner zeigt
+  für jede Schnellauswahl die Bett- oder Aufstehzeit inklusive Einschlafdauer.
 - Noten: gewichteter Schnitt, Anzeige-Rundung, Simulation und Zielplanung mit dem
   Gewicht der nächsten Note (Schnellwahl 0.5 / 1 / 2), Fächer mit Übersicht und
   Gesamtschnitt, Prüfungsnamen, Eingabe per Enter, lokale Entwürfe, Undo,
@@ -64,11 +85,11 @@ Root. `CNAME` und die drei bestehenden URLs bleiben erhalten.
   Unterstützte Formate laut dessen öffentlicher README: Raw-, Chrome- und
   Proton-CSV sowie Bitwarden JSON. Die Website nimmt keine Passwortdateien an.
 
-- Spielchischte (`/spielchischte/`): Seite zur iOS-App (elf Spiele in drei
-  Abteilungen: Knobeln, Brettspiele, Geschick), verlinkt über einen Teaser auf der Startseite, dessen Icon per View
+- Spielchischte (`/spielchischte/`): Seite zur iOS-App (21 Spiele in fünf
+  Abteilungen), verlinkt über einen Teaser auf der Startseite, dessen Icon per View
   Transition ins Seiten-Icon übergeht. Ein spielbares 3 × 3-Schiebepuzzle startet
   in der Stellung des App-Icons (ein Zug bis zur Lösung); Steine sind Buttons,
-  Pfeiltasten schieben den Nachbarn der Lücke. Status «Bald im App Store» (ohne Beta-Aufruf), dazu Looks, Support-Kontakt
+  Pfeiltasten schieben den Nachbarn der Lücke. Die Designs Klassisch, Acryl und Minimal lassen sich ohne Neustart wechseln. Status «Bald im App Store» (ohne Beta-Aufruf), dazu Looks, Support-Kontakt
   (`pfisterkiste@misterpfister.net`) und unter `/spielchischte/datenschutz/` die
   Datenschutzerklärung der App (Support- und Datenschutz-URL für den App Store).
 
@@ -78,9 +99,8 @@ Root. `CNAME` und die drei bestehenden URLs bleiben erhalten.
   («ähm der Termin ist am Dienstag, äh, nein, am Mittwoch» → «Der Termin ist am
   Mittwoch.», ein Regressionsfall der App). Die Mac/iPhone-Auswahl funktioniert
   ohne JavaScript; Reduced Motion zeigt sofort das Ergebnis. Am Schluss steht,
-  wann es kommt: iPhone im App Store, Mac als Download. Die Datenschutzsätze fassen den freigegebenen
-  Wortlaut der App zusammen; eine Datenschutzerklärung ist hier nicht
-  veröffentlicht.
+  wann es kommt: iPhone im App Store, Mac als Download. Die Datenschutzerklärung ist unter
+  `/wisperpfister/datenschutz/` und `/en/wisperpfister/privacy/` verfügbar.
 
 - Auffindbarkeit: Jede Seite trägt ein 1200 × 630-Vorschaubild (`assets/og-*.jpg`,
   `og:image` und `twitter:card`). `404.html` ersetzt die GitHub-Pages-Fehlerseite
@@ -146,6 +166,9 @@ node tests/math.test.js
 .venv/bin/python tests/interaction_review.py --axe /pfad/zu/axe.min.js
 .venv/bin/python tests/contrast_review.py
 .venv/bin/python tests/showcase_review.py
+.venv/bin/python tests/alpine_review.py
+.venv/bin/python tests/summit_review.py
+.venv/bin/python tests/cinema_review.py
 ```
 
 Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
@@ -168,7 +191,7 @@ den Rechnern auch mit gespeicherten Daten) sowie die View Transitions samt
 Richtung (`forward`/`back`); optional `--axe /pfad/zu/axe.min.js` für einen
 lokal bereitgestellten axe-core-Scan (WCAG 2.2 AA und Best Practices).
 `contrast_review.py` misst Textkontraste auf allen drei Seiten in beiden
-Farbschemas gegen jede Verlaufsfarbe. `showcase_review.py` prüft die Hero-Demos,
+Farbschemas gegen jede Verlaufsfarbe. `showcase_review.py` prüft die Labordemos,
 Look-Regler mit tatsächlicher Bildänderung, Touch-Auswahl, Formatablauf und
 unveränderte gespeicherte Rechnerdaten. Testausgaben unter `output/playwright/`
 bleiben ausserhalb von Git. Das [Prüfprotokoll](docs/REDESIGN_QA.md) trennt
@@ -185,7 +208,7 @@ Für QA und Fehlersuche lässt sich die Stufe per URL-Parameter festlegen:
 | `/?gl=force` | Live-Stufe auch bei Software-Rendering oder `saveData` |
 
 Reduced Motion gewinnt immer: Auch mit `?gl=force` gibt es dann nur ein Standbild.
-Der aktuelle Zustand steht in `.hero-visual[data-glass-state]` (`boot`,
+Der aktuelle Zustand steht in `.hero-visual[data-glass-state]` (`boot`, `waiting`,
 `compiling`, `live`, `idle`, `still`, `fallback`) und `[data-glass-tier]`;
 `HeroGL.stats` in der Browserkonsole zeigt Renderer, Frames und
 Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
@@ -195,14 +218,16 @@ Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
 | Datei | Inhalt |
 |---|---|
 | `assets/core.css` | Farb- und Masstokens, gemeinsame Komponenten, Bewegung, View Transitions (ersetzt `site.css`) |
-| `assets/home.css` | Startseite: Hero-Bühne, Schilder, Dock, Toolkarten, Projekt, Über mich |
-| `assets/hero-demo.js`, `assets/hero-demo.css` | Fiktive Hero-Demos, Material-/Lichtregler und Bedienhinweise |
+| `assets/home.css` | Startseite: Panorama, Labor, Schilder, Dock, Toolkarten, Projekt, Über mich |
+| `assets/hero-demo.js`, `assets/hero-demo.css` | Fiktive Labordemos, Material-/Lichtregler und Bedienhinweise |
 | `assets/conversion.js`, `assets/conversion.css` | Endlicher Export-/Zuordnungs-/Formatablauf mit Beispieldaten |
 | `assets/grades.css` | Notenrechner: Instrument, Diagramm, Zeilen, Planung, Übersicht, Punkte |
 | `assets/sleep.css` | Schlafrechner: Zifferblatt, Griffe, Nachtbalken, Feintuning |
 | `assets/hero-gl.js` | WebGL-Glasobjekt mit Stufen, Leerlauf-Stopp und Handy-Band |
 | `assets/motion.js` | Scroll-Reveals (mit Fallback), magnetische Buttons, Spotlight, dekorative Zähler |
 | `assets/workbench.js` | Auswahl der Startseiten-Vorschau, HUD, `benchselect`-Ereignis |
+| `assets/panorama.js`, `assets/weather.js` | Panorama, Wetteranimation und Fokus-Timer |
+| `assets/finder.js` | Zweisprachige lokale Schnellsuche |
 | `assets/theme.js` | Farbschema (gespeichert unter `misterpfister-theme`), Kreisblende |
 | `assets/transitions.js` | Erweitert die native Navigation um benannte View Transitions |
 | `assets/tool-math.js` | Reine Rechenfunktionen, inklusive Zifferblatt-Mathematik |

@@ -81,6 +81,11 @@
     play(y * n + x);
     if (!tiles.get(value).disabled) tiles.get(value).focus();
   });
+  const looks = root.querySelectorAll('[data-look]');
+  looks.forEach(button => button.addEventListener('click', () => {
+    root.dataset.style = button.dataset.look;
+    looks.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  }));
   shuffleButton.addEventListener('click', shuffle);
   render();
 })();

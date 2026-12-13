@@ -49,7 +49,7 @@ INFINITE_ANIMATIONS = "document.getAnimations().filter(a => a.effect && a.effect
 BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby], [aria-controls]')]
   .flatMap(el => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap(a => (el.getAttribute(a) || '').split(/\\s+/).filter(Boolean)))
   .filter(id => !document.getElementById(id))'''
-# Spec §8.2: every stylesheet and script is local and carries the werkplatz-5-apps5 cache bust.
+# Spec §8.2: every stylesheet and script is local and carries the alpen-3 cache bust.
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"
 # The live result of each page; decorative count-ups must refuse it (spec §4.5: result numbers never tween).
 LIVE_RESULT = {'home': '#hero-title', 'home-fallback': '#hero-title', 'grade': '#average', 'sleep': '#sleepResultTime', 'wisper': '[data-wisper-status]', 'kiste': '#kiste-title', 'privacy': 'h1', 'wisper-privacy': 'h1',
@@ -283,8 +283,11 @@ class Review:
         self.page.screenshot(path=str(OUT / name), full_page=True)
 
     def settle(self, timeout=15000):
+        if self.page.locator('.hero-visual').get_attribute('data-glass-state') == 'waiting':
+            self.page.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         # The software-renderer still frame JITs for about 750 ms after load.
         self.page.wait_for_function(SETTLED, timeout=timeout, polling=100)
+        self.page.evaluate("scrollTo({top:0,behavior:'instant'})")
         return self.page.evaluate(GLASS)
 
     def frames(self):
@@ -312,11 +315,11 @@ def run(review):
     r.check(len(example_items) == 2 and example_items[0]['login']['username'] == 'demo.01', 'Fictional format demo switches both sample records to valid JSON')
     r.check(p.locator('[data-motion-toggle]').count() == 0, 'No manual motion toggle; system preference decides')
     theme_state = "() => ({theme: document.documentElement.dataset.theme, meta: document.querySelector('meta[name=theme-color]').content, stored: localStorage.getItem('misterpfister-theme'), label: document.querySelector('[data-theme-toggle]').getAttribute('aria-label'), events: window.__themes || null})"
-    r.check(p.evaluate(theme_state) == {'theme': 'dark', 'meta': '#0B0D0F', 'stored': None, 'label': 'Helles Farbschema verwenden', 'events': None}, f'Dark default theme with its theme-color and toggle label: {p.evaluate(theme_state)}')
+    r.check(p.evaluate(theme_state) == {'theme': 'dark', 'meta': '#101E31', 'stored': None, 'label': 'Helles Farbschema verwenden', 'events': None}, f'Dark default theme with its theme-color and toggle label: {p.evaluate(theme_state)}')
     p.evaluate("window.__themes = []; document.addEventListener('themechange', event => __themes.push(event.detail.theme))")
     p.locator('[data-theme-toggle]').click()
     r.check(p.locator('html').get_attribute('data-theme') == 'light', 'Light theme toggle')
-    r.check(p.evaluate(theme_state) == {'theme': 'light', 'meta': '#F2F3EE', 'stored': 'light', 'label': 'Dunkles Farbschema verwenden', 'events': ['light']}, f'Theme toggle stores the choice, updates theme-color and announces themechange once: {p.evaluate(theme_state)}')
+    r.check(p.evaluate(theme_state) == {'theme': 'light', 'meta': '#FAF6EB', 'stored': 'light', 'label': 'Dunkles Farbschema verwenden', 'events': ['light']}, f'Theme toggle stores the choice, updates theme-color and announces themechange once: {p.evaluate(theme_state)}')
     p = r.open('sechserrechner/')
     r.check(p.locator('html').get_attribute('data-theme') == 'light', 'Theme state retained across pages')
     p.locator('[data-theme-toggle]').click()
@@ -460,7 +463,7 @@ def run(review):
         r.check(p.evaluate(HIDDEN_FOCUSABLES) == [], f'No focusable element inside aria-hidden or role=img: {name}')
         r.check(p.evaluate(BROKEN_REFS) == [], f'ARIA id references resolve: {name} {p.evaluate(BROKEN_REFS)}')
         assets = p.evaluate(ASSET_URLS)
-        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=werkplatz-5-apps5', url) for url in assets), f'Local assets with the werkplatz-5-apps5 cache bust: {name} {assets}')
+        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=alpen-3', url) for url in assets), f'Local assets with the alpen-3 cache bust: {name} {assets}')
         if name in ('grade', 'sleep', 'wisper', 'kiste', 'privacy'):
             r.check(p.evaluate("document.querySelectorAll('canvas').length === 0 && !performance.getEntriesByType('resource').some(e => /hero-gl|workbench/.test(e.name))"), f'No WebGL and no home scripts on the tool page: {name}')
         live, shown = LIVE_RESULT[name], r.text(LIVE_RESULT[name])
@@ -484,14 +487,14 @@ def run(review):
                     if name == 'home' and width in [320, 375, 402]:
                         r.check(p.locator('.main-nav a:not(.lang-link)').evaluate_all('els => els.length === 3 && els.every(el => el.checkVisibility())'), f'All three home links stay in the phone header: {width}')
                         r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, f'Direct links before 400px: {width}')
-                        r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Interactive sample and compact band keep the first tool card within 950px: {width}')
+                        r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Panorama keeps the first tool card within 950px: {width}')
                         band = p.locator('.hero-visual').bounding_box()
                         r.check(p.locator('.glass-stage').is_visible() and band and 0 < band['height'] <= 170, f'Phones keep the glass object as a band of at most 170px: {width}')
                     if width == 402:
                         if name == 'home':
                             r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, 'Direct links before 400px')
                             r.check(p.locator('.scene').is_hidden() and p.locator('.scene-dock').is_visible(), 'Phones replace spatial cards with an accessible specimen dock')
-                            r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, 'Interactive sample and compact band keep the first tool card within 950px')
+                            r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, 'Panorama keeps the first tool card within 950px')
                         if name == 'grade':
                             r.check(p.locator('.grade-grade').first.bounding_box()['y'] < 700, 'First grade in first mobile screen')
                         if name == 'sleep':
@@ -679,7 +682,7 @@ def extended(r):
     # Motion allowed: magnetic primary button, decorative count-up, format flip (all finite, text stays synchronous).
     # Switching to motion mid-page starts the load choreography; hover once the buttons have settled.
     waits(p, "[...document.querySelectorAll('.hero-actions a')].every(el => el.getAnimations().length === 0)", 3000)
-    button = p.locator('.hero-actions a').first; box = button.bounding_box()
+    button = p.locator('.hero-actions a').first; button.scroll_into_view_if_needed(); box = button.bounding_box()
     p.mouse.move(box['x'] + box['width'] * .8, box['y'] + box['height'] * .5); p.mouse.move(box['x'] + box['width'] * .95, box['y'] + box['height'] * .7)
     offset = numbers(button.evaluate("el => el.style.getPropertyValue('--mag-x') + ' ' + el.style.getPropertyValue('--mag-y')"))
     r.check(len(offset) == 2 and 0 < abs(offset[0]) <= 8 and abs(offset[1]) <= 6, f'Magnetic primary button follows the pointer within 8/6px: {offset}')
@@ -1117,8 +1120,10 @@ def home_layout(r):
     box = "s => { const b = document.querySelector(s).getBoundingClientRect(); return {left: b.left, top: b.top, right: b.right, bottom: b.bottom}; }"
     for w, h in [(1280, 720), (1366, 768), (1440, 790), (1536, 730), (1100, 700), (1024, 600), (1366, 657), (901, 1000), (1000, 1000), (1100, 1000), (1200, 1000), (1440, 1000)]:
         p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
+        r.check(p.evaluate(box, '.hero-actions')['bottom'] <= h, f'Both tool links above the fold at {w}x{h}')
+        p.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         dock, note, label = p.evaluate(box, '.scene-dock'), p.evaluate(box, '.scene-note'), p.evaluate(box, '.module-grade')
-        r.check(dock['bottom'] <= h and note['bottom'] <= h, f'Dock and preview note in the first screen at {w}x{h}: {dock["bottom"]:.0f}/{note["bottom"]:.0f}')
+        r.check(dock['bottom'] <= h and note['bottom'] <= h, f'Dock and preview note in the lab viewport at {w}x{h}: {dock["bottom"]:.0f}/{note["bottom"]:.0f}')
         # The front label may sit next to the dock but not on it (2px of anti-aliased shadow allowed).
         apart = dock['top'] - label['bottom'] >= -2 or min(dock['right'], label['right']) <= max(dock['left'], label['left'])
         (r.check if h == 1000 else r.soft)(apart, f'The front label clears the dock at {w}x{h} (gap {dock["top"] - label["bottom"]:.0f}px)')

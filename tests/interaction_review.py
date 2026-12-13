@@ -217,6 +217,7 @@ with sync_playwright() as pw:
     context.add_init_script(INIT)
     p = context.new_page(); p.on('pageerror', lambda error: errors.append(str(error)))
     p.goto(args.base_url)
+    p.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
     p.wait_for_function(SETTLED, timeout=15000)
     report['hero']['default_state'] = p.evaluate(STATE)
     scene = p.locator('.scene').bounding_box()
@@ -289,7 +290,7 @@ with sync_playwright() as pw:
 
     # Reduced motion from the first frame: a still frame or the fallback, then no frame requests at all.
     g = context.new_page(); g.on('pageerror', lambda error: errors.append(str(error)))
-    g.emulate_media(reduced_motion='reduce'); g.goto(BASE); g.wait_for_function(SETTLED, timeout=15000)
+    g.emulate_media(reduced_motion='reduce'); g.goto(BASE); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000)
     reduced_state = g.evaluate(STATE)
     assert reduced_state in ('still', 'fallback'), f'Reduced motion renders a still frame or the fallback: {reduced_state}'
     count = g.evaluate('__frameRequests'); g.wait_for_timeout(500)
@@ -319,7 +320,7 @@ with sync_playwright() as pw:
     dense = browser.new_context(viewport={'width': 1440, 'height': 1000}, device_scale_factor=3, locale='de-CH', color_scheme='dark', reduced_motion='no-preference')
     dense.add_init_script(INIT)
     g = dense.new_page(); g.on('pageerror', lambda error: errors.append(str(error)))
-    g.goto(BASE + '?gl=force'); g.wait_for_function(SETTLED, timeout=15000)
+    g.goto(BASE + '?gl=force'); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000)
     if g.evaluate(STATE) == 'fallback':
         report['hero']['gl_force'] = 'skipped: no WebGL (fallback)'
     else:
@@ -348,7 +349,7 @@ with sync_playwright() as pw:
         live['selection_last_frame_ms'] = gap
         g.locator('[data-select=grade]').click(); frames_stop(g, 1200)
         # The canvas background is transparent: no grey wash over the page at the stage corner.
-        g.mouse.move(5, 500); g.evaluate('scrollTo(0, 0)'); g.wait_for_function(f"{SETTLED}", timeout=5000); frames_stop(g, 1200)
+        g.mouse.move(5, 500); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(f"{SETTLED}", timeout=5000); frames_stop(g, 1200)
         corner = g.locator('.glass-stage').bounding_box(); clip = {'x': corner['x'], 'y': corner['y'], 'width': 4, 'height': 4}
         with_canvas = pixels(g, clip)
         g.locator('.glass-canvas').evaluate("el => el.style.visibility = 'hidden'"); without = pixels(g, clip)
@@ -380,7 +381,7 @@ with sync_playwright() as pw:
         g.locator('#hintergrund').scroll_into_view_if_needed(); g.wait_for_timeout(350)
         count = g.evaluate('__frameRequests'); g.wait_for_timeout(300)
         assert g.evaluate('__frameRequests') == count, 'Live tier stops at once when the hero scrolls away'
-        g.evaluate('scrollTo(0, 0)'); g.wait_for_timeout(200)
+        g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_timeout(200)
         other = context.new_page(); other.goto('about:blank'); other.bring_to_front(); g.wait_for_timeout(200)
         if g.evaluate('document.hidden'):
             count = g.evaluate('__frameRequests'); g.wait_for_timeout(300)

@@ -176,7 +176,21 @@ function render() {
   syncDial(p); syncPresets();
 }
 function syncDurationPresets(length) {
-  doc.querySelectorAll('[data-duration]').forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.duration) === length)));
+  const wake = state.mode === 'wake';
+  text('compareTimes', wake ? 'Schlafdauer → ins Bett um' : 'Schlafdauer → aufstehen um');
+  doc.querySelectorAll('[data-duration]').forEach(button => {
+    const minutes = Number(button.dataset.duration);
+    button.setAttribute('aria-pressed', String(minutes === length));
+    const preview = button.querySelector('strong');
+    if (!validPlan) {
+      preview.textContent = '–';
+      button.removeAttribute('aria-label');
+      return;
+    }
+    const alternative = M.sleepPlan(state.mode, state.time, Math.floor(minutes / 60), minutes % 60, state.latency);
+    preview.textContent = M.clock(alternative.result);
+    button.setAttribute('aria-label', `${M.duration(minutes)} Schlaf, ${wake ? 'ins Bett' : 'aufstehen'} um ${preview.textContent}, ${alternative.day}`);
+  });
 }
 // The preset that matches the current plan is pressed.
 function syncPresets() {

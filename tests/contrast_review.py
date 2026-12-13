@@ -115,7 +115,7 @@ PAIRS = '''()=>{
   }
   // Wisperpfister: teaser on home, panels on its page, each against the gradient stops behind it.
   const teaser = document.querySelector('.app-teaser');
-  if (teaser) componentText(teaser, '.tool-number, h2, p, .text-cta', 'wisper teaser');
+  if (teaser) componentText(teaser, '.tool-number, h3, p, .text-cta', 'wisper teaser');
   for (const [selector, label] of [['.wisper-demo', 'wisper demo'], ['.wisper-facts', 'wisper facts'], ['.platform-card', 'wisper platform'], ['.wisper-privacy', 'wisper privacy'], ['.wisper-soon', 'wisper availability']])
     for (const panel of document.querySelectorAll(selector))
       componentText(panel, 'h2, h3, p, li span, li b, .tag, .wisper-label, .wisper-step-num, kbd, del, .wisper-chips li, .button', label);
@@ -123,7 +123,7 @@ PAIRS = '''()=>{
   const kiste = document.querySelector('.kiste-page main');
   if (kiste) componentText(kiste, ':is(h1, h2, h3, p, li, span, strong, a, dt, dd, button):not([aria-hidden="true"], [aria-hidden="true"] *, .film-text)', 'kiste text');
   const appSlab = document.querySelector('.app-slab');
-  if (appSlab) componentText(appSlab, 'p, h2, span', 'app teaser');
+  if (appSlab) componentText(appSlab, 'p, h3, span', 'app teaser');
   return pairs;
 }'''
 

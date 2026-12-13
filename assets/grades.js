@@ -170,6 +170,21 @@
     updatePlan();
     renderOverview();
   }
+  // Reuse the simulation input so previews never create an exam.
+  const comparison = $('gradeComparison');
+  const options = [3, 4, 4.5, 5, 5.5, 6].map(grade => {
+    const button = make('button');
+    button.type = 'button';
+    const value = make('strong');
+    button.append(make('span', '', grade.toFixed(1)), value);
+    button.addEventListener('click', () => {
+      slider.value = String(grade);
+      slider.dispatchEvent(new Event('input'));
+    });
+    comparison.querySelector('.compare-options').append(button);
+    return { button, value, grade };
+  });
+
   function updatePlan() {
     const s = active(), next = M.decimal(s.nextWeight), simulated = M.decimal(s.scenario), target = M.decimal(s.target), r = Number(s.rounding), step = Number(s.gradeStep);
     const validWeight = inRange(next, .01, 100), validTarget = inRange(target, 1, 6);
@@ -177,6 +192,16 @@
     flag($('nextWeight'), !validWeight); flag($('scenarioGrade'), !validSim); flag($('targetAverage'), !validTarget);
     text('scenarioWeightLabel', validWeight ? `mit Gewicht ${s.nextWeight}` : 'Gewicht prüfen');
     chips.forEach(chip => chip.setAttribute('aria-pressed', String(validWeight && Number(chip.dataset.nextWeight) === next)));
+    comparison.hidden = !current || !validWeight;
+    if (!comparison.hidden) {
+      for (const { button, value, grade } of options) {
+        button.hidden = step === 1 && !Number.isInteger(grade);
+        const projected = (current.sum + grade * next) / (current.weight + next);
+        value.textContent = M.round(projected, r).toFixed(2);
+        button.setAttribute('aria-label', `Note ${grade} simulieren, neuer Schnitt ${value.textContent}`);
+        button.setAttribute('aria-pressed', String(grade === simulated));
+      }
+    }
     let sim = null, need = null, delta = null;
     $('scenarioPointer').hidden = !(current && validWeight && validSim);
     if (current && validWeight && validSim) {
@@ -323,7 +348,7 @@
   });
   const EXAMPLE = ['4.5', '5.5', '5', '6'].map((grade, i) => ({ name: `Prüfung ${i + 1}`, grade, weight: '1' }));
   $('loadExample').addEventListener('click', () => {
-    const own = active().entries.some(entry => entry.grade.trim()) && JSON.stringify(active().entries) !== JSON.stringify(EXAMPLE);
+    const own = active().entries.some(entry => entry.grade.trim() || entry.name.trim() || entry.weight !== '1') && JSON.stringify(active().entries) !== JSON.stringify(EXAMPLE);
     if (own && model.subjects.length >= MAX_SUBJECTS) { toast(`Höchstens ${MAX_SUBJECTS} Fächer: für das Beispiel zuerst ein Fach löschen.`); return; }
     checkpoint();
     // Own grades stay untouched: the example opens as its own subject.

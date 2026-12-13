@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 362 44">
+  <defs>
+    <pattern id="windows" width="12" height="15" patternUnits="userSpaceOnUse" y="19">
+      <rect width="10" height="10" rx="1.4" fill="#142e40"/>
+      <path d="M0 20 10 0H7L0 10" fill="#476777"/>
+    </pattern>
+    <g id="wagon">
+      <rect x="4" y="13" width="81" height="9" rx="4" fill="#c4c6b8"/>
+      <rect y="16" width="89" height="24" rx="3" fill="#ef321e"/>
+      <path d="M0 31h89v2H0z" fill="#fff1ce"/>
+      <rect x="10" y="19" width="69" height="10" fill="url(#windows)"/>
+      <path d="M5 19v19m79-19v19" stroke="#a62317" stroke-width="5"/>
+      <path d="M1 40h87" stroke="#611e23" stroke-width="3"/>
+      <path d="M10 42h11m48 0h11" stroke="#101f29" stroke-width="4"/>
+    </g>
+    <g id="cab">
+      <path d="M42 14 29 8 41 2h-7 13" fill="none" stroke="#152939" stroke-width="1.4"/>
+      <path d="M12 16h75v-4H20z" fill="#667076"/>
+      <path d="M1 38q-1-5 10-20 2-3 8-3h69v25H4z" fill="#ef321e"/>
+      <path d="M6 27 12 18h12l-6 9z" fill="#183145"/>
+      <path d="M2 33 18 31h70v2H2z" fill="#fff1ce"/>
+      <rect x="33" y="19" width="44" height="10" fill="url(#windows)"/>
+      <path d="M26 19v19m57-19v19" stroke="#a62317" stroke-width="5"/>
+      <path d="M5 40h82" stroke="#611e23" stroke-width="3"/>
+      <path d="M9 42h11m49 0h11" stroke="#101f29" stroke-width="4"/>
+      <circle cx="6" cy="31" r="2" fill="#fff6be"/>
+    </g>
+  </defs>
+  <path d="M80 30h204" stroke="#203041" stroke-width="17"/>
+  <use href="#cab"/><use href="#wagon" x="91"/><use href="#wagon" x="182"/><use href="#cab" transform="translate(362) scale(-1 1)"/>
+</svg>

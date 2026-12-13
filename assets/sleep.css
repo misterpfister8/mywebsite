@@ -336,3 +336,10 @@
   .dial-bead::before, .preset-icon, .sleep-compact i { background: CanvasText; }
   .night-bar :is(.is-latency, .is-sleep), .clock-legend :is(i, .legend-latency) { background: Highlight; }
 }
+
+#compareTimes {margin-top:20px}
+#compareTimes + .duration-presets {margin-top:8px}
+.duration-presets .chip {flex-direction:column;gap:4px;padding-block:9px;border-radius:12px;font-variant-numeric:tabular-nums}
+.duration-presets strong {font-size:16px}
+.duration-presets .chip[aria-pressed=true]::before {display:none}
+.duration-presets .chip:not([aria-pressed=true]) strong {color:var(--sleep-text)}

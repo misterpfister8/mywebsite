@@ -4,7 +4,7 @@
   'use strict';
   const root = document.documentElement;
   const storageKey = 'misterpfister-theme';
-  const themeColors = { dark: '#0B0D0F', light: '#F2F3EE' };
+  const themeColors = { dark: '#101E31', light: '#FAF6EB' };
   // Keyed by the theme the button switches to: sun means "go light", moon means "go dark".
   const themeIcons = {
     light: '<circle cx="12" cy="12" r="4.1"/><path d="M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7"/>',
@@ -30,7 +30,7 @@
     const en = root.lang.startsWith('en');
     const label = en ? `Use ${next} theme` : next === 'light' ? 'Helles Farbschema verwenden' : 'Dunkles Farbschema verwenden';
     syncMeta();
-    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    document.querySelectorAll('[data-theme-toggle], [data-sky]').forEach((button) => {
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
       const text = button.querySelector('[data-theme-label]');
@@ -91,7 +91,7 @@
 
   function init() {
     syncControls();
-    document.querySelectorAll('[data-theme-toggle]').forEach((button) => button.addEventListener('click', toggle));
+    document.querySelectorAll('[data-theme-toggle], [data-sky]').forEach((button) => button.addEventListener('click', toggle));
     root.classList.add('theme-enabled');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

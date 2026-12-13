@@ -134,3 +134,21 @@ html:not(.js) .kiste-play-bar .button { visibility: hidden; }
   .kiste-board, .kiste-well { border: 2px solid CanvasText; }
 }
 @media print { .kiste-play-bar, .kiste-actions { display: none !important; } }
+
+/* Board skins change presentation only. Keep the same accessible puzzle. */
+.board-looks {display:flex;padding:3px;border-radius:14px;background:var(--surface-3)}
+html:not(.js) .board-looks {display:none}
+.board-looks button {min-height:44px;border:0;padding:0 clamp(10px,3vw,20px);border-radius:11px;font-size:14px;color:var(--muted);background:none}
+.board-looks [aria-pressed=true] {background:var(--surface);color:var(--ink);box-shadow:var(--shadow-press)}
+[data-style=acrylic] .kiste-board {background:linear-gradient(140deg,#272366,#2552a8 50%,#178697)}
+[data-style=acrylic] .kiste-well {background:#10256526;border-color:#fff5}
+[data-style=acrylic] .kiste-tile {background:linear-gradient(145deg,#fff9,#fff5);box-shadow:inset 0 1px 3px white,0 5px 14px #0d175566;color:#080d34}
+[data-style=minimal] .kiste-board {background:#eae3d7;box-shadow:inset 0 0 0 1px #d8d0c0}
+[data-style=minimal] .kiste-well {background:#ded5c4;border-color:transparent}
+[data-style=minimal] .kiste-tile {background:#fffdf6;color:#b5350f;font-weight:400;box-shadow:0 2px 4px #33110024;padding:0}
+[data-style=minimal] .kiste-tile:focus-visible {outline-color:#923312}
+@media(min-width:1101px){
+  .kiste-games {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .kiste-game {grid-column:span 2}
+  .kiste-game:nth-last-child(2),.kiste-game:last-child:nth-child(odd){grid-column:span 3}
+}

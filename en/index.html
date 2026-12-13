@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0B0D0F">
+  <meta name="theme-color" content="#101E31">
   <title>Kilian Pfister — Ideas become tools</title>
   <meta name="description" content="Small browser tools and side projects by Kilian Pfister: plan grades, work out sleep times, move data locally, plus two apps for iPhone and Mac.">
   <link rel="canonical" href="https://misterpfister.net/en/">
@@ -17,23 +17,26 @@
   <meta property="og:locale" content="en_GB">
   <meta property="og:locale:alternate" content="de_CH">
   <meta property="og:url" content="https://misterpfister.net/en/">
-  <meta property="og:image" content="https://misterpfister.net/assets/og-home.jpg">
+  <meta property="og:image" content="https://misterpfister.net/assets/og-home-en.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="misterpfister.net: Small ideas. Real tools.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=werkplatz-5-apps5"></script>
-  <script src="../assets/theme.js?v=werkplatz-5-apps5"></script>
-  <link rel="stylesheet" href="../assets/core.css?v=werkplatz-5-apps5">
-  <link rel="stylesheet" href="../assets/home.css?v=werkplatz-5-apps5">
-  <link rel="stylesheet" href="../assets/hero-demo.css?v=werkplatz-5-apps5">
-  <link rel="stylesheet" href="../assets/conversion.css?v=werkplatz-5-apps5">
-  <script src="../assets/motion.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/tool-math.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/workbench.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/hero-gl.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/hero-demo.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/conversion.js?v=werkplatz-5-apps5" defer></script>
+  <script src="../assets/transitions.js?v=alpen-3"></script>
+  <script src="../assets/theme.js?v=alpen-3"></script>
+  <script src="../assets/finder.js?v=alpen-3" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=alpen-3">
+  <link rel="stylesheet" href="../assets/home.css?v=alpen-3">
+  <link rel="stylesheet" href="../assets/hero-demo.css?v=alpen-3">
+  <link rel="stylesheet" href="../assets/conversion.css?v=alpen-3">
+  <script src="../assets/motion.js?v=alpen-3" defer></script>
+  <script src="../assets/tool-math.js?v=alpen-3" defer></script>
+  <script src="../assets/weather.js?v=alpen-3" defer></script>
+  <script src="../assets/panorama.js?v=alpen-3" defer></script>
+  <script src="../assets/workbench.js?v=alpen-3" defer></script>
+  <script src="../assets/hero-gl.js?v=alpen-3" defer></script>
+  <script src="../assets/hero-demo.js?v=alpen-3" defer></script>
+  <script src="../assets/conversion.js?v=alpen-3" defer></script>
 </head>
 <body class="home-page">
   <a href="#main" class="skip-link">Skip to content</a>
@@ -51,16 +54,123 @@
   </header>
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-grid">
+      <div class="wrap panorama">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="status-dot"></span> Kilian Pfister <span class="eyebrow-extra">· Digital workshop</span></p>
+          <p class="eyebrow"><span class="swiss" aria-hidden="true"></span>Kilian Pfister · Switzerland</p>
           <h1 id="hero-title"><span class="line"><span>Small ideas.</span></span><br><span class="line"><span class="film-text">Real tools.</span></span></h1>
-          <p class="hero-description">I build things I like to use myself.<br class="desktop-break"> For everyday life. For learning. Out of curiosity.</p>
+          <p class="hero-description">I build tools for studying, better nights and the time in between.</p>
           <div class="hero-actions">
             <a class="button primary" data-magnetic href="../sechserrechner/">Calculate grades <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="button secondary" data-magnetic href="../sleepcalculator/">Plan your sleep <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg></a>
           </div>
-          <p class="hero-note">Right in your browser. No sign-up. The calculators are in German.</p>
+          <p class="hero-note">Both calculators are in German. No login required.</p>
+        </div>
+      </div>
+      <div class="landscape" aria-hidden="true">
+        <div class="scenery" data-view="pass"><div class="vehicle"></div></div>
+      </div>
+      <div class="scenic-bar wrap">
+        <div class="view-switch" role="group" aria-label="Choose panorama">
+          <button type="button" data-step="-1" aria-label="Previous landscape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button type="button" data-step="1" aria-label="Next landscape"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+          <span class="view-title" aria-live="polite" aria-atomic="true"><span>01 / 03</span> Winter pass</span>
+        </div>
+        <div class="scenic-actions">
+          <button type="button" id="expandView" aria-haspopup="dialog" aria-label="Open panorama" title="Open panorama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
+          <button type="button" id="focusOpen" aria-haspopup="dialog">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m6 6 2-2m-8 4v4l2 1"/></svg>
+            <span>Focus mode</span>
+          </button>
+        </div>
+      </div>
+    </section>
+    <dialog id="cinema" aria-labelledby="cinemaTitle">
+      <div class="screen" aria-hidden="true"></div>
+      <div class="cinema-top">
+        <span class="brand-mark" aria-hidden="true">m.</span>
+        <button type="button" data-sky aria-label="Switch day and night"><svg viewBox="0 0 24 24" data-theme-icon aria-hidden="true"></svg></button>
+        <button type="button" data-exit autofocus aria-label="Close panorama" title="Close panorama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div class="cinema-bottom">
+        <h2 id="cinemaTitle" aria-live="polite"></h2>
+        <div class="cinema-controls">
+          <button type="button" data-back aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
+          <button type="button" data-play aria-label="Pause animation" title="Pause animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg></button>
+          <button type="button" data-forward aria-label="Next" title="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="focus" aria-labelledby="focusTitle">
+      <div class="focus-stage">
+        <div class="focus-image" aria-hidden="true"></div>
+        <div class="focus-header">
+          <span class="brand-mark" aria-hidden="true">m.</span>
+          <button type="button" data-close aria-label="Back to website" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+        </div>
+        <div class="focus-center">
+          <h2 id="focusTitle">Focus mode</h2>
+          <div class="time-left" role="timer" aria-live="off">25:00</div>
+          <div class="time-track" aria-hidden="true"><i></i></div>
+          <p class="focus-state" role="status"></p>
+          <div class="intervals" role="group" aria-label="Focus duration">
+            <button type="button" data-minutes="5" aria-pressed="false">5 min</button>
+            <button type="button" data-minutes="25" aria-pressed="true">25 min</button>
+            <button type="button" data-minutes="50" aria-pressed="false">50 min</button>
+          </div>
+          <div class="timer-actions">
+            <button type="button" data-start></button>
+            <button type="button" data-reset aria-label="Reset timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+          </div>
+        </div>
+        <div class="focus-footer"><button type="button" data-next-view><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 8-14 5 9 3-5 5 10Z"/></svg><span></span></button></div>
+      </div>
+    </dialog>
+    <section id="tools" class="tools-section" aria-labelledby="tools-title">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2 id="tools-title">Tools</h2>
+          <a href="#labor" class="text-cta">Explore the lab <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
+        </div>
+        <div class="tool-grid">
+          <a class="tool-card card-grade" data-transition-card="grade" data-spotlight href="../sechserrechner/">
+            <div class="card-heading">
+              <div><span class="tool-number">01 / Example</span><h3>Grade calculator</h3></div>
+              <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+            </div>
+            <div class="card-reveal reveal grade-preview" aria-hidden="true">
+              <svg class="mini-gauge" viewBox="0 0 120 120" fill="none" stroke-linecap="round"><path stroke="var(--rule-strong)" stroke-width="2" d="M23.94 96.06L20.4 99.6M11.5 75.76L8.64 76.69M9.63 52.02L4.69 51.24M18.74 30.02L16.31 28.26M36.85 14.56L34.58 10.1M60 9L60 6M83.15 14.56L85.42 10.1M101.26 30.02L103.69 28.26M110.37 52.02L115.31 51.24M108.5 75.76L111.36 76.69M96.06 96.06L99.6 99.6"/><path stroke="var(--surface-3)" stroke-width="7" d="M27.47 92.53A46 46 0 1 1 92.53 92.53"/><path class="mg-fill" pathLength="1" stroke="var(--grade-gfx)" stroke-width="7" d="M27.47 92.53A46 46 0 1 1 92.53 92.53"/><circle cx="86.33" cy="8.32" r="2.4" fill="var(--muted)"/><g class="mg-needle"><path d="M60 60 89.91 62.35" stroke="var(--ink)" stroke-width="2.4"/><circle cx="105.86" cy="63.61" r="5.5" fill="var(--grade-gfx)" stroke="var(--surface)" stroke-width="3"/></g><circle cx="60" cy="60" r="4" fill="var(--ink)"/><text class="g-value" x="60" y="104" fill="var(--ink)" text-anchor="middle">5.25</text></svg>
+              <div class="preview-stats"><span>Your average<strong data-count-to="5.25" data-count-from="1">5.25</strong></span><span class="forecast">Next grade 6.0<strong data-count-to="5.40" data-count-from="1">5.40</strong></span></div>
+              <div class="preview-chart"><span style="--bar:.7">4.5</span><span style="--bar:.9">5.5</span><span style="--bar:.8">5.0</span><span style="--bar:1">6.0</span><span class="ghost-bar" style="--bar:1">6.0</span></div>
+            </div>
+            <div class="card-bottom card-reveal reveal">
+              <p>Weighted average, target grade and what-if, on the Swiss 1–6 scale. With subjects and local storage.</p>
+              <span class="text-cta">Open grade calculator (German) <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </a>
+          <a class="tool-card card-sleep" data-transition-card="sleep" data-spotlight href="../sleepcalculator/">
+            <div class="card-heading">
+              <div><span class="tool-number">02 / Example</span><h3>Sleep calculator</h3></div>
+              <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+            </div>
+            <div class="card-reveal reveal sleep-preview" aria-hidden="true">
+              <div class="mini-clock" aria-hidden="true"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="64" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="11"/><circle cx="80" cy="80" r="64" fill="none" stroke="var(--sleep-gfx)" stroke-width="11" pathLength="100" stroke-dasharray="33.3333 66.6667" transform="rotate(-105 80 80)"/><circle cx="80" cy="80" r="64" fill="none" stroke="var(--data-gfx)" stroke-width="11" pathLength="1440" stroke-dasharray="10 1430" transform="rotate(-107.5 80 80)"/><circle cx="80" cy="80" r="49" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="1 9"/></svg><div><span>BEDTIME</span><b>22:50</b></div></div>
+              <div class="sleep-preview-time"><span>WAKE UP</span><b>07:00</b><span>8 h sleep + 10 min to fall asleep.</span></div>
+            </div>
+            <div class="card-bottom card-reveal reveal">
+              <p>Your sleep schedule at a glance. Freely adjustable, calculated instantly and remembered.</p>
+              <span class="text-cta">Open sleep calculator (German) <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+            </div>
+          </a>
+        </div>
+        <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> What you enter in the calculators is never sent anywhere. It is stored only in this browser.</p>
+      </div>
+    </section>
+    <section class="lab" id="labor" aria-labelledby="lab-title">
+      <div class="wrap hero-grid">
+        <div class="lab-copy">
+          <p class="eyebrow">Interactive lab</p>
+          <h2 id="lab-title">Try it out.</h2>
+          <p>Pick grades, sleep or data and explore the examples. Your own values stay untouched.</p>
           <div class="hero-demo" data-hero-demo hidden>
             <div class="hero-demo-heading"><span class="status-dot" aria-hidden="true"></span><span>Try it yourself</span><span class="hero-demo-tag">Sample values</span></div>
             <div class="hero-demo-body" data-demo-panel="grade">
@@ -131,60 +241,12 @@
         </div>
       </div>
     </section>
-    <div class="discipline-strip" aria-hidden="true"><div class="wrap"><span>System engineering</span><b>+</b><span>Automation</span><b>+</b><span>Open source</span><b>+</b><span>Local first</span></div></div>
-    <section id="tools" class="tools-section" aria-labelledby="tools-title">
-      <div class="wrap">
-        <div class="section-heading reveal">
-          <div>
-            <p class="eyebrow">Fewer detours, more use</p>
-            <h2 id="tools-title">Your next<br> little helper.</h2>
-          </div>
-          <span class="section-note">Two calculators in your browser, in German.<br>The apps follow further down.</span>
-        </div>
-        <div class="tool-grid">
-          <a class="tool-card card-grade" data-transition-card="grade" data-spotlight href="../sechserrechner/">
-            <div class="card-heading">
-              <span class="tool-number">01 / Grades · Example</span>
-              <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
-            </div>
-            <div class="card-reveal reveal grade-preview" aria-hidden="true">
-              <svg class="mini-gauge" viewBox="0 0 120 120" fill="none" stroke-linecap="round"><path stroke="var(--rule-strong)" stroke-width="2" d="M23.94 96.06L20.4 99.6M11.5 75.76L8.64 76.69M9.63 52.02L4.69 51.24M18.74 30.02L16.31 28.26M36.85 14.56L34.58 10.1M60 9L60 6M83.15 14.56L85.42 10.1M101.26 30.02L103.69 28.26M110.37 52.02L115.31 51.24M108.5 75.76L111.36 76.69M96.06 96.06L99.6 99.6"/><path stroke="var(--surface-3)" stroke-width="7" d="M27.47 92.53A46 46 0 1 1 92.53 92.53"/><path class="mg-fill" pathLength="1" stroke="var(--grade-gfx)" stroke-width="7" d="M27.47 92.53A46 46 0 1 1 92.53 92.53"/><circle cx="86.33" cy="8.32" r="2.4" fill="var(--muted)"/><g class="mg-needle"><path d="M60 60 89.91 62.35" stroke="var(--ink)" stroke-width="2.4"/><circle cx="105.86" cy="63.61" r="5.5" fill="var(--grade-gfx)" stroke="var(--surface)" stroke-width="3"/></g><circle cx="60" cy="60" r="4" fill="var(--ink)"/><text class="g-value" x="60" y="104" fill="var(--ink)" text-anchor="middle">5.25</text></svg>
-              <div class="preview-stats"><span>Your average<strong data-count-to="5.25" data-count-from="1">5.25</strong></span><span class="forecast">Next grade 6.0<strong data-count-to="5.40" data-count-from="1">5.40</strong></span></div>
-              <div class="preview-chart"><span style="--bar:.7">4.5</span><span style="--bar:.9">5.5</span><span style="--bar:.8">5.0</span><span style="--bar:1">6.0</span><span class="ghost-bar" style="--bar:1">6.0</span></div>
-            </div>
-            <div class="card-bottom card-reveal reveal">
-              <h3>Your next grade?<br>No guesswork.</h3>
-              <p>Weighted average, target grade and what-if, on the Swiss 1–6 scale. With subjects and local storage.</p>
-              <ul class="feature-chips" aria-label="Features"><li>Weighted</li><li>Target grade</li><li>What-if</li><li>Points</li></ul>
-              <span class="text-cta">Open grade calculator (German) <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </div>
-          </a>
-          <a class="tool-card card-sleep" data-transition-card="sleep" data-spotlight href="../sleepcalculator/">
-            <div class="card-heading">
-              <span class="tool-number">02 / Sleep · Example</span>
-              <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
-            </div>
-            <div class="card-reveal reveal sleep-preview" aria-hidden="true">
-              <div class="mini-clock" aria-hidden="true"><svg viewBox="0 0 160 160"><circle cx="80" cy="80" r="64" fill="none" stroke="currentColor" stroke-opacity=".16" stroke-width="11"/><circle cx="80" cy="80" r="64" fill="none" stroke="var(--sleep-gfx)" stroke-width="11" pathLength="100" stroke-dasharray="33.3333 66.6667" transform="rotate(-105 80 80)"/><circle cx="80" cy="80" r="64" fill="none" stroke="var(--data-gfx)" stroke-width="11" pathLength="1440" stroke-dasharray="10 1430" transform="rotate(-107.5 80 80)"/><circle cx="80" cy="80" r="49" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="1 9"/></svg><div><span>BEDTIME</span><b>22:50</b></div></div>
-              <div class="sleep-preview-time"><span>WAKE UP</span><b>07:00</b><span>8 h sleep + 10 min to fall asleep.</span></div>
-            </div>
-            <div class="card-bottom card-reveal reveal">
-              <h3>Switch off.<br>At the right time.</h3>
-              <p>Your sleep schedule at a glance. Freely adjustable, calculated instantly and remembered.</p>
-              <ul class="feature-chips" aria-label="Features"><li>24-h clock</li><li>Presets</li><li>Bed now</li></ul>
-              <span class="text-cta">Open sleep calculator (German) <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </div>
-          </a>
-        </div>
-        <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> What you enter in the calculators is never sent anywhere. It is stored only in this browser.</p>
-      </div>
-    </section>
     <section class="project-story" aria-labelledby="story-title">
       <div class="wrap">
         <div class="story-slab panel tint-code">
           <div class="story-copy reveal">
             <p class="eyebrow">03 / Open Source · Python</p>
-            <h2 id="story-title">Your data.<br>A fresh start.</h2>
+            <h2 id="story-title">Move your<br>passwords.</h2>
             <p>SpasstoCSV helps you move from Samsung Pass to another password manager. The conversion runs locally on your computer.</p>
             <a class="button secondary" data-magnetic href="https://github.com/misterpfister8/spasstocsv" target="_blank" rel="noopener noreferrer">Project on GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
             <div class="story-glyph parallax" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><defs><linearGradient id="storyFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient></defs><path d="M24 7 38.8 15.6v16.8L24 41 9.2 32.4V15.6Z" stroke="url(#storyFilm)" stroke-width="1.6"/><path d="M9.2 15.6 24 24l14.8-8.4M24 24v17" stroke="url(#storyFilm)" stroke-width="1.6"/><rect x="35" y="4" width="8" height="8" rx="2" fill="var(--data-gfx)"/></svg></div>
@@ -248,27 +310,30 @@ Example 2,https://example.com/2,demo.02</pre>
         </div>
       </div>
     </section>
-    <section id="apps" class="app-teaser-section" aria-labelledby="wisper-teaser-title">
-      <div class="wrap">
-        <a class="app-teaser reveal" data-transition-card="wisper" data-spotlight href="./wisperpfister/">
-          <div class="teaser-copy">
-            <span class="tool-number">04 / App · Mac and iPhone · Coming soon</span>
-            <h2 id="wisper-teaser-title">Speak instead of typing.</h2>
-            <p>Wisperpfister: hold a key, speak, let go. The text lands in the field. Recognition and clean-up run on the device.</p>
-            <span class="text-cta">More about Wisperpfister <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+    <section id="apps" class="app-teaser-section wrap" aria-labelledby="apps-title">
+      <h2 id="apps-title" class="section-heading">Apps</h2>
+      <div class="tool-grid">
+        <a class="app-teaser reveal" data-transition-card="wisper" href="./wisperpfister/">
+          <div class="app-art" aria-hidden="true">
+            <span class="teaser-wave"><i style="--h:7%"></i><i style="--h:14%"></i><i style="--h:8%"></i><i style="--h:19%"></i><i style="--h:28%"></i><i style="--h:13%"></i><i style="--h:22%"></i><i style="--h:46%"></i><i style="--h:70%"></i><i style="--h:50%"></i><i style="--h:24%"></i><i style="--h:16%"></i><i style="--h:30%"></i><i style="--h:52%"></i><i style="--h:88%"></i><i style="--h:68%"></i><i style="--h:35%"></i><i style="--h:20%"></i><i style="--h:12%"></i><i style="--h:25%"></i><i style="--h:55%"></i><i style="--h:81%"></i><i style="--h:49%"></i><i style="--h:16%"></i><i style="--h:9%"></i><i style="--h:12%"></i><i style="--h:27%"></i><i style="--h:20%"></i><i style="--h:9%"></i><i style="--h:6%"></i></span>
+            <kbd>fn</kbd>
           </div>
-          <span class="teaser-wave" aria-hidden="true"><i style="--h:.24"></i><i style="--h:.46"></i><i style="--h:.73"></i><i style="--h:1"></i><i style="--h:.73"></i><i style="--h:.46"></i><i style="--h:.24"></i></span>
-          <span class="round-arrow" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
+          <div class="teaser-copy">
+            <span class="tool-number">04 / Mac &amp; iPhone · Coming soon</span>
+            <h3 id="wisper-teaser-title">Wisperpfister</h3>
+            <p>Hold a key, speak, release. Your words appear in the text field. Everything runs on your device.</p>
+          </div>
+          <span class="text-cta">More about Wisperpfister <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
         </a>
-      </div>
-    </section>
-    <section class="app-story" aria-labelledby="app-title">
-      <div class="wrap">
-        <a class="app-slab panel reveal" href="./spielchischte/">
-          <img class="app-icon" data-transition-card="kiste" src="../assets/spielchischte-icon.webp" width="112" height="112" alt="" loading="lazy">
-          <div class="app-slab-copy">
-            <p class="eyebrow">05 / iOS app · SwiftUI</p>
-            <h2 id="app-title">Spielchischte.</h2>
+        <a class="app-slab reveal" href="./spielchischte/">
+          <div class="app-art" aria-hidden="true">
+            <i class="tile dice"></i>
+            <img class="app-icon" data-transition-card="kiste" src="../assets/spielchischte-icon.webp" width="112" height="112" alt="" loading="lazy">
+            <i class="tile pip"></i>
+          </div>
+          <div class="teaser-copy">
+            <span class="tool-number">05 / iPhone &amp; iPad</span>
+            <h3 id="app-title">Spielchischte</h3>
             <p>21 games for iPhone and iPad, from chess and nine men’s morris to pool and mini golf. Free, no ads, no account.</p>
           </div>
           <span class="text-cta">See the app <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>

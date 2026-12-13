@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" role="img" aria-label="Kilian Pfister">
-  <rect width="36" height="36" rx="3" fill="#c6f568"/>
-  <path d="M6 26V12h4v2c2-3 6-3 8 0 3-3 10-3 10 4v8h-4v-8c0-3-4-3-4 0v8h-4v-8c0-3-6-3-6 0v8Z" fill="#182110"/>
-  <path d="M29 23h4v4h-4z" fill="#182110"/>
+  <rect width="36" height="36" rx="9" fill="#df3920"/>
+  <path d="M6 26V12h4v2c2-3 6-3 8 0 3-3 10-3 10 4v8h-4v-8c0-3-4-3-4 0v8h-4v-8c0-3-6-3-6 0v8Z" fill="#ffffff"/>
+  <path d="M29 23h4v4h-4z" fill="#ffffff"/>
 </svg>

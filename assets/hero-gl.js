@@ -5,14 +5,14 @@
   if (!cv) return;
   const doc=document,root=doc.documentElement,stage=hv.querySelector('.glass-stage')||hv;
   const bench=doc.querySelector('[data-workbench]'),tiltEl=bench?.querySelector('.scene-stage');
-  const hero=hv.closest('.hero')||hv;
+  const hero=hv.closest('.lab')||hv;
   const caps=hv.querySelectorAll('.orb-captions [data-form]');
   const mq=(q)=>matchMedia(q),RM=mq('(prefers-reduced-motion: reduce)'),BAND=mq('(max-width: 680px)');
   const COARSE=mq('(pointer: coarse)'),flag=new URLSearchParams(location.search).get('gl');
   const FORMS=['grade','sleep','code'],POSE=[[-.35,.18],[.3,-.12],[.62,-.55]];
   const hex=(h)=>[1,3,5].map((i)=>parseInt(h.slice(i,i+2),16)/255);
-  const PAL=[['#0B0D0F','#CEF779 #7DF3E1 #C6B9FF #FF9EC7','#C4F46A #A896FF #62E6D2',1],
-    ['#F2F3EE','#6E9B2A #1E9488 #7C68C8 #C0508A','#6FA626 #6F58D6 #149C8C',.4]]
+  const PAL=[['#15263A','#FF997E #7DF3E1 #C6B9FF #FF9EC7','#F77655 #A896FF #62E6D2',1],
+    ['#FFFDF8','#C94329 #1E9488 #7C68C8 #C0508A','#C94329 #6F58D6 #149C8C',.4]]
     .map(([b,c,e,g])=>({b:hex(b),c:c.split(' ').map(hex),e:e.split(' ').map(hex),g}));
   const FILM=[['#9EF1D2 #76D9DF #B5E8B8 #B4DFF2','#387A68 #1A8792 #649645 #4B759C'],
     ['#D4B3FA #A7B8FB #E1A8D5 #BCC4FF','#8A64AF #577DB2 #AC629C #716CA9']]
@@ -25,7 +25,7 @@
 
   let gl,prog,U={},ready=false,started=false,soft=false,canLive=false;
   let tier='',state='',raf=0,last=0,lastIn=-1e9,lastScroll=-1e9,visible=true,dirty=false;
-  let W=0,H=0,band=BAND.matches,rect=null,heroH=1,bandEnd=1,rT=0;
+  let W=0,H=0,band=BAND.matches,rect=null,heroH=1,labTop=0,bandStart=0,bandEnd=1,rT=0;
   let A=0,B=0,m=0,tw=null,sweepT=-1,wob=0,energy=0,time=1.3,shown=-1;
   let dragYaw=0,dragV=0,drag=null,swipe=null,suppress=false,bandP=0,spin=0,tilt='',manual=false;
   let qAdj=0,stepAdj=0,ema=0,slow=0,fast=0,rolling=false;
@@ -271,12 +271,14 @@
     heroH=hero.offsetHeight||1;
     // The scrub ends at the sticky header
     const r=hv.getBoundingClientRect(),top=r.top+scrollY-(doc.querySelector('.site-header')?.offsetHeight||0);
-    bandEnd=Math.max(1,top>80?top:r.bottom+scrollY);
+    labTop=hero.getBoundingClientRect().top+scrollY;
+    bandStart=Math.max(0,top-innerHeight*.82);
+    bandEnd=Math.max(1,top-bandStart);
   }
   function onScroll() {
     rect=null;
     if (!live()) return;
-    if (band) {if (manual) return; bandP=clamp(scrollY/bandEnd); lastScroll=now();} else scr.t=clamp(scrollY/heroH);
+    if (band) {if (manual) return; bandP=clamp((scrollY-bandStart)/bandEnd); lastScroll=now();} else scr.t=clamp((scrollY-labTop)/heroH);
     energy=cap(energy+.2);
     wake();
   }
@@ -320,7 +322,7 @@
     if (!W) ({width:W,height:H}=stage.getBoundingClientRect());
     measure();
     th.x=th.t=light();
-    if (live()) {bandP=clamp(scrollY/bandEnd); scr.x=scr.t=clamp(scrollY/heroH);}
+    if (live()) {bandP=clamp((scrollY-bandStart)/bandEnd); scr.x=scr.t=clamp((scrollY-labTop)/heroH);}
     if (band) applyBand(); else show(selected());
     const intro=live()&&visible&&!doc.hidden&&!band;
     if (intro) {tw={t0:now(),dur:900,intro,u0:0}; m=.5; base.x=.6;}
@@ -407,5 +409,15 @@
     tilt=''; measure(); refresh();
   });
   th.x=th.t=light();
-  idle(probe,200);
+  // Keep GPU allocation and shader compilation off the landing screen.
+  if (!flag && window.IntersectionObserver) {
+    setState('waiting'); setForm(selected());
+    const nearby=new IntersectionObserver(([entry])=>{
+      if (!entry.isIntersecting) return;
+      nearby.disconnect();
+      setState('compiling');
+      idle(probe,200);
+    },{rootMargin:'360px'});
+    nearby.observe(hv);
+  } else idle(probe,200);
 })();

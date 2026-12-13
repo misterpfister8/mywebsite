@@ -35,6 +35,7 @@ def watch(page):
 
 def open_home(page, query=''):
     page.goto(BASE + query, wait_until='networkidle')
+    page.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
     page.wait_for_function(SETTLED, timeout=15000, polling=100)
 
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#0B0D0F">
+  <meta name="theme-color" content="#101E31">
   <title>Schlafrechner — Zeit für dich · misterpfister.net</title>
   <meta name="description" content="Schlafenszeit oder Aufwachzeit direkt berechnen. Interaktive 24-Stunden-Uhr, frei einstellbare Dauer und eigene lokale Presets.">
   <link rel="canonical" href="https://misterpfister.net/sleepcalculator/">
@@ -18,14 +18,15 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Schlafrechner: Abschalten. Zur richtigen Zeit.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=werkplatz-5-apps5"></script>
-  <script src="../assets/theme.js?v=werkplatz-5-apps5"></script>
-  <link rel="stylesheet" href="../assets/core.css?v=werkplatz-5-apps5">
-  <link rel="stylesheet" href="../assets/sleep.css?v=werkplatz-5-apps5">
-  <script src="../assets/motion.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/tool-storage.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/tool-math.js?v=werkplatz-5-apps5" defer></script>
-  <script src="../assets/sleep.js?v=werkplatz-5-apps5" defer></script>
+  <script src="../assets/transitions.js?v=alpen-3"></script>
+  <script src="../assets/theme.js?v=alpen-3"></script>
+  <script src="../assets/finder.js?v=alpen-3" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=alpen-3">
+  <link rel="stylesheet" href="../assets/sleep.css?v=alpen-3">
+  <script src="../assets/motion.js?v=alpen-3" defer></script>
+  <script src="../assets/tool-storage.js?v=alpen-3" defer></script>
+  <script src="../assets/tool-math.js?v=alpen-3" defer></script>
+  <script src="../assets/sleep.js?v=alpen-3" defer></script>
 </head>
 <body class="tool-page sleep-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -113,11 +114,12 @@
           </div>
           <input type="range" class="range" id="durationSlider" form="sleepForm" min="60" max="960" step="1" value="480" aria-label="Schlafdauer in Minuten" style="--p:.4667">
           <div class="range-scale" aria-hidden="true"><span style="--at:0">1 h</span><span style="--at:.2">4 h</span><span style="--at:.4667">8 h</span><span style="--at:.7333">12 h</span><span style="--at:1">16 h</span></div>
-          <div class="duration-presets chips" role="group" aria-label="Schlafdauer schnell wählen">
-            <button type="button" class="chip" data-duration="420" aria-pressed="false">7 h</button>
-            <button type="button" class="chip" data-duration="450" aria-pressed="false">7 h 30</button>
-            <button type="button" class="chip" data-duration="480" aria-pressed="true">8 h</button>
-            <button type="button" class="chip" data-duration="540" aria-pressed="false">9 h</button>
+          <p class="fineprint" id="compareTimes">Schlafdauer → ins Bett um</p>
+          <div class="duration-presets chips" aria-describedby="compareTimes" role="group" aria-label="Schlafdauer schnell wählen">
+            <button type="button" class="chip" data-duration="420" aria-pressed="false"><span>7 h</span><strong>–</strong></button>
+            <button type="button" class="chip" data-duration="450" aria-pressed="false"><span>7 h 30</span><strong>–</strong></button>
+            <button type="button" class="chip" data-duration="480" aria-pressed="true"><span>8 h</span><strong>–</strong></button>
+            <button type="button" class="chip" data-duration="540" aria-pressed="false"><span>9 h</span><strong>–</strong></button>
           </div>
           <div class="field-grid duration-fields">
             <label class="field">Stunden<input type="number" form="sleepForm" id="sleepHours" value="8" min="0" max="16" step="1" inputmode="numeric"></label>

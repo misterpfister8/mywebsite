@@ -350,3 +350,16 @@ html[data-grade-filled] .empty-result-example { display: none; }
   .gauge-track { stroke: GrayText; }
   .chart-bars i, .points-meter i, .ov-bar { forced-color-adjust: none; background: CanvasText; }
 }
+
+/* A compact forecast for the selected subject and exam weight. */
+.comparison {container-type:inline-size;margin-bottom:20px}
+.comparison p {font-size:14px;color:var(--muted);margin-bottom:10px}
+.compare-options {display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.compare-options:has(button[hidden]) {grid-template-columns:repeat(4,1fr)}
+.compare-options button {
+  display:grid;gap:3px;min-height:54px;padding:8px 2px;background:var(--surface-2);
+  border:1px solid var(--rule);border-radius:10px;font-size:13px;font-variant-numeric:tabular-nums;
+}
+.compare-options strong {font-size:16px;color:var(--sleep-text)}
+.compare-options button:is(:hover,[aria-pressed=true]) {border-color:var(--sleep-gfx);background:var(--sleep-soft)}
+@container (max-width:380px){.compare-options{grid-template-columns:repeat(3,1fr)}}
