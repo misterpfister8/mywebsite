@@ -18,6 +18,7 @@
   const newSubject = (name = 'Allgemein') => ({ name, entries: [emptyRow(), emptyRow()], rounding: '0.01', gradeStep: '0.01', target: '4.00', nextWeight: '1', scenario: '5.00', basis: 'exact' });
   const FIELDS = [['rounding', 'rounding'], ['gradeStep', 'gradeStep'], ['targetAverage', 'target'], ['nextWeight', 'nextWeight'], ['scenarioGrade', 'scenario'], ['targetBasis', 'basis']];
   const scale = $('gradeScale'), chart = $('entryChart'), bars = chart.querySelector('.chart-bars'), pool = [];
+  const summit = q('.summit');
   const metric = q('.grade-metric'), wrap = q('.gauge-wrap'), slider = $('scenarioSlider'), list = $('gradeEntries');
   const chips = document.querySelectorAll('[data-next-weight]');
   const toastBox = $('gradeToast'), select = $('subjectSelect'), arc = $('scenarioArc').style;
@@ -165,6 +166,8 @@
     // Gauge fill and bead share t in 0..1.
     const t = current ? (current.average - 1) / 5 : 0;
     setVar(scale, '--avg', t);
+    summit.classList.toggle('marked', !!current);
+    setVar(summit, '--ascent', t);
     $('scaleFill').style.strokeDasharray = `${(t * 75).toFixed(3)} 100`;
     wrap.classList.toggle('is-empty', !current);
     updatePlan();

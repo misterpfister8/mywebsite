@@ -152,3 +152,78 @@ html:not(.js) .board-looks {display:none}
   .kiste-game {grid-column:span 2}
   .kiste-game:nth-last-child(2),.kiste-game:last-child:nth-child(odd){grid-column:span 3}
 }
+
+/* The board casts light in the selected material's own colour. */
+.kiste-page .tool-main {overflow-x:clip}
+.kiste-play {position:relative;isolation:isolate;--halo:#ef9d30}
+.kiste-play[data-style=acrylic] {--halo:#21b8f1}
+.kiste-play[data-style=minimal] {--halo:#ff724f}
+.kiste-play::before {
+  content:"";position:absolute;z-index:-1;width:min(138%,100vw);aspect-ratio:1;top:0;left:50%;translate:-50% -14%;
+  pointer-events:none;border-radius:50%;color:var(--halo);
+  background:repeating-radial-gradient(closest-side,transparent 0 83%,currentColor 83.2% 83.4%,transparent 83.6% 88%),
+    radial-gradient(closest-side,currentColor 38%,transparent 95%);opacity:.42;
+}
+.kiste-play[data-solved]::before {animation:win-light .95s ease-out}
+@keyframes win-light {30%{scale:1.13;opacity:.85}}
+
+/* Miniature still lifes. Each piece moves at its own depth. */
+.game-art {
+  display:grid;place-items:center;isolation:isolate;overflow:hidden;position:relative;
+  height:clamp(148px,14vw,192px);border-radius:16px;perspective:480px;margin-bottom:8px;
+  background:radial-gradient(ellipse at 45% 20%,var(--felt,#448878),#081826);
+}
+.game-art::before{
+  content:"";position:absolute;inset:-100%;z-index:-1;
+  background:conic-gradient(#fff1 25%,#0002 0 50%,#fff1 0 75%,#0002 0) center/80px 80px;
+  transform:rotateX(56deg) rotateZ(21deg);
+}
+.game-art i {
+  --depth:1;--face:#fff3cf;--edge:#bd8556;
+  grid-area:1/1;position:relative;display:grid;place-items:center;height:44%;aspect-ratio:1;
+  border-radius:21%;font:700 36px/1 var(--font-display);color:#27172c;
+  background:linear-gradient(135deg,white,var(--face) 24%,var(--edge) 170%);
+  box-shadow:inset 0 2px 3px #fff8,0 6px var(--edge),0 14px 15px #0007;
+}
+.game-art i:first-child {--depth:-.75;translate:-108% 14%;rotate:-18deg}
+.game-art i:nth-child(2) {--depth:-.52;translate:104% -24%;rotate:20deg}
+.game-art i:last-child {rotate:9deg;scale:1.25}
+.game-board .game-art i {border-radius:50%;rotate:x 45deg}
+.game-board i::before {content:"";width:72%;height:72%;border-radius:50%;box-shadow:inset 0 3px 5px #0004,0 2px #fff8}
+.game-board i:last-child,.game-roll i:last-child {--face:#ff6042;--edge:#8b1d20;color:white}
+.game-chess {--felt:#9378b6}
+.game-chess i {
+  height:54%;width:min(19%,76px);border-radius:0;box-shadow:none;background:none;
+}
+.game-chess i::before {content:"";position:absolute;top:3%;width:53%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 35% 22%,white,#ffeac5 35%,#ad7452 72%,#fff1cc)}
+.game-chess i:nth-child(-n+2)::after{content:"";position:absolute;inset:33% 6% 0;background:linear-gradient(90deg,#765345,#fff7dc 24%,#b8794e 85%,#ffead7);clip-path:polygon(23% 0,77% 0,77% 12%,62% 15%,70% 58%,91% 75%,91% 82%,100% 87%,100% 100%,0 100%,0 87%,9% 82%,9% 75%,30% 58%,38% 15%,23% 12%)}
+.game-chess i:last-child {rotate:-7deg;clip-path:polygon(8% 0,26% 0,26% 11%,42% 11%,42% 0,58% 0,58% 11%,74% 11%,74% 0,92% 0,92% 24%,76% 32%,70% 36%,76% 74%,90% 80%,90% 86%,100% 91%,100% 100%,0 100%,0 91%,10% 86%,10% 80%,24% 74%,30% 36%,24% 32%,8% 24%);background:linear-gradient(90deg,#130f20,#645c75 19%,#29273c 34%,#0c0b14 80%,#89799e)}
+.game-chess i:last-child::before {inset:25% 0 auto;width:100%;height:55%;border-radius:0;background:none;border-block:3px solid #efc786}
+.game-roll {--felt:#9c3b2a}
+.game-roll i::before {content:"";width:15%;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:-16px -16px,16px 16px}
+.game-roll i:nth-child(2)::before {box-shadow:none}
+.game-roll i:last-child::before {box-shadow:-16px -16px,16px 16px,16px -16px,-16px 16px}
+.game-pool {--felt:#00747b}
+.game-pool::before {background:linear-gradient(90deg,transparent 49.8%,#ffffff55 50% 50.2%,transparent 50.4%)}
+.game-pool i {--face:#e75027;border-radius:50%;box-shadow:0 15px 15px #0009;background:radial-gradient(ellipse at 33% 18%,#fffc,transparent 20%),radial-gradient(ellipse at 42% 27%,var(--face) 18%,#0009 72%,#fff4),var(--face)}
+.game-pool i:nth-child(2){--face:#3653e5}
+.game-pool i:last-child{--face:#242434;rotate:24deg}
+.game-pool i::before {content:"3";border-radius:50%;width:46%;aspect-ratio:1;background:ivory;display:grid;place-items:center;font-size:22px}
+.game-pool i:nth-child(2)::before {content:"2"}
+.game-pool i:last-child::before {content:"8"}
+.game-party {--felt:#b65a92}
+.game-party i:first-child::before {content:"13"}
+.game-party i:nth-child(2)::before {content:"15"}
+.game-party i:last-child::before {content:"14"}
+@media(prefers-reduced-motion:no-preference){
+  .game-art i{
+    transform:translate3d(calc(var(--tilt-x,0) * var(--depth) * 18px),calc(var(--tilt-y,0) * var(--depth) * 18px),0) rotateZ(calc(var(--tilt-x,0) * var(--depth) * 24deg));
+    transition:transform .6s var(--ease-out);
+  }
+  @supports (animation-timeline:view()) {
+    .game-art {view-timeline:--pieces}
+    .game-art i{animation:place-piece linear backwards;animation-timeline:--pieces;animation-range:entry 0% entry 98%}
+  }
+}
+@keyframes place-piece{from{opacity:0;transform:translateY(-75%) rotate(-28deg)}}
+@media print, (forced-colors:active){.game-art,.kiste-play::before{display:none}}

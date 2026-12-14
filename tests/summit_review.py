@@ -24,11 +24,11 @@ with sync_playwright() as pw:
         assert not any('lake-' in url or 'train.svg' in url for url in requests)
         find = page.locator
         scene = find('.landscape .scenery')
-        expect(scene).to_have_attribute('data-view', 'pass')
+        expect(scene).to_have_attribute('data-view', 'flight')
         page.route('**/lake-*.webp', lambda r: r.abort())
         find('[data-step="1"]').click()
         expect(find('.view-title')).to_contain_text('Load error' if lang else 'Ladefehler')
-        expect(scene).to_have_attribute('data-view', 'pass')
+        expect(scene).to_have_attribute('data-view', 'flight')
         page.unroute('**/lake-*.webp')
         find('[data-step="1"]').click()
         expect(scene).to_have_attribute('data-view', 'lake')
@@ -36,6 +36,8 @@ with sync_playwright() as pw:
         expect(scene).to_have_attribute('data-view', 'rail')
         page.keyboard.press('ArrowRight')
         expect(scene).to_have_attribute('data-view', 'pass')
+        page.keyboard.press('ArrowRight')
+        expect(scene).to_have_attribute('data-view', 'flight')
         find('#focusOpen').click()
         find('[data-next-view]').click()
         expect(find('.focus-image .scenery')).to_have_attribute('data-view', 'lake')
@@ -94,7 +96,7 @@ with sync_playwright() as pw:
     page.locator('#focusOpen').tap()
     page.locator('[data-start]').tap()
     expect(page.locator('.time-left')).not_to_have_text('25:00')
-    for _ in range(5):
+    for _ in range(6):
         page.locator('[data-next-view]').tap()
     expect(page.locator('.focus-image .scenery').last).to_have_attribute('data-view', 'pass')
     expect(page.locator('.scenery')).to_have_count(2)

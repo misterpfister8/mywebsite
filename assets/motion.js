@@ -83,10 +83,90 @@
     items.forEach((el) => { el.textContent = (Number(el.dataset.countFrom) || 0).toFixed(places(el)); io.observe(el); });
   }
 
+  // A painted voice sample. No microphone or audio processing.
+  function initWave(host) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1200;
+    canvas.height = 380;
+    const pen = canvas.getContext('2d');
+    if (!pen) return;
+    host.append(canvas);
+    const owner = host.closest('.app-teaser, .wisper-demo');
+    const ink = pen.createLinearGradient(0,0,1200,0);
+    ['#8440ee','#ffa88d','#ff65b5','#ce86ff','#63eeff'].forEach((c,i) => ink.addColorStop(i/4,c));
+    const draw = phase => {
+      pen.clearRect(0,0,1200,380);
+      pen.globalCompositeOperation = 'lighter';
+      pen.strokeStyle = ink;
+      for (let n=0; n<52; n++) {
+        const t = n / 51;
+        pen.beginPath();
+        pen.lineWidth = n % 13 === 0 ? 3 : 1.2;
+        pen.globalAlpha = .2 + .38 * t ** 4;
+        for (let i=0; i<=140; i++) {
+          const u = i / 140;
+          const envelope = Math.sin(u * Math.PI) ** .52;
+          const y = 114 * Math.cos(u * 13 - t * 3.8 + phase) + 56 * Math.cos(u * 21 + t * 2.3 - phase);
+          pen.lineTo(1200*u, 190 + envelope * y);
+        }
+        pen.stroke();
+      }
+    };
+    let frame;
+    function pulse() {
+      if (reduced()) return;
+      cancelAnimationFrame(frame);
+      const start = performance.now();
+      let last = 0;
+      const step = now => {
+        const t = Math.min(1, (now - start) / 2200);
+        if (t === 1 || now - last >= 1000 / 32) {
+          draw(t * Math.PI * 2);
+          last = now;
+        }
+        if (t < 1 && !reduced() && !doc.hidden) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    }
+    draw(0);
+    if (owner.matches('.wisper-demo')) {
+      new MutationObserver(() => { if (owner.dataset.phase === 'listen') pulse(); })
+        .observe(owner, {attributes:true, attributeFilter:['data-phase']});
+    } else {
+      owner.addEventListener('pointerenter', pulse);
+      owner.addEventListener('focus', pulse);
+    }
+  }
+
+  function initPrints() {
+    doc.querySelectorAll('.sound-silk').forEach(initWave);
+    const valley = doc.querySelector('.terminus');
+    if (valley && hasIO) {
+      const io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) {
+          valley.classList.add('near');
+          io.disconnect();
+        }
+      }, {rootMargin: '600px'});
+      io.observe(valley);
+    } else valley?.classList.add('near');
+
+    const reset = el => {
+      el.style.removeProperty('--tilt-x');
+      el.style.removeProperty('--tilt-y');
+    };
+    doc.querySelectorAll('.hero, .tool-card, .app-teaser, .app-slab, .kiste-game, .platform-card, .story-copy').forEach(el => {
+      track(el, (x,y,rect) => {
+        set(el, {'--tilt-x':clamp(2*x/rect.width-1,1), '--tilt-y':clamp(2*y/rect.height-1,1)});
+      }, () => reset(el));
+    });
+  }
+
   function init() {
+    initPrints();
     initReveals();
     const magnets = doc.querySelectorAll('[data-magnetic]'), spots = doc.querySelectorAll('[data-spotlight]');
-    if (magnets.length || spots.length) {
+    if (magnets.length || spots.length || doc.querySelector('.kiste-game, .wisper-demo')) {
       const bump = () => { epoch++; };
       addEventListener('scroll', bump, { passive: true, capture: true });
       addEventListener('resize', bump, passive);

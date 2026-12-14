@@ -22,14 +22,14 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Wisperpfister: Speak instead of typing.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../../assets/transitions.js?v=alpen-3"></script>
-  <script src="../../assets/theme.js?v=alpen-3"></script>
-  <script src="../../assets/finder.js?v=alpen-3" defer></script>
-  <link rel="stylesheet" href="../../assets/core.css?v=alpen-3">
-  <link rel="stylesheet" href="../../assets/kiste.css?v=alpen-3">
-  <link rel="stylesheet" href="../../assets/wisper.css?v=alpen-3">
-  <script src="../../assets/motion.js?v=alpen-3" defer></script>
-  <script src="../../assets/wisper.js?v=alpen-3" defer></script>
+  <script src="../../assets/transitions.js?v=alpen-4"></script>
+  <script src="../../assets/theme.js?v=alpen-4"></script>
+  <script src="../../assets/finder.js?v=alpen-4" defer></script>
+  <link rel="stylesheet" href="../../assets/core.css?v=alpen-4">
+  <link rel="stylesheet" href="../../assets/kiste.css?v=alpen-4">
+  <link rel="stylesheet" href="../../assets/wisper.css?v=alpen-4">
+  <script src="../../assets/motion.js?v=alpen-4" defer></script>
+  <script src="../../assets/wisper.js?v=alpen-4" defer></script>
 </head>
 <body class="tool-page wisper-page">
   <a href="#main" class="skip-link">Skip to content</a>
@@ -73,6 +73,7 @@
             <li data-step="clean"><span class="wisper-step-num">02</span><span data-only="mac">Let go</span><span data-only="iphone">Tap “Fertig” (Done)</span></li>
           </ol>
 
+          <div class="sound-window" aria-hidden="true"><div class="sound-silk"></div></div>
           <div class="wisper-meter" aria-hidden="true"><i style="--h:.35;--k:0"></i><i style="--h:.5;--k:1"></i><i style="--h:.7;--k:2"></i><i style="--h:.45;--k:3"></i><i style="--h:.85;--k:4"></i><i style="--h:.6;--k:5"></i><i style="--h:1;--k:6"></i><i style="--h:.75;--k:7"></i><i style="--h:.5;--k:8"></i><i style="--h:.9;--k:9"></i><i style="--h:.65;--k:10"></i><i style="--h:.4;--k:11"></i><i style="--h:.8;--k:12"></i><i style="--h:.55;--k:13"></i><i style="--h:.95;--k:14"></i><i style="--h:.7;--k:15"></i><i style="--h:.45;--k:16"></i><i style="--h:.6;--k:17"></i><i style="--h:.85;--k:18"></i><i style="--h:.5;--k:19"></i><i style="--h:.75;--k:20"></i><i style="--h:.4;--k:21"></i><i style="--h:.65;--k:22"></i><i style="--h:.9;--k:23"></i><i style="--h:.55;--k:24"></i><i style="--h:.35;--k:25"></i><i style="--h:.5;--k:26"></i><i style="--h:.3;--k:27"></i></div>
 
           <div class="wisper-said">
@@ -111,7 +112,7 @@
         </div>
         <div class="platform-grid">
           <article class="panel platform-card reveal" aria-labelledby="mac-title">
-            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg></span>
+            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg><i>⌘</i></span>
             <p class="eyebrow">Mac · Menu bar</p>
             <h3 id="mac-title">Hold. Speak. Let go.</h3>
             <p>Hold the key (right ⌘ by default), speak and let go. The cleaned-up text appears in whichever field has focus, in any app.</p>
@@ -119,7 +120,7 @@
             <p class="platform-needs mono-data">Apple silicon (M1 or later) · macOS 27</p>
           </article>
           <article class="panel platform-card reveal" aria-labelledby="iphone-title">
-            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg></span>
+            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg><i><svg viewBox="0 0 32 32" width="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="12" y="3" width="8" height="17" rx="4" fill="currentColor"/><path d="M7 15a9 9 0 0 0 18 0M16 24v5m-5 0h10"/></svg></i></span>
             <p class="eyebrow">iPhone · Keyboard</p>
             <h3 id="iphone-title">A full keyboard. With a microphone.</h3>
             <p>Type as usual and dictate in any app: tap the mic next to the space bar, speak, tap “Fertig” (Done). The text is in the field.</p>
@@ -171,6 +172,7 @@
     </div>
   </main>
   <footer class="site-footer">
+    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Small tools. No detours.</span>

@@ -21,21 +21,21 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="misterpfister.net: Kleine Ideen. Echte Tools.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="./assets/transitions.js?v=alpen-3"></script>
-  <script src="./assets/theme.js?v=alpen-3"></script>
-  <script src="./assets/finder.js?v=alpen-3" defer></script>
-  <link rel="stylesheet" href="./assets/core.css?v=alpen-3">
-  <link rel="stylesheet" href="./assets/home.css?v=alpen-3">
-  <link rel="stylesheet" href="./assets/hero-demo.css?v=alpen-3">
-  <link rel="stylesheet" href="./assets/conversion.css?v=alpen-3">
-  <script src="./assets/motion.js?v=alpen-3" defer></script>
-  <script src="./assets/tool-math.js?v=alpen-3" defer></script>
-  <script src="./assets/weather.js?v=alpen-3" defer></script>
-  <script src="./assets/panorama.js?v=alpen-3" defer></script>
-  <script src="./assets/workbench.js?v=alpen-3" defer></script>
-  <script src="./assets/hero-gl.js?v=alpen-3" defer></script>
-  <script src="./assets/hero-demo.js?v=alpen-3" defer></script>
-  <script src="./assets/conversion.js?v=alpen-3" defer></script>
+  <script src="./assets/transitions.js?v=alpen-4"></script>
+  <script src="./assets/theme.js?v=alpen-4"></script>
+  <script src="./assets/finder.js?v=alpen-4" defer></script>
+  <link rel="stylesheet" href="./assets/core.css?v=alpen-4">
+  <link rel="stylesheet" href="./assets/home.css?v=alpen-4">
+  <link rel="stylesheet" href="./assets/hero-demo.css?v=alpen-4">
+  <link rel="stylesheet" href="./assets/conversion.css?v=alpen-4">
+  <script src="./assets/motion.js?v=alpen-4" defer></script>
+  <script src="./assets/tool-math.js?v=alpen-4" defer></script>
+  <script src="./assets/weather.js?v=alpen-4" defer></script>
+  <script src="./assets/panorama.js?v=alpen-4" defer></script>
+  <script src="./assets/workbench.js?v=alpen-4" defer></script>
+  <script src="./assets/hero-gl.js?v=alpen-4" defer></script>
+  <script src="./assets/hero-demo.js?v=alpen-4" defer></script>
+  <script src="./assets/conversion.js?v=alpen-4" defer></script>
 </head>
 <body class="home-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -57,7 +57,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="swiss" aria-hidden="true"></span>Kilian Pfister · Schweiz</p>
           <h1 id="hero-title"><span class="line"><span>Kleine Ideen.</span></span><br><span class="line"><span class="film-text">Echte Tools.</span></span></h1>
-          <p class="hero-description">Ich baue Werkzeuge fürs Lernen, für bessere Nächte und für die Zeit dazwischen.</p>
+          <p class="hero-description">Ich bin Kilian. Ich baue Tools zum Lernen, Schlafen und Ausprobieren.</p>
           <div class="hero-actions">
             <a class="button primary" data-magnetic href="./sechserrechner/">Noten berechnen <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="button secondary" data-magnetic href="./sleepcalculator/">Schlaf planen <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg></a>
@@ -66,13 +66,21 @@
         </div>
       </div>
       <div class="landscape" aria-hidden="true">
-        <div class="scenery" data-view="pass"><div class="vehicle"></div></div>
+        <div class="scenery" data-view="flight"><div class="vehicle"></div></div>
+      </div>
+      <div class="sky-layer">
+        <button class="day-switch" type="button" aria-label="Tag und Nacht wechseln">
+          <svg aria-hidden="true" viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="55" pathLength="60"/>
+            <path d="M60 1v9M60 110v9M1 60h9m100 0h9"/>
+          </svg>
+        </button>
       </div>
       <div class="scenic-bar wrap">
         <div class="view-switch" role="group" aria-label="Panorama wählen">
           <button type="button" data-step="-1" aria-label="Vorherige Landschaft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg></button>
           <button type="button" data-step="1" aria-label="Nächste Landschaft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg></button>
-          <span class="view-title" aria-live="polite" aria-atomic="true"><span>01 / 03</span> Winterpass</span>
+          <span class="view-title" aria-live="polite" aria-atomic="true"><span>01 / 04</span> Alpenflug</span>
         </div>
         <div class="scenic-actions">
           <button type="button" id="expandView" aria-haspopup="dialog" aria-label="Panorama öffnen" title="Panorama öffnen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -127,11 +135,12 @@
     <section id="werkzeuge" class="tools-section" aria-labelledby="tools-title">
       <div class="wrap">
         <div class="section-heading">
-          <h2 id="tools-title">Werkzeuge</h2>
+          <h2 id="tools-title" class="display-title">Werkzeuge</h2>
           <a href="#labor" class="text-cta">Ins Labor <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
         </div>
         <div class="tool-grid">
           <a class="tool-card card-grade" data-transition-card="grade" data-spotlight href="./sechserrechner/">
+            <div class="ticket-art" aria-hidden="true"><i></i></div>
             <div class="card-heading">
               <div><span class="tool-number">01 / Beispiel</span><h3>Notenrechner</h3></div>
               <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
@@ -147,6 +156,7 @@
             </div>
           </a>
           <a class="tool-card card-sleep" data-transition-card="sleep" data-spotlight href="./sleepcalculator/">
+            <div class="ticket-art" aria-hidden="true"><i></i></div>
             <div class="card-heading">
               <div><span class="tool-number">02 / Beispiel</span><h3>Schlafrechner</h3></div>
               <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
@@ -168,7 +178,7 @@
       <div class="wrap hero-grid">
         <div class="lab-copy">
           <p class="eyebrow">Interaktives Labor</p>
-          <h2 id="lab-title">Zum Ausprobieren.</h2>
+          <h2 id="lab-title">Zum <em>Ausprobieren.</em></h2>
           <p>Wähle Noten, Schlaf oder Daten und spiele mit den Beispielen. Deine eigenen Werte bleiben unberührt.</p>
           <div class="hero-demo" data-hero-demo hidden>
             <div class="hero-demo-heading"><span class="status-dot" aria-hidden="true"></span><span>Selber ausprobieren</span><span class="hero-demo-tag">Beispielwerte</span></div>
@@ -245,9 +255,10 @@
         <div class="story-slab panel tint-code">
           <div class="story-copy reveal">
             <p class="eyebrow">03 / Open Source · Python</p>
-            <h2 id="story-title">Passwörter<br>umziehen.</h2>
+            <h2 id="story-title">Passwörter<br><em>umziehen.</em></h2>
             <p>SpasstoCSV hilft beim Wechsel von Samsung Pass zu einem anderen Passwortmanager. Die Konvertierung läuft lokal auf deinem Computer.</p>
             <a class="button secondary" data-magnetic href="https://github.com/misterpfister8/spasstocsv" target="_blank" rel="noopener noreferrer">Projekt auf GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
+            <div class="cipher" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
             <div class="story-glyph parallax" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" focusable="false"><defs><linearGradient id="storyFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient></defs><path d="M24 7 38.8 15.6v16.8L24 41 9.2 32.4V15.6Z" stroke="url(#storyFilm)" stroke-width="1.6"/><path d="M9.2 15.6 24 24l14.8-8.4M24 24v17" stroke="url(#storyFilm)" stroke-width="1.6"/><rect x="35" y="4" width="8" height="8" rx="2" fill="var(--data-gfx)"/></svg></div>
           </div>
           <div class="story-demo reveal" id="format-demo" data-conversion-demo data-conversion-stage="output" data-conversion-playing="false">
@@ -310,12 +321,12 @@ Beispiel 2,https://example.com/2,demo.02</pre>
       </div>
     </section>
     <section id="apps" class="app-teaser-section wrap" aria-labelledby="apps-title">
-      <h2 id="apps-title" class="section-heading">Apps</h2>
+      <h2 id="apps-title" class="section-heading display-title">Apps</h2>
       <div class="tool-grid">
         <a class="app-teaser reveal" data-transition-card="wisper" href="./wisperpfister/">
           <div class="app-art" aria-hidden="true">
             <span class="teaser-wave"><i style="--h:7%"></i><i style="--h:14%"></i><i style="--h:8%"></i><i style="--h:19%"></i><i style="--h:28%"></i><i style="--h:13%"></i><i style="--h:22%"></i><i style="--h:46%"></i><i style="--h:70%"></i><i style="--h:50%"></i><i style="--h:24%"></i><i style="--h:16%"></i><i style="--h:30%"></i><i style="--h:52%"></i><i style="--h:88%"></i><i style="--h:68%"></i><i style="--h:35%"></i><i style="--h:20%"></i><i style="--h:12%"></i><i style="--h:25%"></i><i style="--h:55%"></i><i style="--h:81%"></i><i style="--h:49%"></i><i style="--h:16%"></i><i style="--h:9%"></i><i style="--h:12%"></i><i style="--h:27%"></i><i style="--h:20%"></i><i style="--h:9%"></i><i style="--h:6%"></i></span>
-            <kbd>fn</kbd>
+            <div class="sound-silk"></div><kbd>⌘</kbd>
           </div>
           <div class="teaser-copy">
             <span class="tool-number">04 / Mac &amp; iPhone · Demnächst</span>
@@ -349,11 +360,12 @@ Beispiel 2,https://example.com/2,demo.02</pre>
           <p>Ich bin Kilian. Ich beschäftige mich mit System Engineering, Automatisierung und Software. Hier landen kleine Lösungen für echte Alltagsprobleme – und Projekte, bei denen ich etwas Neues lerne.</p>
           <a class="text-cta" href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">Mehr von mir auf GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
         </div>
-        <span class="about-signature parallax" aria-hidden="true">kp.</span>
+        <span class="about-signature" aria-hidden="true">Kilian Pfister</span>
       </div>
     </section>
   </main>
   <footer class="site-footer">
+    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>

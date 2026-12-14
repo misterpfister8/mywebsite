@@ -37,6 +37,10 @@ with sync_playwright() as pw:
         page.wait_for_timeout(400)
         assert count == page.evaluate('draws'), 'Unexpected frames while idle'
         assert find('.scenic-actions').bounding_box()['x'] > find('.view-title').evaluate('e=>e.getBoundingClientRect().right') + 3
+        for theme in ('light', 'dark'):
+            find('.day-switch').click()
+            expect(find('html')).to_have_attribute('data-theme', theme)
+            page.wait_for_function("!document.documentElement.classList.contains('theme-vt')")
         find('#expandView').click()
         expect(find('#cinema')).to_be_visible()
         if not mobile:
@@ -55,7 +59,7 @@ with sync_playwright() as pw:
         after_drag = scene.bounding_box()['x']
         page.keyboard.press('Shift+ArrowLeft')
         assert scene.bounding_box()['x'] > after_drag
-        expect(scene).to_have_attribute('data-view', 'pass')
+        expect(scene).to_have_attribute('data-view', 'flight')
         find('[data-sky]').click()
         expect(find('html')).to_have_attribute('data-theme', 'light')
         page.wait_for_function("!document.documentElement.classList.contains('theme-vt')")
@@ -64,7 +68,7 @@ with sync_playwright() as pw:
         find('[data-play]').click()
         page.wait_for_function('draws > ' + str(count + 8))
         page.screenshot(path=args.output / f'lake-{width}.png')
-        for i in range(4):
+        for i in range(5):
             find('[data-forward]').click()
         expect(scene).to_have_attribute('data-view', 'rail')
         expect(find('.screen .scenery')).to_have_count(1)

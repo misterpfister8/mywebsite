@@ -30,7 +30,7 @@
     const en = root.lang.startsWith('en');
     const label = en ? `Use ${next} theme` : next === 'light' ? 'Helles Farbschema verwenden' : 'Dunkles Farbschema verwenden';
     syncMeta();
-    document.querySelectorAll('[data-theme-toggle], [data-sky]').forEach((button) => {
+    document.querySelectorAll('[data-theme-toggle], [data-sky], .day-switch').forEach((button) => {
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
       const text = button.querySelector('[data-theme-label]');
@@ -91,7 +91,7 @@
 
   function init() {
     syncControls();
-    document.querySelectorAll('[data-theme-toggle], [data-sky]').forEach((button) => button.addEventListener('click', toggle));
+    document.querySelectorAll('[data-theme-toggle], [data-sky], .day-switch').forEach((button) => button.addEventListener('click', toggle));
     root.classList.add('theme-enabled');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });

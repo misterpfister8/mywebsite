@@ -11,9 +11,10 @@
   const caption = hero.querySelector('.view-title');
   const next = dialog.querySelector('[data-next-view]');
   const views = [
-    ['pass', t('Winterpass', 'Winter pass'), 'cabin'],
+    ['flight', t('Alpenflug', 'Alpine flight'), 'balloon'],
     ['lake', t('Bergsee', 'Alpine lake'), 'sail'],
     ['rail', t('Viadukt', 'Viaduct'), 'train'],
+    ['pass', t('Winterpass', 'Winter pass'), 'cabin'],
   ];
   let current = 0;
   let wanted = 0;
@@ -139,7 +140,7 @@
 
   function describe() {
     title.textContent = views[current][1];
-    caption.firstElementChild.textContent = '0' + (current + 1) + ' / 03';
+    caption.firstElementChild.textContent = '0' + (current + 1) + ' / 0' + views.length;
     caption.lastChild.textContent = ' ' + views[current][1];
     next.querySelector('span').textContent = views[current][1];
     next.setAttribute('aria-label', t('Nächste Landschaft', 'Next landscape') + ' · ' + views[current][1]);

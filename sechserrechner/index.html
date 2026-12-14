@@ -18,17 +18,17 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Notenrechner: Die nächste Note? Kein Ratespiel.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=alpen-3"></script>
-  <script src="../assets/theme.js?v=alpen-3"></script>
-  <script src="../assets/finder.js?v=alpen-3" defer></script>
+  <script src="../assets/transitions.js?v=alpen-4"></script>
+  <script src="../assets/theme.js?v=alpen-4"></script>
+  <script src="../assets/finder.js?v=alpen-4" defer></script>
   <script>/* Reserve the saved layout before the deferred grades.js builds it (no layout shift). */try{if(localStorage.getItem('misterpfister-grades-saving')!=='false'){const d=JSON.parse(localStorage.getItem('misterpfister-grades-v2')),s=d&&Array.isArray(d.subjects)&&d.subjects[d.active|0],r=document.documentElement;if(s&&Array.isArray(s.entries)){r.style.setProperty('--grade-rows',Math.min(s.entries.length,100)||2);if(s.entries.some(e=>e&&typeof e.grade==='string'&&e.grade.trim()))r.dataset.gradeFilled=''}if(d.subjects.length>1)r.dataset.gradeMulti=''}}catch{}</script>
-  <link rel="stylesheet" href="../assets/core.css?v=alpen-3">
-  <link rel="stylesheet" href="../assets/grades.css?v=alpen-3">
+  <link rel="stylesheet" href="../assets/core.css?v=alpen-4">
+  <link rel="stylesheet" href="../assets/grades.css?v=alpen-4">
   <noscript><style>.calculator-layout, .points-cards { display: none; }</style></noscript>
-  <script src="../assets/motion.js?v=alpen-3" defer></script>
-  <script src="../assets/tool-storage.js?v=alpen-3" defer></script>
-  <script src="../assets/tool-math.js?v=alpen-3" defer></script>
-  <script src="../assets/grades.js?v=alpen-3" defer></script>
+  <script src="../assets/motion.js?v=alpen-4" defer></script>
+  <script src="../assets/tool-storage.js?v=alpen-4" defer></script>
+  <script src="../assets/tool-math.js?v=alpen-4" defer></script>
+  <script src="../assets/grades.js?v=alpen-4" defer></script>
 </head>
 <body class="tool-page grade-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -74,6 +74,7 @@
             <div><h2 id="result-title">Dein Schnitt</h2><p class="result-subject eyebrow" id="resultSubject">Allgemein</p></div>
             <span class="tag" id="gradeCount" data-state="empty">Noch keine Noten</span>
           </div>
+          <div class="instrument-print summit" aria-hidden="true"><i class="altitude"></i></div>
           <div class="gauge-wrap is-empty" data-intro>
             <div class="grade-scale" role="img" id="gradeScale" aria-label="Notenskala von 1 bis 6">
               <svg class="gauge" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
@@ -263,6 +264,7 @@
     </div>
   </main>
   <footer class="site-footer">
+    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>

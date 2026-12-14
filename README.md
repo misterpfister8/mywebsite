@@ -12,10 +12,15 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 
 ## Funktionen
 
-- Die Startseite zeigt Winterpass, Bergsee und Viadukt als lokale Tag- und
-  Nachtbilder. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
+- Die Startseite zeigt Alpenflug, Bergsee, Viadukt und Winterpass in einer
+  Tag- und Nachtversion. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
+  Ein Klick auf die Sonne oder den Mond schaltet das Farbschema um.
   Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
   4,8 Sekunden und pausiert ausserhalb des sichtbaren Bereichs.
+- Der Notenrechner markiert den Schnitt am Berg, der Schlafrechner
+  verändert das Licht über dem See mit der Aufstehzeit. Die Wellenform
+  der Wisperpfister-Demo ist eine Illustration ohne Mikrofonzugriff.
+  Das Viadukt im Seitenabschluss lädt erst in der Nähe des Bildschirms.
 - Die Panoramaansicht öffnet die Illustration im ganzen Browserfenster.
   Ziehen oder Umschalt + Pfeiltaste verschiebt den Bildausschnitt.
   Pfeiltasten wechseln das Motiv,

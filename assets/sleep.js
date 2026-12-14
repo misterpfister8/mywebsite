@@ -24,6 +24,7 @@ let presets = [
   { name: 'Später Start', mode: 'wake', time: '09:00', hours: 8, minutes: 0, latency: 10 },
 ];
 const visual = doc.querySelector('.sleep-visual'), wrap = visual.querySelector('.sleep-clock-wrap');
+const shore = visual.querySelector('.shore');
 const bar = visual.querySelector('.night-bar'), midnight = bar.querySelector('.midnight');
 const anchor = $('dialAnchor'), end = $('dialEnd'), handles = [anchor, end], compact = $('sleepCompact');
 function validState(value) {
@@ -173,6 +174,10 @@ function render() {
   $('sleepArcRotation').style.transform = `rotate(${turn('sleep', p.onset)}deg)`;
   $('latencyArcRotation').style.transform = `rotate(${turn('latency', p.bed)}deg)`;
   $('sleepClock').setAttribute('aria-label', `24-Stunden-Uhr: ${M.clock(p.bed)} ins Bett, ${M.clock(p.onset)} einschlafen, ${M.clock(p.wake)} aufstehen. ${M.duration(p.length)} Schlaf und ${p.latency} Minuten zum Einschlafen.`);
+  // Use the planned wake time to move the dawn light across the lake.
+  const sunrise = mod(p.wake) / 1440;
+  shore.style.setProperty('--rise', sunrise);
+  shore.style.setProperty('--sunlight', Math.max(0, -Math.cos(sunrise * 2 * Math.PI)));
   syncDial(p); syncPresets();
 }
 function syncDurationPresets(length) {

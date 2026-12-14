@@ -76,7 +76,9 @@ function alpineWeather(scene, panoramic) {
     ctx.fillStyle = '#fff1bf';
     for (let i = 0; i < 144; i++) {
       const y = 435 + i * 43.713 % 150;
-      const x = 1026 + sin(i * 72) * (y - 385) * .89 + 5 * cos(i + t);
+      const x = (view === 'flight' ? 864 : 1026) + sin(i * 72) * (y - 385) * .89 + 5 * cos(i + t);
+      // Keep reflections inside the nearer tree line of the flight print.
+      if (view === 'flight' && (x < 821 || y > 538 + (x - 821) * .25)) continue;
       const glow = (.5 + .5 * sin(i * 7 + t * (1.6 + i % 4))) ** 3;
       ctx.globalAlpha = fade * glow * .92;
       ctx.fillRect(x, y, 3 + glow * (y - 410) * .12, 1.3);
@@ -103,7 +105,11 @@ function alpineWeather(scene, panoramic) {
 
   const portrait = matchMedia('(max-aspect-ratio: 3/4)');
   function travel(t) {
-    if (view === 'pass') {
+    if (view === 'flight') {
+      const dx = (portrait.matches ? 21 : 49) * sin(t * .24);
+      vehicle.style.translate = dx + '% ' + (18 + 15 * sin(t * .4) + 3 * cos(t * 1.2)) + '%';
+      vehicle.style.rotate = 3 * sin(t * .72) + 'deg';
+    } else if (view === 'pass') {
       const distance = -(portrait.matches ? 43 : 101) * sin(t * .23) - 29;
       vehicle.style.translate = distance + '% ' + -distance * .416 + '%';
       vehicle.style.rotate = (sin(t * 2.3) * 1.5 + sin(t * .195)) + 'deg';
@@ -127,6 +133,6 @@ function alpineWeather(scene, panoramic) {
     } else if (fade) flock(t, fade);
     else return;
     if (view === 'pass') snow(t, fade);
-    if (view === 'lake') water(t, fade);
+    if (view === 'lake' || view === 'flight') water(t, fade);
   };
 }

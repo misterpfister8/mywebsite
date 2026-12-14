@@ -30,6 +30,11 @@ with sync_playwright() as pw:
             assert find('.theme-toggle').evaluate('el => el.getBoundingClientRect().right <= innerWidth'), (path, width)
             if path in ('', 'en/'):
                 assert find('.hero-actions').evaluate('el=>el.scrollWidth <= el.clientWidth+1'), (path, width)
+                assert find('.footer-row a').evaluate_all('''links => {
+                    const boxes = links.map(a => a.getBoundingClientRect());
+                    return boxes.every((a, i) => boxes.slice(i+1).every(b =>
+                        a.right <= b.left || b.right <= a.left || a.top >= b.bottom || b.top >= a.bottom));
+                }'''), ('footer overlap', path, width)
         page.set_viewport_size({'width': 375, 'height': 740})
         find('.find-trigger').click()
         query = find('.finder input')
@@ -52,6 +57,7 @@ with sync_playwright() as pw:
     find('#closeToast').click()
     assert page.evaluate("JSON.parse(localStorage.getItem('misterpfister-grades-v2')).subjects[0].entries[0].name") == 'Mathematik'
     assert find('.compare-options strong').last.inner_text() == '5.40'
+    assert find('.summit.marked').evaluate("el => +el.style.getPropertyValue('--ascent')") == .85
     find('#nextWeight').fill('2')
     assert find('.compare-options strong').last.inner_text() == '5.50'
     find('.compare-options button').last.click()
@@ -67,6 +73,7 @@ with sync_playwright() as pw:
     find('#sleepForm label').filter(has_text='Ins Bett um').first.click()
     find('#anchorTime').fill('23:30')
     assert find('[data-duration="480"] strong').inner_text() == '07:40'
+    assert find('.shore').evaluate("el => Math.round(el.style.getPropertyValue('--rise') * 1440)") == 460
     find('.sleep-tuning').screenshot(path=args.output/'sleep.png')
     find('#sleepLatency').fill('181')
     assert find('[data-duration="480"] strong').inner_text() == '–'

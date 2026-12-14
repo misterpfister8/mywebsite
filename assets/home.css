@@ -67,7 +67,7 @@ font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-heig
   clip-path:polygon(9% 0,21% 0,21% 100%,9% 100%,9% 0,28% 0,47% 0,47% 100%,28% 100%,28% 0,53% 0,72% 0,72% 100%,53% 100%,53% 0,79% 0,91% 0,91% 100%,79% 100%,79% 0);
 }
 
-/* A dark lower margin keeps controls legible across all six prints. */
+/* A dark lower margin keeps controls legible across all eight prints. */
 .hero{--horizon:44px;--night-ink:#081a28}
 .hero::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--horizon) + min(7vw,110px));background:linear-gradient(transparent,var(--night-ink) calc(100% - var(--horizon)));pointer-events:none;z-index:-1}
 .landscape{bottom:var(--horizon)}
@@ -248,7 +248,6 @@ html:has(#focus[open]){overflow:hidden}
 @media(max-width:1000px){
   .hero-actions .button{font-size:14px;padding-inline:13px;gap:6px;min-height:46px}
   .hero-description{max-width:21em}
-  .landscape{mask-image:linear-gradient(transparent,#000 10%)}
 }
 @media(max-width:800px){
   .panorama{padding-block:34px 19vw}
@@ -263,7 +262,7 @@ html:has(#focus[open]){overflow:hidden}
   .hero h1{font-size:min(17.4cqi,86px)}
   .hero-description{margin-block:16px 20px;max-width:25em}
   .hero-note{margin-top:11px}
-  .landscape{width:166%;left:auto;mask-image:linear-gradient(transparent,#000 11%)}
+  .landscape{width:166%;left:auto;mask-image:linear-gradient(transparent,#000 9%)}
   .hero-actions .button{font-size:clamp(12px,3.6vw,15px);gap:6px}
   .hero-actions .icon{width:16px}
   .lab{margin-top:52px}
@@ -735,3 +734,166 @@ border:1px solid var(--rule-strong);background:var(--surface-2);box-shadow:var(-
 
 /* Short laptop screens: lift the front label so it clears the dock */
 @media (min-width:901px) and (max-height:800px){.workbench{--slot-front:translate3d(-34cqw,14cqh,60px) rotateY(8deg) rotateX(4deg)}}
+
+/* Swiss travel prints. The sun doubles as a theme switch. */
+.sky-layer{pointer-events:none;position:absolute;inset:auto 0 var(--horizon);aspect-ratio:1440/650;overflow:clip}
+.day-switch{
+  background:none;border:0;padding:0;position:absolute;left:63.61%;top:25.7%;width:12.7%;aspect-ratio:1;
+  border-radius:50%;translate:-50% -50%;pointer-events:auto;color:#ffe4a5;
+}
+[data-theme=light] .day-switch{color:#bf3d21}
+.hero:has(.landscape .scenery:last-child[data-view=lake]) .day-switch{left:71.25%;top:35.69%;width:16%}
+.hero:has(.landscape .scenery:last-child[data-view=rail]) .day-switch{left:64.93%;top:30.62%;width:14.86%}
+.day-switch svg{position:absolute;inset:-17%;width:134%;height:134%;fill:none;stroke:currentColor;stroke-width:1;opacity:.48}
+.day-switch circle{stroke-dasharray:.17 .83;stroke-width:2.2}
+.day-switch:is(:hover,:focus-visible) svg{opacity:1;filter:drop-shadow(0 0 7px currentColor)}
+.day-switch:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
+html:not(.js) .day-switch{display:none}
+@media(max-width:680px){.sky-layer{width:166%;left:auto}}
+@media(prefers-reduced-motion:no-preference){
+  .day-switch svg{animation:engrave 1.25s var(--ease-out) backwards;transition:rotate 1.2s var(--ease-out),opacity .35s}
+  .day-switch:hover svg{rotate:85deg}
+  .landscape,.sky-layer{
+    transform-origin:72% 54%;
+    transform:scale(1.018) translate(calc(var(--tilt-x,0) * -5px),calc(var(--tilt-y,0) * -3px));
+    transition:transform .9s cubic-bezier(.2,.7,.2,1);
+  }
+  .hero{touch-action:pan-y pinch-zoom}
+  .hero::before{
+    content:"";position:absolute;bottom:var(--horizon);inset-inline:-10%;height:calc(100% - var(--horizon));
+    background:url(pines.svg) center bottom/100% 64% no-repeat;pointer-events:none;
+    transform:translateX(calc(var(--tilt-x,0) * -18px));transition:transform 1s var(--ease-out);
+    mask-image:linear-gradient(#000 80%,transparent);
+  }
+  @supports(animation-timeline:scroll()){
+    .hero::before{animation:near-pines linear both;animation-timeline:scroll(root);animation-range:0 51vw}
+  }
+}
+@keyframes engrave{from{transform:rotate(-67deg) scale(.62);opacity:0}}
+@keyframes near-pines{to{scale:1.33;translate:0 -14%}}
+@media(max-width:680px){.hero::before{height:73vw;inset-inline:-12%}}
+.display-title,.lab-copy h2,.story-copy h2{letter-spacing:-.052em}
+.display-title{display:flex;align-items:center;gap:16px}
+.display-title::before{
+  content:"";width:.52em;aspect-ratio:1;border:2px solid var(--grade-gfx);
+  border-radius:50%;background:radial-gradient(var(--grade-gfx) 31%,transparent 35%);
+}
+#apps-title{justify-content:start}
+.ticket-art{
+  margin:calc(-1 * var(--ticket-edge)) calc(-1 * var(--ticket-edge)) 0;
+  position:relative;overflow:clip;aspect-ratio:1440/548;
+}
+.ticket-art::before{content:"";position:absolute;inset:-10% 0;background:var(--postcard) center 40%/cover}
+.tool-card{--ticket-edge:20px;--postcard:url(ascent.webp)}
+.card-sleep{--postcard:url(twilight.webp)}
+@media(min-width:681px){.tool-card{--ticket-edge:28px}}
+.card-grade .ticket-art i{position:absolute;left:53%;top:3%;width:2px;height:14%;background:#633122}
+.card-grade .ticket-art i::before{
+  content:"";position:absolute;left:0;top:0;width:7cqw;aspect-ratio:1.38;
+  background:linear-gradient(white,white) center/54% 17% no-repeat,linear-gradient(white,white) center/13% 66% no-repeat,#ef2f16;
+  clip-path:polygon(0 0,100% 12%,100% 94%,0 100%);transform-origin:left;
+}
+.card-sleep .ticket-art i{
+  position:absolute;left:64%;top:9%;width:30%;height:2px;
+  background:linear-gradient(90deg,white,transparent);rotate:-23deg;opacity:0;
+}
+@media(prefers-reduced-motion:no-preference){
+  .ticket-art::before{transform:scale(1.09) translate(calc(var(--tilt-x,0) * -2%),calc(var(--tilt-y,0) * -3%));transition:transform .82s var(--ease-out)}
+  .ticket-art i{transition:translate .9s var(--ease-out)}
+  .card-grade:is(:hover,:focus-visible) .ticket-art i::before{animation:banner .65s ease-in-out 4 alternate}
+  .card-sleep:is(:hover,:focus-visible) .ticket-art i{animation:comet 1.45s ease-out}
+  .tool-card:is(:hover,:focus-visible) .round-arrow{rotate:45deg;background:var(--ink);color:var(--bg)}
+}
+@keyframes banner{to{transform:perspective(130px) rotateY(32deg) skewY(-9deg)}}
+@keyframes comet{0%{transform:translateX(40%)}30%{opacity:.95}100%{transform:translateX(-152%);opacity:0}}
+
+/* Refracted light behind the specimen follows the selected channel. */
+.lab{isolation:isolate;position:relative;--halo:var(--grade-gfx);padding-block:clamp(40px,6vw,100px)}
+.lab:has([data-selection=sleep]){--halo:var(--sleep-gfx)}
+.lab:has([data-selection=code]){--halo:var(--data-gfx)}
+.lab::before,.lab::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+.lab::before{
+  background:radial-gradient(ellipse at 72% 50%,color-mix(in srgb,var(--halo) 19%,transparent),transparent 54%),
+  radial-gradient(var(--rule-strong) .75px,transparent 1px) center/24px 24px;
+  mask-image:linear-gradient(90deg,transparent,#000 63%,#000);
+}
+.lab::after{
+  background:repeating-radial-gradient(ellipse at 71% 50%,transparent 0 40px,color-mix(in srgb,var(--halo) 19%,transparent) 41px,transparent 42px);
+  mask-image:radial-gradient(ellipse at 71%,transparent 16%,#000 42%,transparent 69%);
+}
+.lab-copy h2{font-size:clamp(36px,4.6vw,76px);line-height:.98}
+.lab-copy h2 em,.story-copy h2 em{font:italic 1.06em/.98 Georgia,serif;letter-spacing:-.05em;color:var(--grade-text)}
+.story-copy h2 em{color:var(--data-text)}
+@media(min-width:901px){
+  .lab-copy h2 em{display:block}
+  .cipher{position:absolute;bottom:0;left:0;width:86%;height:min(44%,270px);perspective:820px;pointer-events:none}
+  .cipher i{
+    position:absolute;inset:20% 28%;border-radius:18px;border:1px solid var(--data-gfx);
+    background:linear-gradient(135deg,color-mix(in srgb,var(--data-gfx) 34%,transparent),transparent 68%,#5794f564),
+      repeating-linear-gradient(90deg,transparent 0 12px,#8afddb21 12px 13px);
+    box-shadow:0 0 26px #22ffd632,inset 0 0 20px #5ce4da40;
+    transform:rotateX(58deg) rotateZ(-32deg) translateZ(calc(var(--level) * 27px));
+  }
+  .cipher i:first-child{--level:-2}.cipher i:nth-child(2){--level:-1}.cipher i:nth-child(3){--level:0}
+  .cipher i:nth-child(4){--level:1}.cipher i:last-child{--level:2}
+  .story-glyph{right:45%;bottom:23%;width:14%;height:auto;aspect-ratio:1}
+}
+@media(prefers-reduced-motion:no-preference) and (min-width:901px){
+  .cipher i{transition:transform .65s var(--ease-out)}
+  .story-copy:hover .cipher i{transform:rotateX(57deg) rotateZ(calc(-32deg + var(--tilt-x,0) * 18deg)) translateZ(calc(var(--level) * 42px))}
+  @supports(animation-timeline:view()){
+    .lab::after{animation:orbit-drift linear both;animation-timeline:view()}
+  }
+}
+@keyframes orbit-drift{from{scale:1.32}to{scale:1}}
+.about-grid .about-signature{
+  bottom:0;right:0;font:italic clamp(34px,4.8vw,76px)/1.2 Georgia,serif;letter-spacing:-.055em;
+  padding-right:.14em;rotate:-5deg;color:var(--grade-text);background:none;
+}
+@media(min-width:901px){.about-grid{padding-bottom:108px}}
+
+/* Balloon flight */
+[data-view=flight]{--print:url(flight-night.webp)}
+[data-theme=light] [data-view=flight]{--print:url(flight-day.webp)}
+[data-view=flight] .vehicle{
+  left:67.4%;top:10%;width:14%;aspect-ratio:200/270;background-image:url(balloon.svg);
+  --dx:-52%;--dy:33%;--arrival:liftoff 4.6s cubic-bezier(.15,.66,.23,1) backwards;
+  transform-origin:50% 28%;transition:margin .95s var(--ease-out);
+}
+[data-theme=dark] [data-view=flight] .vehicle::before{
+  inset:47% 14% 6%;background:radial-gradient(ellipse at 50% 66%,#fff7a6a6,#ff60185c 26%,transparent 58%);mix-blend-mode:screen;
+}
+[data-view=flight]::before{
+  content:"";position:absolute;width:3%;aspect-ratio:200/270;left:53%;top:42%;
+  background:url(balloon.svg) center/contain;filter:saturate(.6);opacity:.81;
+}
+.hero:has(.landscape .scenery:last-child[data-view=flight]) .day-switch{left:59.93%;top:32%;width:14.17%}
+@media(prefers-reduced-motion:no-preference){
+  .landscape [data-view=flight] .vehicle{
+    margin-left:calc(var(--tilt-x,0) * 1.55%);margin-top:calc(var(--tilt-y,0) * 1%);
+  }
+  [data-view=flight]::before{animation:drift 4.65s var(--ease-out) backwards}
+  .screen [data-view=flight]::before{animation:none}
+  [data-theme=dark] .landscape [data-view=flight] .vehicle::before{animation:burn 2.2s ease-in-out 2}
+}
+@keyframes liftoff{0%{translate:20% 110%;rotate:7deg}65%{translate:-4% -2%;rotate:-3deg}}
+@keyframes drift{from{translate:-40% 100%}}
+@keyframes burn{50%{opacity:.18}}
+@media(max-width:370px){.display-title{gap:8px}.section-heading{gap:8px}.section-heading .text-cta{white-space:nowrap;gap:4px}}
+/* Fade the print at the upper edge on intermediate viewport heights. */
+@media(min-width:681px){.landscape{mask-image:linear-gradient(transparent,#000 10%)}}
+.app-teaser-section .app-art{height:clamp(156px,49cqw,300px);perspective:680px}
+.app-teaser .app-art{background:radial-gradient(ellipse at 65% 80%,#772a50,transparent 75%),#180e26}
+.app-teaser .teaser-wave{height:27%;top:auto;bottom:0;opacity:.3;mask-image:linear-gradient(transparent,black)}
+.app-teaser kbd{font:500 9cqw/1 var(--font-sans);background:linear-gradient(140deg,#575461,#221b2b 64%);box-shadow:inset 0 3px 4px #ffffff4d,inset 0 -5px 10px #09041166,0 1cqw #362b3b,0 1.7cqw #15111b,0 3cqw 5cqw #15091ba6}
+.app-slab .app-art{background:conic-gradient(from 30deg,#163644 25%,#204854 0 50%,#163644 0 75%,#204854 0) center/17cqw 17cqw}
+.app-slab .app-art::before{inset:-50%;background:conic-gradient(#103c48 25%,#216071 0 50%,#103c48 0 75%,#216071 0) center/14cqw 14cqw;transform:rotateX(38deg) rotateZ(-23deg);opacity:1}
+.app-art .app-icon{box-shadow:0 .9cqw #151821,0 1.5cqw #060919,0 5cqw 5cqw #0008}
+.app-slab .app-art::after{content:"8";position:absolute;left:13%;bottom:9%;width:9cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:bold 3cqw var(--font-sans);color:#181828;background:radial-gradient(ellipse at 29% 13%,#fff8,transparent 22%),radial-gradient(white 31%,#31313d 33%,#050511 67%,#515578);rotate:22deg;box-shadow:0 .9cqw 1cqw #0008}
+@media(prefers-reduced-motion:no-preference){
+  .app-art :is(kbd,.app-icon,.tile){
+    transform:translate3d(calc(var(--tilt-x,0) * 13px),calc(var(--tilt-y,0) * 10px),0) rotateX(calc(var(--tilt-y,0) * -15deg)) rotateY(calc(var(--tilt-x,0) * 19deg));
+    transition:transform .58s var(--ease-out),rotate .55s var(--ease-out);
+  }
+  .app-art .tile{transform:translate(calc(var(--tilt-x,0) * -18px),calc(var(--tilt-y,0) * -12px))}
+}

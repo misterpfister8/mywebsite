@@ -363,3 +363,8 @@ html[data-grade-filled] .empty-result-example { display: none; }
 .compare-options strong {font-size:16px;color:var(--sleep-text)}
 .compare-options button:is(:hover,[aria-pressed=true]) {border-color:var(--sleep-gfx);background:var(--sleep-soft)}
 @container (max-width:380px){.compare-options{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:901px){
+  .grade-page .gauge-wrap{margin-bottom:16px}
+  .summit{top:8%;height:calc(var(--gauge) + 74px);bottom:auto}
+  .result-panel .panel-heading,.result-meta{position:relative}
+}
