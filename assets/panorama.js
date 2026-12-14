@@ -14,8 +14,12 @@
   const backdrop = dialog.querySelector('.focus-image');
   const caption = hero.querySelector('.view-title');
   const next = dialog.querySelector('[data-next-view]');
-  const views = Array.from(document.querySelector('#printView').options,
-    option => [option.value, option.text, option.dataset.vehicle]);
+  const views = [
+    ['flight', t('Alpenflug', 'Alpine flight'), 'balloon'],
+    ['lake', t('Bergsee', 'Alpine lake'), 'sail'],
+    ['rail', t('Viadukt', 'Viaduct'), 'train'],
+    ['pass', t('Winterpass', 'Winter pass'), 'cabin'],
+  ];
   let current = 0;
   let wanted = 0;
   let request = 0;
@@ -42,7 +46,7 @@
     last = now;
     if (!cinema.open && elapsed >= 4.8) {
       if (root.dataset.theme === 'dark') draw(elapsed, 0);
-      else landscape.lastElementChild.querySelector('canvas')?.remove();
+      else landscape.lastElementChild.querySelector(':scope > canvas')?.remove();
       draw = null;
       return;
     }
@@ -60,7 +64,7 @@
 
   function run() {
     const target = (cinema.open ? screen : landscape).lastElementChild;
-    target.querySelector('canvas')?.remove();
+    target.querySelector(':scope > canvas')?.remove();
     elapsed = 0;
     draw = null;
     if ((cinema.open || !reduced.matches || root.dataset.theme === 'dark') && typeof alpineWeather === 'function') {
@@ -72,6 +76,7 @@
 
   function setPaused(value) {
     paused = value;
+    cinema.classList.toggle('playing', !paused);
     const label = paused ? t('Animation starten', 'Play animation') : t('Animation pausieren', 'Pause animation');
     play.title = label;
     play.setAttribute('aria-label', label);
@@ -156,14 +161,21 @@
     return scene;
   }
 
-  function paint(container) {
+  function paint(container, direction) {
     const scene = newScene();
     const previous = container.lastElementChild;
     container.replaceChildren(previous, scene);
     if (reduced.matches || (cinema.open && paused)) previous.remove();
     else {
-      const transition = scene.animate([{opacity: 0, scale: 1.065}, {opacity: 1, scale: 1}],
-        {duration: 720, easing: 'cubic-bezier(.18,.7,.25,1)'});
+      // Keep the sun and the vehicle locked to the mountain as the camera banks.
+      const travel = Math.sign(direction) * (cinema.open ? 4 : 9);
+      const timing = {duration:820, easing:'cubic-bezier(.22,.75,.18,1)'};
+      previous.animate([{transform:'none'},{transform:'scale(1.18) translateX('+(-travel/2)+'%)'}],timing);
+      const transition = scene.animate([
+        {opacity:0,transform:'scale(1.35) translateX('+travel+'%)'},
+        {opacity:1,offset:.57},
+        {opacity:1,transform:'none'}
+      ],timing);
       transition.onfinish = transition.oncancel = () => previous.remove();
     }
   }
@@ -196,10 +208,10 @@
     if (id !== request) return;
     if (theme !== root.dataset.theme) return change(0);
     current = wanted;
-    paint(landscape);
-    if (dialog.open) paint(backdrop);
+    paint(landscape, step);
+    if (dialog.open) paint(backdrop, step);
     if (cinema.open) {
-      paint(screen);
+      paint(screen, step);
       pan(center);
     }
     run();
@@ -218,7 +230,7 @@
   next.onclick = () => change(1);
   let touch;
   hero.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 && !event.target.closest('button,a,.hero-copy') ? event.touches[0] : null;
+    touch = event.touches.length === 1 && !event.target.closest('button,a,.hero-copy,.envelope') ? event.touches[0] : null;
   }, {passive: true});
   hero.addEventListener('touchend', event => {
     if (!touch) return;

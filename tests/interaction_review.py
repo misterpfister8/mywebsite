@@ -126,7 +126,7 @@ with sync_playwright() as pw:
         assert p.locator('.scene').is_hidden() and p.locator('.scene-dock').is_visible(), f'Phones use the specimen dock without spatial cards: {width}'
         assert p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Sample and band keep tool cards within 950px: {width}'
         band = p.locator('.hero-visual').bounding_box()
-        assert p.locator('.hero-visual').is_visible() and band['height'] <= 170, f'Phones keep the glass object as a band of at most 170px: {width} {band}'
+        assert p.locator('.hero-visual').is_visible() and width * .58 <= band['height'] <= width * .66, f'Phone stage leaves room to rotate the specimen next to its dock: {width} {band}'
         assert p.locator('.glass-stage').is_visible(), f'Glass stage visible on phones: {width}'
         report['touch'].append(f'{width}px: accessible specimen dock, glass band {band["height"]:.0f}px, sample before tool cards')
     # The dial handles follow a finger; the page must not scroll while a handle is dragged (CDP touch: Chromium only).
@@ -189,7 +189,7 @@ with sync_playwright() as pw:
     resize_errors = errors[before:]; del errors[before:]
     report['motion']['resize_during_arrival'] = {'page_errors': resize_errors}
     # Phone band, live tier: scrolling scrubs gauge -> ring -> cube, captions follow, frames stop after scrolling.
-    # A 3x phone screen proves the touch DPR cap of 1.25 (spec §5.5.6).
+    # While moving, resolution is capped at 1.25×. A single settled hardware frame can use 2×.
     band_context = browser.new_context(has_touch=True, is_mobile=True, device_scale_factor=3, viewport={'width': 402, 'height': 874}, locale='de-CH', timezone_id='Europe/Zurich', reduced_motion='no-preference')
     band_context.add_init_script(INIT)
     p = band_context.new_page(); p.on('pageerror', lambda error: errors.append(str(error)))
@@ -198,9 +198,13 @@ with sync_playwright() as pw:
         report['hero']['phone_band'] = 'skipped: no WebGL (fallback)'
     else:
         seen = []
+        moving_widths = []
         band_top = p.locator('.hero-visual').evaluate('el => el.getBoundingClientRect().top + scrollY')
         for y in range(0, int(band_top) + 40, 20):
             p.evaluate(f'scrollTo(0, {y}); window.__lastInputAt = performance.now()'); p.wait_for_timeout(50)
+            moving_width = p.evaluate("HeroGL.state === 'live' ? HeroGL.stats.backing[0] : 0")
+            if moving_width:
+                moving_widths.append(moving_width)
             form = p.locator('.hero-visual').get_attribute('data-glass-form')
             active = p.locator('.orb-captions li[data-active]').evaluate_all('els => els.map(el => el.dataset.form)')
             assert active == [form], f'Band captions follow the shown form: {form} {active}'
@@ -210,7 +214,8 @@ with sync_playwright() as pw:
         assert stopped and p.evaluate(STATE) == 'idle', f'Band frames stop after scrolling ({gap} ms)'
         assert p.evaluate('HeroGL.stats.backing[0] * HeroGL.stats.backing[1]') <= 1.1e6
         band_stats, band_css = p.evaluate('HeroGL.stats'), p.locator('.glass-stage').bounding_box()
-        assert band_stats['backing'][0] <= round(band_css['width'] * 1.25) + 1, f'Touch band caps the device pixel ratio at 1.25 on a 3x screen: {band_stats} {band_css}'
+        assert band_stats['backing'][0] <= round(band_css['width'] * 2) + 1, 'Settled phone canvas exceeds 2x'
+        assert moving_widths and max(moving_widths) <= round(band_css['width'] * 1.25) + 1, moving_widths
         report['hero']['phone_band'] = {'forms': seen, 'last_frame_after_input_ms': gap, 'backing': band_stats['backing'], 'css_width': band_css['width']}
     band_context.close(); touch.close()
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, locale='de-CH', color_scheme='dark', reduced_motion='no-preference', record_video_dir=str(args.output/'video'))

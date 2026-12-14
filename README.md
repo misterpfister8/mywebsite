@@ -15,14 +15,12 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 - Die Startseite zeigt Alpenflug, Bergsee, Viadukt und Winterpass in einer
   Tag- und Nachtversion. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
   Ein Klick auf die Sonne oder den Mond schaltet das Farbschema um.
+  Der vordere Ballon ist ein WebGL-Modell. Ziehen dreht die Hülle,
+  Antippen lässt den Brenner aufleuchten. Ein Wisch neben dem Ballon
+  wechselt weiterhin das Panorama. Bei fehlendem WebGL, Datensparmodus
+  oder `?gl=off` bleibt die SVG-Illustration sichtbar.
   Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
   4,8 Sekunden und pausiert ausserhalb des sichtbaren Bereichs.
-- Der Stempel neben dem Namen führt zum Plakatatelier unter `#atelier`.
-  Die aktive Landschaft wird übernommen. Wischen oder der Pfeil wechselt
-  das Motiv. Motiv, Tageszeit und Titel lassen
-  sich unabhängig von der Startansicht anpassen. Vorschau und PNG-Export
-  (1800 × 2400 Pixel) nutzen dieselbe Zeichenfunktion. Der Titel bleibt
-  nur im aktuellen Formular und wird weder übertragen noch gespeichert.
 - Der Notenrechner markiert den Schnitt am Berg, der Schlafrechner
   verändert das Licht über dem See mit der Aufstehzeit. Die Wellenform
   der Wisperpfister-Demo ist eine Illustration ohne Mikrofonzugriff.
@@ -45,9 +43,11 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   WebGL-Glasobjekt (Raymarching, kein Framework) morpht zwischen Notenskala,
   24-Stunden-Ring und Datenwürfel. Es reagiert auf Zeiger, Scrollen, Auswahl und
   Klick und hört danach ganz auf zu rendern. Im hellen Farbschema wird es zu
-  Porzellan mit irisierender Glasur. Auf Handys läuft es als schmales Band, das
-  beim Scrollen die drei Formen durchläuft. Auswahlknöpfe und horizontales
-  Wischen halten die gewählte Form fest; vertikales Scrollen bleibt möglich.
+  glasierter Keramik mit farbigen Reflexionen. Auf Handys dreht sich die
+  Form beim Wischen mit dem Finger. Vertikales Scrollen durchläuft die
+  drei Formen, bis eine per Wisch oder Knopf ausgewählt wurde.
+  Die bewegte Ansicht nutzt maximal 1,25× Auflösung, das ruhende Objekt
+  auf Handys mit Hardwarebeschleunigung bis zu 2×.
 - Kleine Demos im Labor: Eine fiktive nächste Note verändert Schnitt und
   Glas-Skala, eine Schlafdauer verändert Bettzeit und Ring. «Look anpassen»
   öffnet Material-, Farb- und Lichtregler direkt in der Vorschau. Diese Werte
@@ -180,7 +180,6 @@ node tests/math.test.js
 .venv/bin/python tests/alpine_review.py
 .venv/bin/python tests/summit_review.py
 .venv/bin/python tests/cinema_review.py
-.venv/bin/python tests/atelier_review.py
 ```
 
 Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
@@ -189,7 +188,7 @@ Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
 Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
 externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`
 prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, lokale Skripte und Stylesheets
-den Cache-Parameter `?v=druck-1` tragen, Chromium jede Deklaration, jeden
+den Cache-Parameter `?v=flug-2` tragen, Chromium jede Deklaration, jeden
 Selektor und jede Media-Bedingung der Stylesheets annimmt (ausgenommen bewusst
 browserübergreifende Regeln), jeder Tab-Stopp sichtbar ist und die
 Einblendung der Startseite keinen Text anschneidet. Speicherfehler-Injektion
@@ -205,9 +204,7 @@ lokal bereitgestellten axe-core-Scan (WCAG 2.2 AA und Best Practices).
 `contrast_review.py` misst Textkontraste auf den getesteten Seiten in beiden
 Farbschemas gegen jede Verlaufsfarbe. `showcase_review.py` prüft die Labordemos,
 Look-Regler mit tatsächlicher Bildänderung, Touch-Auswahl, Formatablauf und
-unveränderte gespeicherte Rechnerdaten. `atelier_review.py` vergleicht
-zehn tatsächliche PNG-Downloads mit der Vorschau, prüft beide Sprachversionen
-sowie die Bedienung per Tastatur und simuliert Ladefehler. Testausgaben unter `output/playwright/`
+unveränderte gespeicherte Rechnerdaten. Testausgaben unter `output/playwright/`
 bleiben ausserhalb von Git. Das [Prüfprotokoll](docs/REDESIGN_QA.md) trennt
 beobachtete Ergebnisse und offene Geräteprüfungen.
 
@@ -240,7 +237,7 @@ Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
 | `assets/hero-gl.js` | WebGL-Glasobjekt mit Stufen, Leerlauf-Stopp und Handy-Band |
 | `assets/motion.js` | Scroll-Reveals (mit Fallback), magnetische Buttons, Spotlight, dekorative Zähler |
 | `assets/workbench.js` | Auswahl der Startseiten-Vorschau, HUD, `benchselect`-Ereignis |
-| `assets/atelier.js`, `assets/kilian.svg` | Plakatatelier, PNG-Export und Schriftzug |
+| `assets/flight.js`, `assets/kilian.svg` | 3D-Ballon und Schriftzug |
 | `assets/panorama.js`, `assets/weather.js` | Panorama, Wetteranimation und Fokus-Timer |
 | `assets/finder.js` | Zweisprachige lokale Schnellsuche |
 | `assets/theme.js` | Farbschema (gespeichert unter `misterpfister-theme`), Kreisblende |

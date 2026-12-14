@@ -53,9 +53,6 @@ PAIRS = '''()=>{
   if (heading) {
     const line=heading.querySelector('.line > span');
     add('lettering', heading.closest('.lettered') ? style(line).backgroundColor : style(heading).color, [page]);
-    add('postmark', style(document.querySelector('.postmark')).color, [page]);
-    const shop=document.querySelector('.print-shop');
-    add('print shop', style(shop).color, [style(shop).backgroundColor]);
   }
   const preview=document.querySelector('.sleep-preview .mini-clock');
   if(preview) pairs.push({label:'mini clock',foreground:style(preview).color,background:style(document.querySelector('.card-sleep')).backgroundColor,page});
@@ -184,7 +181,7 @@ with sync_playwright() as w:
                 expected |= {'kiste text'} if route.startswith('spielchischte/') else set()
                 expected |= {'app teaser'} if route == '' else set()
                 if route == '':
-                    expected |= {'lettering', 'postmark', 'print shop'}
+                    expected |= {'lettering'}
                     expected |= {'hero sample heading', 'conversion title', 'conversion tag', 'conversion file', 'conversion file detail', 'conversion bay label', 'conversion source key', 'conversion target key', 'conversion field value', 'conversion format button', 'conversion play button', 'conversion status', 'conversion output', 'conversion pending', 'conversion note'}
                     expected |= {'hero data description', 'hero data link'} if state.startswith('code-') else {'hero sample label', 'hero sample value', 'hero sample answer', 'hero sample result', 'hero sample detail'}
                     if p.locator('[data-look-panel]').is_visible():

@@ -87,11 +87,26 @@ with sync_playwright() as pw:
     page.add_init_script("Object.defineProperty(window, 'sessionStorage', {get(){throw Error('Unavailable')}})")
     page.goto(base)
     client = page.context.new_cdp_session(page)
-    for kind, x in [('touchStart', 260), ('touchMove', 200), ('touchMove', 170), ('touchEnd', 0)]:
-        client.send('Input.dispatchTouchEvent', {
-            'type': kind,
-            'touchPoints': [{'x': x, 'y': 550}] if x else [],
-        })
+    def swipe(x,y):
+        for kind, offset in [('touchStart',0),('touchMove',-42),('touchMove',-90),('touchEnd',None)]:
+            client.send('Input.dispatchTouchEvent', {
+                'type': kind,
+                'touchPoints': [{'x':x+offset,'y':y}] if offset is not None else [],
+            })
+
+    # A direct drag turns the balloon. Swiping the landscape below changes the view.
+    page.wait_for_timeout(4700)
+    balloon = page.locator('.vehicle .envelope')
+    if balloon.count():
+        box = balloon.bounding_box()
+        x, y = box['x'] + box['width']/2, box['y'] + box['height']*.37
+        before = balloon.screenshot()
+        swipe(x,y)
+        page.wait_for_timeout(160)
+        assert balloon.screenshot() != before
+        expect(page.locator('.view-title')).to_contain_text('Alpenflug')
+    bar = page.locator('.scenic-bar').bounding_box()
+    swipe(280,bar['y']-42)
     page.wait_for_selector('[data-view=lake]')
     page.locator('#focusOpen').tap()
     page.locator('[data-start]').tap()

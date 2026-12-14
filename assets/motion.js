@@ -135,11 +135,27 @@
     } else {
       owner.addEventListener('pointerenter', pulse);
       owner.addEventListener('focus', pulse);
+      if (hasIO) {
+        const visible = new IntersectionObserver(([entry]) => {
+          if (entry.isIntersecting) pulse();
+          else cancelAnimationFrame(frame);
+        }, {threshold:.25});
+        visible.observe(host);
+      }
     }
   }
 
   function initPrints() {
     doc.querySelectorAll('.sound-silk').forEach(initWave);
+    // Opposite faces of each die add up to seven. The static tile works without JS.
+    doc.querySelectorAll('.app-art .tile').forEach(die => {
+      const faces = die.matches('.pip') ? [1, 6, 2, 5, 3, 4] : [4, 3, 2, 5, 1, 6];
+      for (const count of faces) {
+        const face = doc.createElement('i');
+        face.dataset.pips = count;
+        die.append(face);
+      }
+    });
     const valley = doc.querySelector('.terminus');
     if (valley && hasIO) {
       const io = new IntersectionObserver(entries => {

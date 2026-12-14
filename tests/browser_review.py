@@ -49,7 +49,7 @@ INFINITE_ANIMATIONS = "document.getAnimations().filter(a => a.effect && a.effect
 BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby], [aria-controls]')]
   .flatMap(el => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap(a => (el.getAttribute(a) || '').split(/\\s+/).filter(Boolean)))
   .filter(id => !document.getElementById(id))'''
-# Spec §8.2: every stylesheet and script is local and carries the druck-1 cache bust.
+# Spec §8.2: every stylesheet and script is local and carries the flug-2 cache bust.
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"
 # The live result of each page; decorative count-ups must refuse it (spec §4.5: result numbers never tween).
 LIVE_RESULT = {'home': '#hero-title', 'home-fallback': '#hero-title', 'grade': '#average', 'sleep': '#sleepResultTime', 'wisper': '[data-wisper-status]', 'kiste': '#kiste-title', 'privacy': 'h1', 'wisper-privacy': 'h1',
@@ -463,7 +463,7 @@ def run(review):
         r.check(p.evaluate(HIDDEN_FOCUSABLES) == [], f'No focusable element inside aria-hidden or role=img: {name}')
         r.check(p.evaluate(BROKEN_REFS) == [], f'ARIA id references resolve: {name} {p.evaluate(BROKEN_REFS)}')
         assets = p.evaluate(ASSET_URLS)
-        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=druck-1', url) for url in assets), f'Local assets with the druck-1 cache bust: {name} {assets}')
+        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=flug-2', url) for url in assets), f'Local assets with the flug-2 cache bust: {name} {assets}')
         if not name.startswith('home') and name != 'en-home':
             r.check(p.evaluate("""!performance.getEntriesByType('resource').some(e => /hero-gl|workbench/.test(e.name))"""),
                     f'No home scripts on the tool page: {name}')
@@ -496,7 +496,7 @@ def run(review):
                         r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, f'Direct links before 400px: {width}')
                         r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Panorama keeps the first tool card within 950px: {width}')
                         band = p.locator('.hero-visual').bounding_box()
-                        r.check(p.locator('.glass-stage').is_visible() and band and 0 < band['height'] <= 170, f'Phones keep the glass object as a band of at most 170px: {width}')
+                        r.check(p.locator('.glass-stage').is_visible() and band and width * .58 <= band['height'] <= width * .66, f'Phone stage leaves room to rotate the specimen next to its dock: {width}')
                     if width == 402:
                         if name == 'home':
                             r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, 'Direct links before 400px')

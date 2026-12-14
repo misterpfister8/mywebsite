@@ -14,7 +14,6 @@
     [home + 'wisperpfister/', 'Wisperpfister', 'diktieren sprache text dictation mac iphone'],
     [home + 'spielchischte/', 'Spielchischte', 'spiele games puzzle iphone ipad schach'],
     [home + '#focus', t('Fokusmodus', 'Focus mode'), 'timer lernen study pomodoro'],
-    [home + '#atelier', t('Alpenplakat gestalten', 'Make an Alpine poster'), 'plakat atelier drucken poster print png'],
     [home + '#labor', t('Interaktives Labor', 'Interactive lab'), 'webgl glas 3d demo'],
     [home + '#format-demo', 'SpasstoCSV', 'passwort export bitwarden passwords json'],
     [home + 'wisperpfister/' + t('datenschutz/', 'privacy/'), t('Datenschutz · Wisperpfister', 'Privacy · Wisperpfister'), 'privacy datenschutz'],
