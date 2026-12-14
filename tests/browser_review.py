@@ -49,7 +49,7 @@ INFINITE_ANIMATIONS = "document.getAnimations().filter(a => a.effect && a.effect
 BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby], [aria-controls]')]
   .flatMap(el => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap(a => (el.getAttribute(a) || '').split(/\\s+/).filter(Boolean)))
   .filter(id => !document.getElementById(id))'''
-# Spec §8.2: every stylesheet and script is local and carries the alpen-4 cache bust.
+# Spec §8.2: every stylesheet and script is local and carries the druck-1 cache bust.
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"
 # The live result of each page; decorative count-ups must refuse it (spec §4.5: result numbers never tween).
 LIVE_RESULT = {'home': '#hero-title', 'home-fallback': '#hero-title', 'grade': '#average', 'sleep': '#sleepResultTime', 'wisper': '[data-wisper-status]', 'kiste': '#kiste-title', 'privacy': 'h1', 'wisper-privacy': 'h1',
@@ -300,7 +300,7 @@ class Review:
 def run(review):
     r = review
     p = r.open()
-    r.check(p.locator('h1').inner_text() == 'Kleine Ideen.\nEchte Tools.', 'Home heading')
+    r.check(p.locator('h1').inner_text().split() == ['Kilian', 'Pfister'], 'Home heading')
     glass = r.settle()
     r.check(glass['state'] in ('still', 'fallback') and glass['tier'] == glass['state'], f'Hero settles on a still frame or the fallback under reduced motion: {glass}')
     p.locator('[data-select="sleep"]').click()
@@ -463,7 +463,7 @@ def run(review):
         r.check(p.evaluate(HIDDEN_FOCUSABLES) == [], f'No focusable element inside aria-hidden or role=img: {name}')
         r.check(p.evaluate(BROKEN_REFS) == [], f'ARIA id references resolve: {name} {p.evaluate(BROKEN_REFS)}')
         assets = p.evaluate(ASSET_URLS)
-        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=alpen-4', url) for url in assets), f'Local assets with the alpen-4 cache bust: {name} {assets}')
+        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=druck-1', url) for url in assets), f'Local assets with the druck-1 cache bust: {name} {assets}')
         if not name.startswith('home') and name != 'en-home':
             r.check(p.evaluate("""!performance.getEntriesByType('resource').some(e => /hero-gl|workbench/.test(e.name))"""),
                     f'No home scripts on the tool page: {name}')
@@ -715,7 +715,7 @@ def extended(r):
     r.check(p.locator('#sleepClock').is_visible(), 'The front card opens its tool')
     p.go_back(); p.wait_for_url(args.base_url.rstrip('/')+'/')
     p.locator('.hero-actions a').first.click(); p.wait_for_url('**/sechserrechner/')
-    r.check(p.locator('h1').inner_text() == 'Noten. Mit Überblick.', 'Native hero navigation')
+    r.check(p.locator('h1').inner_text() == 'Notenrechner', 'Native hero navigation')
     p.go_back(); p.wait_for_url(args.base_url.rstrip('/')+'/')
     r.check(p.locator('[data-workbench]').is_visible(), 'Browser back restores workbench')
     p.go_forward(); p.wait_for_url('**/sechserrechner/'); p.reload()
@@ -769,7 +769,7 @@ def hero(r):
       stageHidden: document.querySelector('.glass-stage').getAttribute('aria-hidden')})''')
     r.check(structure == {'outside': True, 'canvas': 1, 'fallback': ['grade', 'sleep', 'code'], 'captions': ['grade', 'sleep', 'code'], 'stageHidden': 'true'}, f'Canvas, fallback specimens and captions sit outside the workbench: {structure}')
     about = p.evaluate("({labelled: document.querySelector('#hintergrund').getAttribute('aria-labelledby'), heading: document.querySelector('#about-title').innerText, words: document.querySelectorAll('#about-title .w').length})")
-    r.check(about == {'labelled': 'about-title', 'heading': 'Technik verstehen.\nDinge selber bauen.', 'words': 5}, f'About section is labelled by its heading; the word spans keep the text: {about}')
+    r.check(about == {'labelled': 'about-title', 'heading': 'Hoi, ich bin\nKilian.', 'words': 2}, f'About section is labelled by its heading; the word spans keep the text: {about}')
     frames = glass['frames']
     p.locator('[data-select="code"]').click()
     r.check(p.evaluate('__bench')[-1] == {'name': 'code', 'source': 'user'}, 'A dock selection dispatches benchselect from the user')
@@ -1279,9 +1279,9 @@ def static_fallbacks(r):
     base = args.base_url.rstrip('/') + '/'
     page.goto(base, wait_until='networkidle')
     style = lambda selector, prop: page.locator(selector).evaluate(f'el => getComputedStyle(el).{prop}')
-    r.check(page.locator('h1').inner_text() == 'Kleine Ideen.\nEchte Tools.' and page.locator('.tool-card').count() == 2 and page.locator('.tool-card').first.is_visible(), 'Without JavaScript the home content is complete')
+    r.check(page.locator('h1').inner_text().split() == ['Kilian', 'Pfister'] and page.locator('.tool-card').count() == 2 and page.locator('.tool-card').first.is_visible(), 'Without JavaScript the home content is complete')
     r.check(page.locator('.hero-visual').get_attribute('data-glass-state') == 'boot' and style('.glass-fallback', 'opacity') == '1' and (style('.glass-placeholder', 'display') == 'none' or style('.glass-placeholder', 'opacity') == '0'), 'Without JavaScript the specimen replaces the droplet placeholder')
-    for route, heading in [('sechserrechner/', 'Noten. Mit Überblick.'), ('sleepcalculator/', 'Zeit, abzuschalten.')]:
+    for route, heading in [('sechserrechner/', 'Notenrechner'), ('sleepcalculator/', 'Schlafrechner')]:
         page.goto(base + route, wait_until='networkidle')
         r.check(page.locator('h1').inner_text() == heading and page.locator('.noscript').is_visible(), f'Without JavaScript {route} explains what is missing')
         if route == 'sechserrechner/':

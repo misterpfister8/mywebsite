@@ -49,6 +49,14 @@ PAIRS = '''()=>{
     for(const background of rgb(style(clock).backgroundImage)) pairs.push({label:name(el),foreground:style(el).color,background,page});
   const brand=document.querySelector('.brand-mark');
   pairs.push({label:'brand',foreground:style(brand).color,background:style(brand).backgroundColor,page});
+  const heading=document.querySelector('#hero-title');
+  if (heading) {
+    const line=heading.querySelector('.line > span');
+    add('lettering', heading.closest('.lettered') ? style(line).backgroundColor : style(heading).color, [page]);
+    add('postmark', style(document.querySelector('.postmark')).color, [page]);
+    const shop=document.querySelector('.print-shop');
+    add('print shop', style(shop).color, [style(shop).backgroundColor]);
+  }
   const preview=document.querySelector('.sleep-preview .mini-clock');
   if(preview) pairs.push({label:'mini clock',foreground:style(preview).color,background:style(document.querySelector('.card-sleep')).backgroundColor,page});
   // Tool cards: solid background colour plus both gradient stops behind the heading, copy and CTA.
@@ -169,13 +177,14 @@ with sync_playwright() as w:
                 p.wait_for_timeout(100)
                 pairs = p.evaluate(PAIRS)
                 labels = {pair['label'] for pair in pairs}
-                expected = {'brand'} | ({'film-text stop'} if route not in ('spielchischte/datenschutz/', 'wisperpfister/datenschutz/') else set()) | ({'mini clock', 'grade card h3', 'sleep card cta', 'hud channel', 'hud data', 'grade', 'sleep', 'code', 'wisper teaser'} if route == '' else set())
+                expected = {'brand'} | ({'film-text stop'} if route not in ('', 'spielchischte/datenschutz/', 'wisperpfister/datenschutz/') else set()) | ({'mini clock', 'grade card h3', 'sleep card cta', 'hud channel', 'hud data', 'grade', 'sleep', 'code', 'wisper teaser'} if route == '' else set())
                 expected |= {'result average', 'result averageDetail', 'result result-title'} if route == 'sechserrechner/' else set()
                 expected |= {'dial-tip', 'midnight', 'sleepResultTime'} if route == 'sleepcalculator/' else set()
                 expected |= {'wisper demo', 'wisper facts', 'wisper platform', 'wisper privacy', 'wisper availability'} if route == 'wisperpfister/' else set()
                 expected |= {'kiste text'} if route.startswith('spielchischte/') else set()
                 expected |= {'app teaser'} if route == '' else set()
                 if route == '':
+                    expected |= {'lettering', 'postmark', 'print shop'}
                     expected |= {'hero sample heading', 'conversion title', 'conversion tag', 'conversion file', 'conversion file detail', 'conversion bay label', 'conversion source key', 'conversion target key', 'conversion field value', 'conversion format button', 'conversion play button', 'conversion status', 'conversion output', 'conversion pending', 'conversion note'}
                     expected |= {'hero data description', 'hero data link'} if state.startswith('code-') else {'hero sample label', 'hero sample value', 'hero sample answer', 'hero sample result', 'hero sample detail'}
                     if p.locator('[data-look-panel]').is_visible():

@@ -18,17 +18,17 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Notenrechner: Die nächste Note? Kein Ratespiel.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=alpen-4"></script>
-  <script src="../assets/theme.js?v=alpen-4"></script>
-  <script src="../assets/finder.js?v=alpen-4" defer></script>
+  <script src="../assets/transitions.js?v=druck-1"></script>
+  <script src="../assets/theme.js?v=druck-1"></script>
+  <script src="../assets/finder.js?v=druck-1" defer></script>
   <script>/* Reserve the saved layout before the deferred grades.js builds it (no layout shift). */try{if(localStorage.getItem('misterpfister-grades-saving')!=='false'){const d=JSON.parse(localStorage.getItem('misterpfister-grades-v2')),s=d&&Array.isArray(d.subjects)&&d.subjects[d.active|0],r=document.documentElement;if(s&&Array.isArray(s.entries)){r.style.setProperty('--grade-rows',Math.min(s.entries.length,100)||2);if(s.entries.some(e=>e&&typeof e.grade==='string'&&e.grade.trim()))r.dataset.gradeFilled=''}if(d.subjects.length>1)r.dataset.gradeMulti=''}}catch{}</script>
-  <link rel="stylesheet" href="../assets/core.css?v=alpen-4">
-  <link rel="stylesheet" href="../assets/grades.css?v=alpen-4">
+  <link rel="stylesheet" href="../assets/core.css?v=druck-1">
+  <link rel="stylesheet" href="../assets/grades.css?v=druck-1">
   <noscript><style>.calculator-layout, .points-cards { display: none; }</style></noscript>
-  <script src="../assets/motion.js?v=alpen-4" defer></script>
-  <script src="../assets/tool-storage.js?v=alpen-4" defer></script>
-  <script src="../assets/tool-math.js?v=alpen-4" defer></script>
-  <script src="../assets/grades.js?v=alpen-4" defer></script>
+  <script src="../assets/motion.js?v=druck-1" defer></script>
+  <script src="../assets/tool-storage.js?v=druck-1" defer></script>
+  <script src="../assets/tool-math.js?v=druck-1" defer></script>
+  <script src="../assets/grades.js?v=druck-1" defer></script>
 </head>
 <body class="tool-page grade-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -49,9 +49,9 @@
       <div class="tool-intro load-rise" style="--i:0">
         <span class="tool-glyph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round"><defs><linearGradient id="gradeFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient></defs><path d="M12.69 35.31A16 16 0 1 1 35.31 35.31" stroke="var(--rule-strong)" stroke-width="2"/><path d="M12.69 35.31A16 16 0 1 1 39.95 25.26" stroke="url(#gradeFilm)" stroke-width="5"/><path d="M24 24 33.97 24.78" stroke="var(--ink)" stroke-width="2"/><circle cx="39.95" cy="25.26" r="3.2" fill="url(#gradeFilm)"/><circle cx="24" cy="24" r="2.4" fill="var(--ink)"/></svg></span>
         <div>
-          <p class="eyebrow">Notenrechner<span class="eyebrow-extra"> · Dein nächster Schritt</span></p>
-          <h1>Noten. Mit <span class="film-text">Überblick</span>.</h1>
-          <p class="tool-lead">Wo du stehst. Was möglich ist. Was du noch brauchst.</p>
+          <p class="eyebrow">01 / Schule<span class="eyebrow-extra"> · Schweizer Noten</span></p>
+          <h1>Noten<span class="film-text">rechner</span></h1>
+          <p class="tool-lead">Trage deine Noten ein und sieh, was dir zur Zielnote fehlt.</p>
         </div>
         <span class="local-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Nur in deinem Browser</span>
       </div>
@@ -221,8 +221,8 @@
 
       <section class="panel points-panel" aria-labelledby="points-title">
         <div class="points-intro">
-          <p class="eyebrow">Noch ein kleiner Helfer</p>
-          <h2 id="points-title">Punkte rein. Note raus.</h2>
+          <p class="eyebrow">Prüfungspunkte</p>
+          <h2 id="points-title">Punkte in Noten umrechnen</h2>
           <p class="fineprint">Lineare Formel: Mindestnote + (Punkte ÷ Maximum) × Notenspanne. Nur verwenden, wenn deine Prüfung so bewertet wird. Nötige Punkte sind ein Mindestwert: bei ganzen oder halben Punkten aufrunden.</p>
         </div>
         <div class="points-cards">

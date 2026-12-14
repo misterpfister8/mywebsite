@@ -4,18 +4,18 @@
   const asset = new URL('.', document.currentScript.src);
   const t = (de, en) => root.lang.startsWith('en') ? en : de;
   const hero = document.querySelector('.hero');
+  // Keep the text heading if the custom drawing cannot be loaded.
+  const letters = new Image();
+  letters.src = new URL('kilian.svg', asset).href;
+  letters.decode().then(() => hero.classList.add('lettered')).catch(() => {});
   const landscape = hero.querySelector('.landscape');
   const dialog = document.querySelector('#focus');
   const open = document.querySelector('#focusOpen');
   const backdrop = dialog.querySelector('.focus-image');
   const caption = hero.querySelector('.view-title');
   const next = dialog.querySelector('[data-next-view]');
-  const views = [
-    ['flight', t('Alpenflug', 'Alpine flight'), 'balloon'],
-    ['lake', t('Bergsee', 'Alpine lake'), 'sail'],
-    ['rail', t('Viadukt', 'Viaduct'), 'train'],
-    ['pass', t('Winterpass', 'Winter pass'), 'cabin'],
-  ];
+  const views = Array.from(document.querySelector('#printView').options,
+    option => [option.value, option.text, option.dataset.vehicle]);
   let current = 0;
   let wanted = 0;
   let request = 0;

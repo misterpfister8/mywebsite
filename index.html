@@ -5,37 +5,39 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101E31">
   <title>Kilian Pfister — Ideen werden Werkzeuge</title>
-  <meta name="description" content="Kleine Browser-Tools und eigene Projekte von Kilian Pfister. Noten planen, Schlafzeiten berechnen und Daten lokal weiterverwenden.">
+  <meta name="description" content="Notenschnitt und Bettzeit berechnen, ein Alpenplakat gestalten und die Apps von Kilian Pfister ausprobieren.">
   <link rel="canonical" href="https://misterpfister.net/">
   <link rel="alternate" hreflang="de" href="https://misterpfister.net/">
   <link rel="alternate" hreflang="en" href="https://misterpfister.net/en/">
   <link rel="alternate" hreflang="x-default" href="https://misterpfister.net/">
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <meta property="og:title" content="Kilian Pfister — Ideen werden Werkzeuge">
-  <meta property="og:description" content="Kleine Browser-Tools und eigene Projekte von Kilian Pfister. Noten planen, Schlafzeiten berechnen und Daten lokal weiterverwenden.">
+  <meta property="og:description" content="Notenschnitt und Bettzeit berechnen, ein Alpenplakat gestalten und die Apps von Kilian Pfister ausprobieren.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:url" content="https://misterpfister.net/">
   <meta property="og:image" content="https://misterpfister.net/assets/og-home.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="misterpfister.net: Kleine Ideen. Echte Tools.">
+  <meta property="og:image:alt" content="Kilian Pfister – Ballonfahrt über den Alpen">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="./assets/transitions.js?v=alpen-4"></script>
-  <script src="./assets/theme.js?v=alpen-4"></script>
-  <script src="./assets/finder.js?v=alpen-4" defer></script>
-  <link rel="stylesheet" href="./assets/core.css?v=alpen-4">
-  <link rel="stylesheet" href="./assets/home.css?v=alpen-4">
-  <link rel="stylesheet" href="./assets/hero-demo.css?v=alpen-4">
-  <link rel="stylesheet" href="./assets/conversion.css?v=alpen-4">
-  <script src="./assets/motion.js?v=alpen-4" defer></script>
-  <script src="./assets/tool-math.js?v=alpen-4" defer></script>
-  <script src="./assets/weather.js?v=alpen-4" defer></script>
-  <script src="./assets/panorama.js?v=alpen-4" defer></script>
-  <script src="./assets/workbench.js?v=alpen-4" defer></script>
-  <script src="./assets/hero-gl.js?v=alpen-4" defer></script>
-  <script src="./assets/hero-demo.js?v=alpen-4" defer></script>
-  <script src="./assets/conversion.js?v=alpen-4" defer></script>
+  <link rel="preload" href="./assets/kilian.svg" as="image">
+  <script src="./assets/transitions.js?v=druck-1"></script>
+  <script src="./assets/theme.js?v=druck-1"></script>
+  <script src="./assets/finder.js?v=druck-1" defer></script>
+  <link rel="stylesheet" href="./assets/core.css?v=druck-1">
+  <link rel="stylesheet" href="./assets/home.css?v=druck-1">
+  <link rel="stylesheet" href="./assets/hero-demo.css?v=druck-1">
+  <link rel="stylesheet" href="./assets/conversion.css?v=druck-1">
+  <script src="./assets/motion.js?v=druck-1" defer></script>
+  <script src="./assets/tool-math.js?v=druck-1" defer></script>
+  <script src="./assets/weather.js?v=druck-1" defer></script>
+  <script src="./assets/panorama.js?v=druck-1" defer></script>
+  <script src="./assets/atelier.js?v=druck-1" defer></script>
+  <script src="./assets/workbench.js?v=druck-1" defer></script>
+  <script src="./assets/hero-gl.js?v=druck-1" defer></script>
+  <script src="./assets/hero-demo.js?v=druck-1" defer></script>
+  <script src="./assets/conversion.js?v=druck-1" defer></script>
 </head>
 <body class="home-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -55,14 +57,26 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="wrap panorama">
         <div class="hero-copy">
-          <p class="eyebrow"><span class="swiss" aria-hidden="true"></span>Kilian Pfister · Schweiz</p>
-          <h1 id="hero-title"><span class="line"><span>Kleine Ideen.</span></span><br><span class="line"><span class="film-text">Echte Tools.</span></span></h1>
-          <p class="hero-description">Ich bin Kilian. Ich baue Tools zum Lernen, Schlafen und Ausprobieren.</p>
+          <p class="eyebrow"><span class="swiss" aria-hidden="true"></span>System Engineering · Schweiz</p>
+          <div class="masthead">
+            <h1 id="hero-title"><span class="line"><span>Kilian</span></span><br><span class="line"><span>Pfister</span></span></h1>
+            <a class="postmark" href="#atelier" aria-label="Alpenplakat gestalten">
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                <defs><path id="stamp-path" d="M60 60m-43 0a43 43 0 1 1 86 0a43 43 0 1 1-86 0"/></defs>
+                <circle cx="60" cy="60" r="57" stroke-dasharray="1 2" pathLength="180"/>
+                <circle cx="60" cy="60" r="37"/>
+                <text><textPath href="#stamp-path" textLength="270">PLAKAT MACHEN • PLAKAT MACHEN •&#160;</textPath></text>
+                <path d="M34 75 55 39 67 58 74 49 88 75Z M46 55 53 57 57 51 65 57" stroke-width="3.5"/>
+                <circle cx="76" cy="38" r="5" fill="currentColor"/>
+              </svg>
+            </a>
+          </div>
+          <p class="hero-description">Ich baue Tools für meinen Schulalltag und Apps für Mac, iPhone und iPad.</p>
           <div class="hero-actions">
             <a class="button primary" data-magnetic href="./sechserrechner/">Noten berechnen <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             <a class="button secondary" data-magnetic href="./sleepcalculator/">Schlaf planen <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg></a>
           </div>
-          <p class="hero-note">Ohne Login · Deine Daten bleiben lokal.</p>
+          <p class="hero-note">Ohne Konto. Deine Daten bleiben bei dir.</p>
         </div>
       </div>
       <div class="landscape" aria-hidden="true">
@@ -135,14 +149,14 @@
     <section id="werkzeuge" class="tools-section" aria-labelledby="tools-title">
       <div class="wrap">
         <div class="section-heading">
-          <h2 id="tools-title" class="display-title">Werkzeuge</h2>
+          <h2 id="tools-title" class="display-title">Rechner</h2>
           <a href="#labor" class="text-cta">Ins Labor <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 4v16m-6-6 6 6 6-6"/></svg></a>
         </div>
         <div class="tool-grid">
           <a class="tool-card card-grade" data-transition-card="grade" data-spotlight href="./sechserrechner/">
             <div class="ticket-art" aria-hidden="true"><i></i></div>
             <div class="card-heading">
-              <div><span class="tool-number">01 / Beispiel</span><h3>Notenrechner</h3></div>
+              <div><span class="tool-number">01 / Schule · Beispiel</span><h3>Notenrechner</h3></div>
               <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
             </div>
             <div class="card-reveal reveal grade-preview" aria-hidden="true">
@@ -158,7 +172,7 @@
           <a class="tool-card card-sleep" data-transition-card="sleep" data-spotlight href="./sleepcalculator/">
             <div class="ticket-art" aria-hidden="true"><i></i></div>
             <div class="card-heading">
-              <div><span class="tool-number">02 / Beispiel</span><h3>Schlafrechner</h3></div>
+              <div><span class="tool-number">02 / Schlaf · Beispiel</span><h3>Schlafrechner</h3></div>
               <span class="round-arrow"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></span>
             </div>
             <div class="card-reveal reveal sleep-preview" aria-hidden="true">
@@ -178,8 +192,8 @@
       <div class="wrap hero-grid">
         <div class="lab-copy">
           <p class="eyebrow">Interaktives Labor</p>
-          <h2 id="lab-title">Zum <em>Ausprobieren.</em></h2>
-          <p>Wähle Noten, Schlaf oder Daten und spiele mit den Beispielen. Deine eigenen Werte bleiben unberührt.</p>
+          <h2 id="lab-title">Was wäre, <em>wenn?</em></h2>
+          <p>Verändere eine Note oder die Schlafdauer. Das Beispiel rechnet sofort neu. Deine eigenen Daten bleiben unberührt.</p>
           <div class="hero-demo" data-hero-demo hidden>
             <div class="hero-demo-heading"><span class="status-dot" aria-hidden="true"></span><span>Selber ausprobieren</span><span class="hero-demo-tag">Beispielwerte</span></div>
             <div class="hero-demo-body" data-demo-panel="grade">
@@ -252,7 +266,7 @@
     </section>
     <section class="project-story" aria-labelledby="story-title">
       <div class="wrap">
-        <div class="story-slab panel tint-code">
+        <div class="story-slab">
           <div class="story-copy reveal">
             <p class="eyebrow">03 / Open Source · Python</p>
             <h2 id="story-title">Passwörter<br><em>umziehen.</em></h2>
@@ -350,14 +364,52 @@ Beispiel 2,https://example.com/2,demo.02</pre>
         </a>
       </div>
     </section>
+    <section id="atelier" class="print-shop" aria-labelledby="print-heading">
+      <div class="wrap print-grid">
+        <div class="print-intro">
+          <p class="eyebrow">Plakatatelier</p>
+          <h2 id="print-heading">Grüsse aus <br>den Alpen.</h2>
+          <p>Wähle ein Motiv und gib ihm deinen eigenen Titel. Das Plakat entsteht direkt in deinem Browser.</p>
+        </div>
+        <div class="print-stack">
+          <canvas width="720" height="960" role="img" aria-label="Vorschau des Alpenplakats"></canvas>
+          <button type="button" data-print-next aria-label="Nächstes Motiv">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12h17M13 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+        <div class="print-controls">
+          <div class="print-choices">
+            <label>Motiv
+              <select id="printView">
+                <option value="flight" data-vehicle="balloon">Alpenflug</option>
+                <option value="lake" data-vehicle="sail">Bergsee</option>
+                <option value="rail" data-vehicle="train">Viadukt</option>
+                <option value="pass" data-vehicle="cabin">Winterpass</option>
+              </select>
+            </label>
+            <label>Licht
+              <select id="printSky"><option value="day">Tag</option><option value="night">Nacht</option></select>
+            </label>
+          </div>
+          <label>Eigener Titel
+            <input id="printTitle" type="text" maxlength="30" autocomplete="off" placeholder="Alpenflug">
+          </label>
+          <button type="button" class="button primary" data-print-save>
+            Plakat speichern
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          </button>
+          <p class="fineprint" role="status" data-print-status>PNG · 1800 × 2400 px</p>
+        </div>
+      </div>
+    </section>
     <section class="about-section" id="hintergrund" aria-labelledby="about-title">
       <div class="wrap about-grid">
         <div class="about-head reveal">
-          <p class="eyebrow">Hinter dem Werkplatz</p>
-          <h2 id="about-title"><span class="w">Technik</span> <span class="w" style="--wi:1">verstehen.</span><br><span class="w" style="--wi:2">Dinge</span> <span class="w" style="--wi:3">selber</span> <span class="w" style="--wi:4">bauen.</span></h2>
+          <p class="eyebrow">Über mich</p>
+          <h2 id="about-title"><span class="w">Hoi, ich bin</span> <span class="w" style="--wi:1">Kilian.</span></h2>
         </div>
         <div class="about-copy reveal">
-          <p>Ich bin Kilian. Ich beschäftige mich mit System Engineering, Automatisierung und Software. Hier landen kleine Lösungen für echte Alltagsprobleme – und Projekte, bei denen ich etwas Neues lerne.</p>
+          <p>Ich beschäftige mich mit System Engineering und Automatisierung. Wenn ich wissen will, was eine 5.5 mit meinem Schnitt macht, will ich dafür kein Konto anlegen. Deshalb läuft der Notenrechner direkt hier im Browser. Beim Schlafrechner ist es genauso.</p>
           <a class="text-cta" href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">Mehr von mir auf GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
         </div>
         <span class="about-signature" aria-hidden="true">Kilian Pfister</span>

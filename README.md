@@ -17,6 +17,12 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   Ein Klick auf die Sonne oder den Mond schaltet das Farbschema um.
   Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
   4,8 Sekunden und pausiert ausserhalb des sichtbaren Bereichs.
+- Der Stempel neben dem Namen führt zum Plakatatelier unter `#atelier`.
+  Die aktive Landschaft wird übernommen. Wischen oder der Pfeil wechselt
+  das Motiv. Motiv, Tageszeit und Titel lassen
+  sich unabhängig von der Startansicht anpassen. Vorschau und PNG-Export
+  (1800 × 2400 Pixel) nutzen dieselbe Zeichenfunktion. Der Titel bleibt
+  nur im aktuellen Formular und wird weder übertragen noch gespeichert.
 - Der Notenrechner markiert den Schnitt am Berg, der Schlafrechner
   verändert das Licht über dem See mit der Aufstehzeit. Die Wellenform
   der Wisperpfister-Demo ist eine Illustration ohne Mikrofonzugriff.
@@ -174,6 +180,7 @@ node tests/math.test.js
 .venv/bin/python tests/alpine_review.py
 .venv/bin/python tests/summit_review.py
 .venv/bin/python tests/cinema_review.py
+.venv/bin/python tests/atelier_review.py
 ```
 
 Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
@@ -181,8 +188,8 @@ Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
 
 Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
 externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`
-prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, alle Assets
-den Cache-Parameter `?v=werkplatz-5-apps5` tragen, Chromium jede Deklaration, jeden
+prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, lokale Skripte und Stylesheets
+den Cache-Parameter `?v=druck-1` tragen, Chromium jede Deklaration, jeden
 Selektor und jede Media-Bedingung der Stylesheets annimmt (ausgenommen bewusst
 browserübergreifende Regeln), jeder Tab-Stopp sichtbar ist und die
 Einblendung der Startseite keinen Text anschneidet. Speicherfehler-Injektion
@@ -195,10 +202,12 @@ simulierten 3×-Bildschirm), Layout-Verschiebungen beim Laden (CLS ≤ 0.02, bei
 den Rechnern auch mit gespeicherten Daten) sowie die View Transitions samt
 Richtung (`forward`/`back`); optional `--axe /pfad/zu/axe.min.js` für einen
 lokal bereitgestellten axe-core-Scan (WCAG 2.2 AA und Best Practices).
-`contrast_review.py` misst Textkontraste auf allen drei Seiten in beiden
+`contrast_review.py` misst Textkontraste auf den getesteten Seiten in beiden
 Farbschemas gegen jede Verlaufsfarbe. `showcase_review.py` prüft die Labordemos,
 Look-Regler mit tatsächlicher Bildänderung, Touch-Auswahl, Formatablauf und
-unveränderte gespeicherte Rechnerdaten. Testausgaben unter `output/playwright/`
+unveränderte gespeicherte Rechnerdaten. `atelier_review.py` vergleicht
+zehn tatsächliche PNG-Downloads mit der Vorschau, prüft beide Sprachversionen
+sowie die Bedienung per Tastatur und simuliert Ladefehler. Testausgaben unter `output/playwright/`
 bleiben ausserhalb von Git. Das [Prüfprotokoll](docs/REDESIGN_QA.md) trennt
 beobachtete Ergebnisse und offene Geräteprüfungen.
 
@@ -231,6 +240,7 @@ Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
 | `assets/hero-gl.js` | WebGL-Glasobjekt mit Stufen, Leerlauf-Stopp und Handy-Band |
 | `assets/motion.js` | Scroll-Reveals (mit Fallback), magnetische Buttons, Spotlight, dekorative Zähler |
 | `assets/workbench.js` | Auswahl der Startseiten-Vorschau, HUD, `benchselect`-Ereignis |
+| `assets/atelier.js`, `assets/kilian.svg` | Plakatatelier, PNG-Export und Schriftzug |
 | `assets/panorama.js`, `assets/weather.js` | Panorama, Wetteranimation und Fokus-Timer |
 | `assets/finder.js` | Zweisprachige lokale Schnellsuche |
 | `assets/theme.js` | Farbschema (gespeichert unter `misterpfister-theme`), Kreisblende |
