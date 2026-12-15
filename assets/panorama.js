@@ -34,30 +34,33 @@
   let frame = 0;
   let last = 0;
   let elapsed = 0;
-  let draw;
+  let weatherAt = 0;
+  let weather;
 
   // A short run on the home page. Continuous playback requires opening the viewer.
   function tick(now) {
-    if (last && now - last < 1000 / 32) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
     if (last) elapsed += Math.min(100, now - last) / 1000;
     last = now;
     if (!cinema.open && elapsed >= 4.8) {
-      if (root.dataset.theme === 'dark') draw(elapsed, 0);
+      if (root.dataset.theme === 'dark') weather.draw(elapsed, 0);
       else landscape.lastElementChild.querySelector(':scope > canvas')?.remove();
-      draw = null;
+      weather = null;
       return;
     }
-    draw(elapsed, cinema.open ? 1 : Math.min(1, elapsed * 3, 4.8 - elapsed));
+    // Vehicles travel on every display frame. Keep the weather on its own
+    // clock so a single delayed frame cannot halve the animation rate.
+    if (cinema.open) weather.travel(elapsed);
+    if (elapsed+.001 >= weatherAt) {
+      weather.draw(elapsed, cinema.open ? 1 : Math.min(1, elapsed * 3, 4.8 - elapsed));
+      weatherAt = (Math.floor((elapsed+.001)*30)+1)/30;
+    }
     frame = requestAnimationFrame(tick);
   }
 
   function sync() {
     cancelAnimationFrame(frame);
     last = 0;
-    if (!draw || document.hidden || dialog.open) return;
+    if (!weather || document.hidden || dialog.open) return;
     if (cinema.open ? paused : reduced.matches || !visible) return;
     frame = requestAnimationFrame(tick);
   }
@@ -66,10 +69,12 @@
     const target = (cinema.open ? screen : landscape).lastElementChild;
     target.querySelector(':scope > canvas')?.remove();
     elapsed = 0;
-    draw = null;
+    weatherAt = 1/30;
+    weather = null;
     if ((cinema.open || !reduced.matches || root.dataset.theme === 'dark') && typeof alpineWeather === 'function') {
-      draw = alpineWeather(target, cinema.open);
-      draw(0, cinema.open ? 1 : 0);
+      weather = alpineWeather(target, cinema.open);
+      if (cinema.open) weather?.travel(0);
+      weather?.draw(0, cinema.open ? 1 : 0);
     }
     sync();
   }
@@ -89,7 +94,7 @@
   }).observe(hero);
   document.addEventListener('visibilitychange', sync);
   document.addEventListener('themechange', () => {
-    if (cinema.open) draw?.(elapsed, 1);
+    if (cinema.open) weather?.draw(elapsed, 1);
     else run();
   });
   reduced.addEventListener('change', () => {
@@ -164,18 +169,22 @@
   function paint(container, direction) {
     const scene = newScene();
     const previous = container.lastElementChild;
-    container.replaceChildren(previous, scene);
+    // Reparenting the outgoing scene restarts its vehicle's arrival animation.
+    while (container.firstElementChild !== previous) container.firstElementChild.remove();
+    container.append(scene);
     if (reduced.matches || (cinema.open && paused)) previous.remove();
     else {
       // Keep the sun and the vehicle locked to the mountain as the camera banks.
       const travel = Math.sign(direction) * (cinema.open ? 4 : 9);
-      const timing = {duration:820, easing:'cubic-bezier(.22,.75,.18,1)'};
-      previous.animate([{transform:'none'},{transform:'scale(1.18) translateX('+(-travel/2)+'%)'}],timing);
+      const timing = {duration:860, easing:'cubic-bezier(.22,.68,.21,1)'};
+      const from = getComputedStyle(previous).transform;
+      previous.getAnimations().forEach(a => { if (a.id === 'panorama-entry') a.cancel(); });
+      previous.animate([{transform:from},{transform:'scale(1.18) translateX('+(-travel/2)+'%)'}],timing);
       const transition = scene.animate([
-        {opacity:0,transform:'scale(1.35) translateX('+travel+'%)'},
+        {opacity:0,transform:'scale(1.35) translateX('+travel+'%) rotate('+(-travel*.2)+'deg)'},
         {opacity:1,offset:.57},
         {opacity:1,transform:'none'}
-      ],timing);
+      ],{...timing, id:'panorama-entry'});
       transition.onfinish = transition.oncancel = () => previous.remove();
     }
   }
@@ -228,16 +237,49 @@
     }
   };
   next.onclick = () => change(1);
+  // Move the sky and its hit target with the print. Vertical gestures stay native.
+  const layers = [landscape, hero.querySelector('.sky-layer')];
+  const returns = new Map();
   let touch;
+  function releaseView() {
+    if (touch?.moved) {
+      for (const layer of layers) {
+        const {translate,scale}=layer.style;
+        layer.style.removeProperty('translate');
+        layer.style.removeProperty('scale');
+        if (!reduced.matches) returns.set(layer,layer.animate(
+          [{translate,scale},{translate:'0%',scale:'1'}],
+          {duration:410,easing:'cubic-bezier(.16,.8,.25,1)'}));
+      }
+    }
+    touch=null;
+  }
   hero.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 && !event.target.closest('button,a,.hero-copy,.envelope') ? event.touches[0] : null;
+    releaseView();
+    if (event.touches.length !== 1 || event.target.closest('button,a,.hero-copy,.envelope')) return;
+    const {clientX,clientY}=event.touches[0];
+    touch={clientX,clientY,width:landscape.offsetWidth};
   }, {passive: true});
+  hero.addEventListener('touchmove', event => {
+    if (!touch || reduced.matches) return;
+    const dx=event.touches[0].clientX-touch.clientX;
+    const dy=event.touches[0].clientY-touch.clientY;
+    if (!touch.moved && Math.abs(dx)<Math.max(6,2*Math.abs(dy))) return;
+    const pull=Math.tanh(dx*5/touch.width);
+    for (const layer of layers) {
+      if (!touch.moved) returns.get(layer)?.cancel();
+      layer.style.translate=pull*2.95+'%';
+      layer.style.scale=1+Math.abs(pull)*.12;
+    }
+    touch.moved=true;
+  }, {passive: true});
+  hero.addEventListener('touchcancel', releaseView, {passive:true});
   hero.addEventListener('touchend', event => {
     if (!touch) return;
     const end = event.changedTouches[0];
     const dx = end.clientX - touch.clientX;
     if (Math.abs(dx) > Math.max(50, 2 * Math.abs(end.clientY - touch.clientY))) change(-Math.sign(dx));
-    touch = null;
+    releaseView();
   }, {passive: true});
 
   // Persist the deadline, so background throttling never adds time to a session.

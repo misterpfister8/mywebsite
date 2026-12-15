@@ -4,7 +4,7 @@ function alpineWeather(scene, panoramic) {
   const vehicle = scene.querySelector('.vehicle');
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
-  if (!ctx) return () => {};
+  if (!ctx) return null;
   canvas.width = panoramic ? 1728 : 1152;
   canvas.height = panoramic ? 780 : 520;
   ctx.scale(canvas.width / 1440, canvas.height / 650);
@@ -122,10 +122,9 @@ function alpineWeather(scene, panoramic) {
     }
   }
 
-  return function draw(t, fade) {
+  function draw(t, fade) {
     ctx.clearRect(0, 0, 1440, 650);
     ctx.globalAlpha = 1;
-    if (panoramic) travel(t);
     if (document.documentElement.dataset.theme === 'dark') {
       aurora(t);
       if (!fade) return;
@@ -134,5 +133,6 @@ function alpineWeather(scene, panoramic) {
     else return;
     if (view === 'pass') snow(t, fade);
     if (view === 'lake' || view === 'flight') water(t, fade);
-  };
+  }
+  return {draw, travel};
 }

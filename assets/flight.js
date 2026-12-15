@@ -25,22 +25,23 @@
       float part = detail.x;
       float seam = fract(section.x * 3.81971863);
       float arch = 4. * seam * (1. - seam);
-      float slope = 0.;
       if (part < .5) {
-        radius *= 1. + .018 * arch;
-        slope = (seam - .5) * .55;
+        radius *= 1. + .021 * arch;
+      } else if (part == 3. && y < 231.) {
+        y = 231. + (y-231.) * (.54+.71*pose.w);
+        radius *= .68+.48*pose.w;
       }
       vec2 d = vec2(sin(angle),cos(angle));
       vec2 p = radius * d;
-      if (part == 2.) p += detail.y * vec2(d.y,-d.x);
+      if (part == 2.) p.x += detail.y;
       float pitch = pose.y;
       float c = cos(pitch), s = sin(pitch);
-      vec3 n = normalize(vec3(d.x+slope*d.y,section.w,d.y-slope*d.x));
+      vec3 n = normalize(vec3(d.x,section.w,d.y));
       normal = vec3(n.x,n.y*c-n.z*s,n.z*c+n.y*s);
       float v = y - 96.;
       float depth = p.y * c + v * s;
       vec2 pos = vec2(p.x,v*c - p.y*s);
-      pos.x += pose.z * max(0.,y-181.);
+      pos.x += pose.z * clamp(y-203.,0.,36.);
       pos *= 920./(920.-depth);
       gl_Position = vec4(pos.x/100.,(39.-pos.y)/135.,-depth*.008,1.);
       uv = vec3(section.x, y, part);
@@ -51,42 +52,70 @@
     uniform float night;
     varying vec3 normal;
     varying vec3 uv;
+    // Filter the woven detail when a panel turns edge-on or shrinks on phones.
+    float tape(float x, float width, float footprint) {
+      float dist = abs(fract(x+.5)-.5);
+      return (1.-smoothstep(max(0.,width-footprint),width+footprint,dist))
+        * min(1.,width/footprint);
+    }
     void main() {
       vec3 n = normalize(normal);
       float y = uv.y;
+      float panel = uv.x * 3.81971863;
+      float band = y/18. + .058*sin(6.2831853*panel+1.57);
+      #ifdef HAS_DERIVATIVES
+        float dx = clamp(fwidth(panel)*.54,.006,.48);
+        float dy = clamp(fwidth(band)*.54,.008,.48);
+      #else
+        float dx = .036;
+        float dy = .048;
+      #endif
+      if (uv.z < .5) {
+        float rib = fract(panel)-.5;
+        float crease = rib*(.31+.5*abs(rib))*(1.-smoothstep(.08,.45,dx));
+        vec3 tangent = vec3(cos(uv.x+pose.x),0.,-sin(uv.x+pose.x));
+        n = normalize(n + tangent*crease*length(n.xz));
+      }
       float light = max(0., dot(n,normalize(vec3(-.84,-.46,.52))));
       float rim = pow(1.-clamp(n.z,0.,1.),2.);
       float flame = pose.w;
       vec3 col;
       if (uv.z < .5) {
         float a = abs(mod(uv.x + 1.5707963, 3.14159265) - 1.5707963);
-        float panel = a * 3.81971863;
-        float white = smoothstep(2.48,2.52,panel) - smoothstep(4.48,4.52,panel);
+        float white = 1.-smoothstep(1.-dx,1.+dx,abs(a*3.81971863-3.5));
         vec2 xy = vec2(a*92., abs(y-89.));
         float edge = max(max(xy.x,xy.y)-34.,min(xy.x,xy.y)-10.);
-        white = max(white,1.-smoothstep(-.46,.46,edge));
-        float seam = abs(fract(panel)-.5);
-        float weft = abs(fract((y+5.)/18.)-.5);
-        float thread = .17*smoothstep(.456,.499,seam)+.09*smoothstep(.448,.499,weft);
-        float folds = .013*cos(128.*uv.x + .21*y)*cos(uv.x*27. + y*.6);
-        vec3 red = mix(vec3(.47,.016,.052),vec3(1.,.19,.078),light);
-        vec3 ivory = mix(vec3(.66,.46,.41),vec3(1.,.978,.84),sqrt(light));
-        col = mix(red,ivory,white) * (1.-thread+folds);
-        col *= 1.-.24*night;
-        col += vec3(1.,.64,.22) * (.26*light*light + .4*rim*light);
-        col += vec3(.34,.29,.55)*rim*(.34+.36*night);
-        float heat = smoothstep(70.-night*68.,212.,y);
-        col += flame * heat * mix(vec3(.83,.34,.038),vec3(.51,.39,.19),white);
-        col *= 1.-.43*smoothstep(201.,205.,y);
-        col += .025*(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.54)-.5);
+        float aa = max(.38,18.*dy);
+        white = max(white,1.-smoothstep(-aa,aa,edge));
+        float seam = tape(panel,.032,dx);
+        float thread = .19*seam+.11*tape(band,.026,dy);
+        float folds = .026*cos(128.*uv.x + .21*y)*cos(uv.x*27. + y*.6);
+        float pleat = cos(panel*6.2831853);
+        float backlight = max(0.,dot(n,normalize(vec3(.86,-.32,-.46))));
+        vec3 red = mix(vec3(.38,.012,.062),vec3(1.,.205,.088),light);
+        vec3 ivory = mix(vec3(.64,.44,.46),vec3(1.,.955,.81),sqrt(light));
+        col = mix(red,ivory,white)*(1.-.32*night);
+        col += vec3(1.,.66,.28)*(.29*light*light+.37*rim*light);
+        col += vec3(.35,.36,.75)*(rim*.28+backlight*(.52+.46*night));
+        // Transmitted burner light pools in the tapered lower panels.
+        float heat = smoothstep(38.-night*54.,204.,y);
+        float core = heat*heat*(.92-.08*pleat);
+        col += flame * (heat*.45+core*1.24)*mix(vec3(.94,.36,.028),vec3(.6,.52,.29),white);
+        col += vec3(.1,.16,.27)*night*(1.-light)*(1.-heat);
+        col *= 1.-thread+folds-.046*pleat;
+        col *= 1.-.51*smoothstep(199.,202.,y);
+        col += vec3(.98,.64,.27)*tape((y-202.)/400.,.0016,.045*dy)*.48;
       } else if (uv.z < 1.5) {
-        float weave = sin(uv.x*40.)*cos(3.2*y);
-        col = vec3(.8,.415,.14)*(.46+.65*light+.12*weave);
-        if (y < 245. || y > 263. || cos(uv.x*8.)>.85) col *= .47;
+        float weave = sin(uv.x*32.)*cos(2.1*y);
+        col = vec3(.81,.45,.19)*(.36+.72*light+.12*weave);
+        col += vec3(.45,.22,.05)*flame*(1.-smoothstep(236.,249.,y));
+        if (y < 244. || y > 263. || cos(uv.x*8.)>.86) col *= .39;
+        if (abs(y-240.) < .9) col += vec3(.66,.34,.11)*(.33+light);
       } else if (uv.z < 2.5) {
         col = vec3(.12,.062,.086)+vec3(.3,.18,.06)*light;
       } else {
-        col = mix(vec3(1.,.39,.03),vec3(1.,1.,.8),flame);
+        col = mix(vec3(1.,.42,.055),vec3(1.,.99,.79),smoothstep(211.,229.,y));
+        if (y > 231.) col = vec3(.14,.09,.12)+light*.29;
       }
       gl_FragColor = vec4(col,1.);
     }`;
@@ -121,14 +150,16 @@
     }
     strip(profile,192,0);
     strip([[237,0],[238,15],[243,15],[245,14],[263,12],[266,10],[266.5,0]],48,1);
-    for (let i=0; i<8; i++) strip([[201,25],[239,12]],1,2,i*Math.PI/4);
-    strip([[211,4],[222,6],[233,1]],24,3);
+    for (let i=0; i<8; i++) strip([[201,24],[240,12]],1,2,i*Math.PI/4);
+    strip([[203,1],[216,6],[224,4],[231,1.6],[232,7],[237,7]],24,3);
     return [new Float32Array(data),new Uint16Array(indices)];
   }
 
   function setup() {
     const program = gl.createProgram();
-    for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]) {
+    const filter = gl.getExtension('OES_standard_derivatives')
+      ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIVATIVES\n' : '';
+    for (const [type,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,filter+fragment]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader,source);
       gl.compileShader(shader);
@@ -163,7 +194,7 @@
   let render = setup();
   if (!render) return;
   let filmTime=0, frame=0, inside=false, last=0, start=0, pulse=-1e5, scene, drag;
-  let yaw=0, speed=0, target=0, lean=0, pitch=0, roll=0;
+  let yaw=0, speed=0, target=0, lean=0, pitch=0, roll=0, rest=0;
   const clamp = (v,m=1) => Math.max(-m,Math.min(m,v));
   const playing = () => cinema.open && cinema.classList.contains('playing');
   function wake() {
@@ -177,20 +208,26 @@
     const dt=Math.max(.001,Math.min(.04,(now-last)/1000));
     last=now;
     const animated=motion.matches && (!cinema.open || playing());
-    const t=(now-start)/1000;
+    const t=Math.max(0,(now-start)/1000);
     const intro=animated && !cinema.open ? Math.max(0,1-t/3.6) : 0;
-    const burn=animated ? Math.max(0,1-(now-pulse)/1e3) : 0;
+    const burn=animated ? Math.max(0,1-Math.max(0,now-pulse)/1e3) : 0;
     if (animated && cinema.open) filmTime+=dt;
-    const wind=cinema.open ? Math.sin(filmTime*.72)*.44 : 0;
-    if (!animated) yaw=target=speed=pitch=lean=roll=0;
-    // Torsional spring with a small lag between the canopy and its suspended basket.
-    speed+=((target-yaw)*95-speed*15)*dt;
-    yaw+=speed*dt;
-    pitch+=(lean-pitch)*dt*9;
-    roll+=(clamp(speed*.043,.19)-roll)*dt*7;
-    const fire=.28+burn*.7+intro*.45*(1+Math.cos(t*6));
+    const wind=cinema.open ? Math.sin(filmTime*.72)*.55 : 0;
+    if (!motion.matches) yaw=target=speed=pitch=lean=roll=rest=0;
+    // Exact damped oscillator. Track the finger tightly, then coast to a face.
+    const damping=drag?25:6.8, frequency=drag?8:5.1;
+    const delta=yaw-target, decay=Math.exp(-damping*dt);
+    const c=Math.cos(frequency*dt), s=Math.sin(frequency*dt)/frequency;
+    yaw=target+decay*((c+damping*s)*delta+s*speed);
+    speed=decay*((c-damping*s)*speed-s*(damping*damping+frequency*frequency)*delta);
+    pitch+=(lean-pitch)*-Math.expm1(-10*dt);
+    roll+=(clamp(speed*.046,.31)-roll)*-Math.expm1(-6.5*dt);
+    const lift=burn*Math.sin(burn*Math.PI);
+    const fireTime=cinema.open ? filmTime : t;
+    const flare=cinema.open ? Math.pow(.5+.5*Math.sin(fireTime*1.7),5) : Math.min(1,burn+intro*(.58+.42*Math.cos(t*5)));
+    const fire=.32+flare*(.64+.04*Math.sin(fireTime*35));
     render(.13+yaw+wind-1.6*intro**3, -.085+pitch+.13*intro,roll,fire);
-    canvas.style.transform='translateY('+(-burn*6*Math.sin(burn*Math.PI))+'%) rotate('+(roll*25+wind*4)+'deg)';
+    canvas.style.transform='translateY('+(-lift*6)+'%) rotate('+(roll*17+wind*4)+'deg)';
     if (animated && (intro || burn || playing() || Math.abs(target-yaw)+Math.abs(speed)+Math.abs(lean-pitch)+Math.abs(roll)>.002)) wake();
   }
   function resize() {
@@ -202,12 +239,14 @@
   const observer = new ResizeObserver(resize);
   function mount() {
     const next = (cinema.open ? cinema : hero).querySelector('.scenery:last-child[data-view=flight] .vehicle');
+    // Freeze the outgoing mesh in the crossfade instead of flashing the SVG.
+    if (!canvas.isConnected) canvas.remove();
     if (scene===next) return wake();
     observer.disconnect();
-    canvas.remove();
     scene=next;
     drag=null;
-    target=lean=speed=yaw=0;
+    target=lean=speed=yaw=rest=pitch=roll=0;
+    pulse=-1e5;
     if (!scene) return;
     scene.append(canvas);
     observer.observe(scene);
@@ -227,28 +266,41 @@
   canvas.addEventListener('pointerdown',e=>{
     if (!e.isPrimary || e.button || !scene || !motion.matches || cinema.open) return;
     const r=canvas.getBoundingClientRect();
-    drag={id:e.pointerId,x:e.clientX,w:r.width,yaw};
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,yaw,at:e.timeStamp};
+    target=yaw;
     hero.setPointerCapture(e.pointerId);
     pulse=performance.now();
     wake();
   });
   hero.addEventListener('pointermove',e=>{
     if (!scene || !motion.matches || !e.isPrimary) return;
-    if (drag?.id===e.pointerId) target=drag.yaw+(e.clientX-drag.x)/drag.w*3.3;
+    if (drag?.id===e.pointerId) {
+      target=drag.yaw+(e.clientX-drag.x)/drag.w*3.3;
+      lean=clamp((e.clientY-drag.y)/drag.w*.55,.24);
+      drag.at=e.timeStamp;
+    }
     else if (e.pointerType==='mouse') {
       const r=hero.getBoundingClientRect();
-      target=clamp((e.clientX-r.left)/r.width-.72)*.84;
+      target=rest+clamp((e.clientX-r.left)/r.width-.72)*.84;
       lean=clamp((e.clientY-r.top)/r.height-.37)*.37;
     } else return;
     wake();
   });
   function release(e) {
     if (drag && drag.id!==e.pointerId) return;
+    if (drag) {
+      const fling=e.type==='pointerup' && e.timeStamp-drag.at<85;
+      speed=fling ? clamp(speed+(target-yaw)*9,14) : 0;
+      // Both sides carry the cross. Never unwind a whole turn on release.
+      rest=Math.round((yaw+speed*.17)/Math.PI)*Math.PI;
+    }
     drag=null;
-    target=lean=0;
+    target=rest;
+    lean=0;
     wake();
   }
-  hero.addEventListener('lostpointercapture',release);
+  hero.addEventListener('pointerup',e=>{if (drag) release(e);});
+  hero.addEventListener('lostpointercapture',e=>{if (drag) release(e);});
   hero.addEventListener('pointerleave',release);
   mount();
 })();

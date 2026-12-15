@@ -21,11 +21,51 @@
   const ss=(a,b,x)=>{const t=clamp((x-a)/(b-a)); return t*t*(3-2*t);};
   const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
   const now=()=>performance.now(),cap=(v)=>Math.min(2,v);
-  const FS=`precision highp float;uniform vec2 uRes,uOff,uLamp;uniform float uFov,uTime,uScale,uFormA,uFormB,uMorph,uWob,uTheme,uFilm,uGradeT,uSteps,uShadow,uSweep,uGlow,uClear,uSatin;uniform mat3 uRot;uniform vec4 uReach,uSleep;uniform vec3 uBg,uC0,uC1,uC2,uC3,uEmit;float gE;float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}float smax(float a,float b,float k){return-smin(-a,-b,k);}vec3 rotZ(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}vec3 turnLight(vec3 d,float side){float c=uLamp.x,s=uLamp.y*side;return vec3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z);}float angDeg(vec3 p){return degrees(atan(p.x,abs(p.y)<1e-5?1e-5:p.y));}vec3 onArc(float deg,float R){float a=radians(deg);return vec3(sin(a)*R,cos(a)*R,0.);}float sdCappedTorus(vec3 p,vec2 sc,float ra,float rb){p.x=abs(p.x);float k=(sc.y*p.x>sc.x*p.y)?dot(p.xy,sc):length(p.xy);return sqrt(max(dot(p,p)+ra*ra-2.*ra*k,0.))-rb;}float sdArc(vec3 p,float midDeg,float halfDeg,float R,float r){float h=radians(halfDeg);return sdCappedTorus(rotZ(p,radians(midDeg)),vec2(sin(h),cos(h)),R,r);}float sdTorusXY(vec3 p,float R,float r){vec2 q=vec2(length(p.xy)-R,p.z);return length(q)-r;}float sdCapsule(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}float sdRoundBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}float fGauge(vec3 p){float va=-135.+270.*uGradeT;float track=sdArc(p,0.,135.,.74,.045);float fill=sdArc(p,(va-135.)*.5,(va+135.)*.5,.74,.115);float bead=length(p-onArc(va,.74))-.19;float needle=sdCapsule(p,vec3(0.),onArc(va,.5),.034);float hub=length(p)-.1;float i=clamp(floor((angDeg(p)+135.)/27.+.5),0.,10.);vec3 tq=rotZ(p,radians(-135.+27.*i));float tl=mod(i,2.)<.5?.1:.055;float tick=sdCapsule(tq,vec3(0.,.97,0.),vec3(0.,.97+tl,0.),.02);float ref=length(p-onArc(27.,1.17))-.05;gE=min(fill,needle);float d=smin(fill,bead,.08);d=min(d,track);d=smin(d,min(needle,hub),.05);return min(d,min(tick,ref));}float fRing(vec3 p){float track=sdTorusXY(p,.84,.032);float arc=sdArc(p,uSleep.x+uSleep.y*.5,uSleep.y*.5,.84,.085);float wake=length(p-onArc(uSleep.z,.84))-.125;float bed=length(p-onArc(uSleep.w,.84))-.06;float i=floor(angDeg(p)/15.+.5);vec3 tq=rotZ(p,radians(i*15.));float tl=mod(i,6.)<.5?.1:.05;float tick=sdCapsule(tq,vec3(0.,.96,0.),vec3(0.,.96+tl,0.),.017);float moon=smax(length(p)-.44,-(length(p-vec3(.21,.15,0.))-.37),.02);gE=arc;float d=smin(track,arc,.04);d=smin(d,wake,.06);d=min(d,min(bed,tick));return min(d,moon);}float fCube(vec3 p){
-  float split = .23*uWob + .12*sin(3.14159*uMorph);
+  const FS=`precision highp float;uniform vec2 uRes,uOff,uLamp;uniform float uFov,uTime,uScale,uFormA,uFormB,uMorph,uWob,uTheme,uFilm,uGradeT,uSteps,uShadow,uSweep,uGlow,uClear,uSatin;uniform mat3 uRot;uniform vec4 uReach,uSleep;uniform vec3 uBg,uC0,uC1,uC2,uC3,uEmit;float gE;float smin(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}float smax(float a,float b,float k){return-smin(-a,-b,k);}vec3 rotZ(vec3 p,float a){float c=cos(a),s=sin(a);return vec3(c*p.x-s*p.y,s*p.x+c*p.y,p.z);}vec3 turnLight(vec3 d,float side){float c=uLamp.x,s=uLamp.y*side;return vec3(c*d.x+s*d.z,d.y,-s*d.x+c*d.z);}float angDeg(vec3 p){return degrees(atan(p.x,abs(p.y)<1e-5?1e-5:p.y));}vec3 onArc(float deg,float R){float a=radians(deg);return vec3(sin(a)*R,cos(a)*R,0.);}float sdCappedTorus(vec3 p,vec2 sc,float ra,float rb){p.x=abs(p.x);float k=(sc.y*p.x>sc.x*p.y)?dot(p.xy,sc):length(p.xy);return sqrt(max(dot(p,p)+ra*ra-2.*ra*k,0.))-rb;}float sdArc(vec3 p,float midDeg,float halfDeg,float R,float r){float h=radians(halfDeg);return sdCappedTorus(rotZ(p,radians(midDeg)),vec2(sin(h),cos(h)),R,r);}float sdTorusXY(vec3 p,float R,float r){vec2 q=vec2(length(p.xy)-R,p.z);return length(q)-r;}float sdCapsule(vec3 p,vec3 a,vec3 b,float r){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-r;}float sdRoundBox(vec3 p,vec3 b,float r){vec3 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}float fGauge(vec3 p){float va=-135.+270.*uGradeT;float track=sdArc(p,0.,135.,.74,.045);float fill=sdArc(p,(va-135.)*.5,(va+135.)*.5,.74,.115);float bead=length(p-onArc(va,.74))-.19;float needle=sdCapsule(p,vec3(0.),onArc(va,.5),.034);float hub=length(p)-.1;float i=clamp(floor((angDeg(p)+135.)/27.+.5),0.,10.);vec3 tq=rotZ(p,radians(-135.+27.*i));float tl=mod(i,2.)<.5?.1:.055;float tick=sdCapsule(tq,vec3(0.,.97,0.),vec3(0.,.97+tl,0.),.02);float ref=length(p-onArc(27.,1.17))-.05;gE=min(fill,needle);float d=smin(fill,bead,.08);d=min(d,track);d=smin(d,min(needle,hub),.05);return min(d,min(tick,ref));}float fRing(vec3 p){float track=sdTorusXY(p,.84,.032);float arc=sdArc(p,uSleep.x+uSleep.y*.5,uSleep.y*.5,.84,.085);float wake=length(p-onArc(uSleep.z,.84))-.125;float bed=length(p-onArc(uSleep.w,.84))-.06;float i=floor(angDeg(p)/15.+.5);vec3 tq=rotZ(p,radians(i*15.));float tl=mod(i,6.)<.5?.1:.05;float tick=sdCapsule(tq,vec3(0.,.96,0.),vec3(0.,.96+tl,0.),.017);// A shallow, rounded cut keeps the moon legible at phone scale.
+vec3 notch=vec3(p.xy-vec2(.194,.122),p.z*.42);
+float moon=smax(length(p)-.44,.398-length(notch),.042);gE=arc;float d=smin(track,arc,.04);d=smin(d,wake,.06);d=min(d,min(bed,tick));return min(d,moon);}uniform vec3 uOrbit;
+float fCube(vec3 p) {
+  // Stagger the corners as the blocks separate, then reseat them together.
+  float split = .19*uWob + .14*sin(3.14159*uMorph);
+  split *= 1.+.23*dot(clamp(p*8.,-1.,1.),vec3(.66,.35,.34));
   vec3 block = abs(p)-vec3(.33+split);
-  float blocks=sdRoundBox(rotZ(block,split*2.),vec3(.26),.073);
-float ex=sdRoundBox(p-vec3(.84,.72,.3),vec3(.13),.035);gE=ex;return min(blocks,ex);}float form(float id,vec3 p){if(id<.5)return fGauge(p);if(id<1.5)return fRing(p);return fCube(p);}float map(vec3 p){p=(uRot*p)/uScale;float d;if(uMorph<=0.){d=form(uFormA,p);}else{float drop=length(p)-.56;if(uMorph<.5)d=mix(form(uFormA,p),drop,smoothstep(0.,1.,uMorph*2.));else d=mix(drop,form(uFormB,p),smoothstep(0.,1.,uMorph*2.-1.));}float w=uWob+1.6*uMorph*(1.-uMorph);if(w>.001){d+=w*.03*sin(7.*p.x+uTime*5.)*sin(7.*p.y+uTime*4.)*sin(7.*p.z+uTime*6.);d/=1.+.4*w;}if(uReach.w>.01)d=smin(d,length(p-uReach.xyz)-.16*uReach.w,.45*uReach.w);return d*uScale;}vec3 nrm(vec3 p){vec2 e=vec2(.0015,-.0015)*uScale;return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}vec3 film(float x){x=abs(fract(x*.5)*2.-1.);vec3 a=mix(uC0,uC1,smoothstep(0.,.33,x));a=mix(a,uC2,smoothstep(.33,.66,x));return mix(a,uC3,smoothstep(.66,1.,x));}// Strips of reflected studio light stay fixed in world space as the object turns.
+  float blocks = sdRoundBox(rotZ(block,split*2.),vec3(.26),.073);
+  float bead = sdRoundBox(p-vec3(.84,.72,.3),vec3(.13),.035);
+  gE = bead;
+  return min(blocks,bead);
+}
+float form(float id,vec3 p) {
+  if(id<.5) return fGauge(p);
+  if(id<1.5) return fRing(p);
+  return fCube(p);
+}
+float map(vec3 p) {
+  p=(uRot*p)/uScale;
+  float d;
+  if (uMorph<=0.) d=form(uFormA,p);
+  else {
+    // Grow a molten core before the instrument retracts. A straight distance
+    // blend between disjoint shapes can leave the entire frame empty.
+    float phase=1.-abs(2.*uMorph-1.);
+    float melt=phase*phase*(3.-2.*phase);
+    d=form(uMorph<.5?uFormA:uFormB,p);
+    vec3 axis=uOrbit*phase;
+    float core=length(p)-.53;
+    float beads=min(length(p-axis)-.155,length(p+axis)-.098);
+    float liquid=smin(core,beads,.28);
+    float wet=1.-melt;
+    d=smin(d+.48*melt*melt,liquid+.82*wet*wet,.17);
+    gE=mix(gE,liquid,melt);
+  }
+  float w=uWob+1.6*uMorph*(1.-uMorph);
+  if(w>.001) {
+    d+=w*.03*sin(7.*p.x+uTime*5.)*sin(7.*p.y+uTime*4.)*sin(7.*p.z+uTime*6.);
+    d/=1.+.4*w;
+  }
+  if(uReach.w>.01) d=smin(d,length(p-uReach.xyz)-.16*uReach.w,.45*uReach.w);
+  return d*uScale;
+}
+vec3 nrm(vec3 p){vec2 e=vec2(.0015,-.0015)*uScale;return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}vec3 film(float x){x=abs(fract(x*.5)*2.-1.);vec3 a=mix(uC0,uC1,smoothstep(0.,.33,x));a=mix(a,uC2,smoothstep(.33,.66,x));return mix(a,uC3,smoothstep(.66,1.,x));}// Strips of reflected studio light stay fixed in world space as the object turns.
 vec3 enamel(vec3 r, vec3 tint, float nv, float wrap) {
   vec3 d = turnLight(r,-1.);
   float strip = abs(d.x*.81+d.y*.56+.24*d.z);
@@ -40,17 +80,55 @@ vec3 enamel(vec3 r, vec3 tint, float nv, float wrap) {
   base += (soft*.63+edge*.39) * mix(vec3(1.),tint,.36) * (.46+.54*wrap);
   return base;
 }
-vec3 env(vec3 d){d=turnLight(d,-1.);vec3 c=mix(uBg*.7,uBg*1.3+.03,d.y*.5+.5);float back=smoothstep(.1,-.9,d.z);c+=back*(uC0*smoothstep(.7,-.6,d.x+d.y)*.55+uC2*smoothstep(-.5,.8,d.x+d.y)*.6+uC1*.12)*mix(1.,.55,uTheme);float box1=smoothstep(.55,.5,abs(d.x+.35))*smoothstep(.2,.14,abs(d.y-.55))*step(0.,.4-d.z);float box2=smoothstep(.32,.28,abs(d.x-.62))*smoothstep(.5,.44,abs(d.y+.05));c+=box1*mix(2.6,1.6,uTheme)+box2*uC2*mix(1.5,.8,uTheme)+smoothstep(-.2,-.6,d.y)*uC0*.4;return c;}float softShadow(vec3 ro,vec3 rd){float res=1.,t=.04;for(int i=0;i<18;i++){float h=map(ro+rd*t);res=min(res,10.*h/t);t+=clamp(h,.03,.25);if(res<.02||t>3.)break;}return clamp(res,0.,1.);}void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y-uOff;vec3 ro=vec3(0.,0.,4.2),rd=normalize(vec3(uv*uFov,-1.));vec3 L=normalize(turnLight(vec3(-.45,.85,.5),1.));float pix=uFov/uRes.y;vec4 o=vec4(0.);float glow=1e3,t=0.,dmin=1e3,tmin=4.2;bool hit=false;vec3 p=ro;float b=dot(ro,rd),h=b*b-dot(ro,ro)+2.6244;if(h>0.){float sq=sqrt(h),tf=-b+sq;t=max(-b-sq,0.);for(int i=0;i<96;i++){if(float(i)>=uSteps)break;p=ro+rd*t;float d=map(p);glow=min(glow,gE);if(d<dmin){dmin=d;tmin=t;}if(d<.0006*t){hit=true;break;}t+=d*.85;if(t>tf)break;}}float cov=hit?1.:1.-smoothstep(0.,1.6*pix*tmin,dmin);if(cov>0.){if(!hit)p=ro+rd*tmin;map(p);float ge=gE;vec3 n=nrm(p),v=-rd;float nv=clamp(dot(n,v),0.,1.);float F=.04+.96*pow(1.-nv,5.);vec3 q=(uRot*p)/uScale;vec3 fc=film(.55+.3*sin(3.1*q.y+2.3*q.x+uTime*.25+uFilm)+.35*(1.-nv));vec3 refl=env(reflect(rd,n));vec3 refr=vec3(env(refract(rd,n,.704)).r,env(refract(rd,n,.690)).g,env(refract(rd,n,.671)).b);vec3 glass=mix(refr*mix(vec3(1.),fc,.35),refl*mix(vec3(1.),fc,.8),F)+fc*(.1+.75*pow(1.-nv,1.8));float wrap=clamp((dot(n,L)+.5)/1.5,0.,1.);vec3 alb=mix(vec3(.935,.94,.92),fc,.12);vec3 porc=(alb*(.56+.44*wrap)*(.86+.14*nv)+fc*pow(1.-nv,1.4)*.7+refl*F*.35)*(1.-.28*pow(1.-nv,3.));float materialTheme=uTheme*(1.-uClear);vec3 lac = enamel(reflect(rd,n),mix(uEmit,fc,.18),nv,wrap);
-float inlay = 1.-smoothstep(.002,.012,ge);
-vec3 ceramic = mix(porc*.83+refl*.09, lac, .29+.71*inlay);
-vec3 col=mix(glass*.9+.29*lac,ceramic,materialTheme);
-vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap)+fc*pow(1.-nv,1.6)*.12+refl*F*.07;col=mix(col,satin,uSatin);col+=uEmit*exp(-max(ge,0.)*30.)*(.13+.47*nv*nv)*mix(1.,.25,materialTheme);vec3 hv=normalize(L+v);col+=pow(max(dot(n,hv),0.),mix(mix(220.,90.,materialTheme),32.,uSatin))*mix(3.2,1.3,materialTheme)*(1.-.78*uSatin);col+=pow(max(dot(n,normalize(normalize(turnLight(vec3(.8,-.1,.4),1.))+v)),0.),60.)*.6*uC2*(1.-.7*uSatin);col+=exp(-pow((dot(q.xy,vec2(.857,.514))-uSweep)*5.,2.))*(.25+F)*.8*(1.-.6*uSatin);col=mix(col/(1.+col*.55),min(col,vec3(1.)),materialTheme);col=pow(col,vec3(.95));o=vec4(col*cov,cov);}else if(rd.y<0.){float tp=(-1.28-ro.y)/rd.y;vec3 g=ro+rd*tp;float r=length(g.xz);if(r<2.4){float fall=smoothstep(2.4,.2,r),sh;if(uShadow>.5)sh=1.-softShadow(g,L);else{vec2 s=(g.xz-vec2(.68,-.75)+1.28*vec2(L.x/L.y+.45/.85,L.z/L.y-.5/.85))*vec2(1.,1.6);sh=exp(-dot(s,s)*1.4)*.9;}float a=sh*mix(.5,.44,uTheme)*fall;vec2 cc=g.xz-vec2(.35,.25)+.6*vec2(L.x/L.y+.45/.85,L.z/L.y-.5/.85);float caus=exp(-dot(cc,cc)*5.)*.36*fall*(1.-.5*uTheme)*(1.-.7*uSatin);o=vec4(mix(vec3(0.),vec3(.18,.17,.14),uTheme)*a+film(g.x*.8+g.z*.6+.2)*caus,clamp(a+caus*.6,0.,1.));}}float k=exp(-max(glow,0.)*16.)*uGlow*.5;o+=(1.-o.a)*vec4(uEmit,max(uEmit.r,max(uEmit.g,uEmit.b)))*k;o.rgb=min(o.rgb,vec3(o.a));gl_FragColor=o;}`;
+// Long softboxes and a dark flag give curved edges a moving outline.
+vec3 env(vec3 d) {
+  d=turnLight(d,-1.);
+  vec3 c=mix(uBg*.54,uBg*1.24+.03,d.y*.5+.5);
+  float back=1.-smoothstep(-.9,.1,d.z);
+  float side=smoothstep(-.6,.7,d.x+.76*d.y);
+  c+=back*(mix(uC0,uC2,side)*.47+uC1*.1)*mix(1.,.48,uTheme);
+  float window=(1.-smoothstep(.46,.55,abs(d.x+.35)))*(1.-smoothstep(.13,.21,abs(d.y-.55)));
+  float strip=abs(d.x-.22*d.y-.63);
+  float fill=(1.-smoothstep(.084,.14,strip))*(1.-smoothstep(.48,.57,abs(d.y+.05)));
+  float split=1.-smoothstep(.009,.023,abs(strip-.19));
+  c*=.55+.45*smoothstep(.008,.16,abs(d.y+.07+.12*d.x));
+  c+=window*(1.-smoothstep(.2,.45,d.z))*mix(2.4,1.45,uTheme);
+  c+=(fill+.56*split)*uC2*mix(1.65,.84,uTheme);
+  return c+(1.-smoothstep(-.6,-.2,d.y))*uC0*.37;
+}
+float softShadow(vec3 ro,vec3 rd){float res=1.,t=.04;for(int i=0;i<18;i++){float h=map(ro+rd*t);res=min(res,10.*h/t);t+=clamp(h,.03,.25);if(res<.02||t>3.)break;}return clamp(res,0.,1.);}void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y-uOff;vec3 ro=vec3(0.,0.,4.2),rd=normalize(vec3(uv*uFov,-1.));vec3 L=normalize(turnLight(vec3(-.45,.85,.5),1.));float pix=uFov/uRes.y;vec4 o=vec4(0.);float glow=1e3,t=0.,dmin=1e3,tmin=4.2;bool hit=false;vec3 p=ro;float b=dot(ro,rd),h=b*b-dot(ro,ro)+2.6244;if(h>0.){float sq=sqrt(h),tf=-b+sq;t=max(-b-sq,0.);for(int i=0;i<96;i++){if(float(i)>=uSteps)break;p=ro+rd*t;float d=map(p);glow=min(glow,gE);if(d<dmin){dmin=d;tmin=t;}if(d<.0006*t){hit=true;break;}t+=d*.85;if(t>tf)break;}}float cov=hit?1.:1.-smoothstep(0.,1.6*pix*tmin,dmin);if(cov>0.){if(!hit)p=ro+rd*tmin;map(p);float ge=gE;vec3 n=nrm(p),v=-rd;float nv=clamp(dot(n,v),0.,1.);float F=.04+.96*pow(1.-nv,5.);vec3 q=(uRot*p)/uScale;vec3 fc=film(.55+.3*sin(3.1*q.y+2.3*q.x+uTime*.25+uFilm)+.35*(1.-nv));vec3 reflection=reflect(rd,n);
+vec3 refl=env(reflection);
+vec3 refr=vec3(env(refract(rd,n,.713)).r,env(refract(rd,n,.69)).g,env(refract(rd,n,.666)).b);
+float rim=1.-nv;
+vec3 glass=mix(refr*mix(vec3(1.),fc,.39),refl*mix(vec3(1.),fc,.8),F)
+  +fc*(.072+.64*rim*rim);
+float wrap=clamp((dot(n,L)+.5)/1.5,0.,1.);
+vec3 alb=mix(vec3(.935,.94,.92),fc,.12);
+vec3 porc=(alb*(.48+.52*wrap)*(.86+.14*nv)+fc*pow(rim,1.4)*.7+refl*F*.35)*(1.-.28*rim*rim*rim);
+float materialTheme=uTheme*(1.-uClear);
+vec3 lac=enamel(reflection,mix(uEmit,fc,.18),nv,wrap);
+float inlay=1.-smoothstep(.002,.012,ge);
+vec3 ceramic=mix(porc*.81+refl*.102,lac,.32+.68*inlay);
+vec3 col=mix(glass*.87+.23*lac,ceramic,materialTheme);
+// A second internal edge follows the facets, even while the lamp is dragged.
+float line=1.-smoothstep(.012,.068,abs(nv-.375));
+col+=line*mix(fc,vec3(1.),.38)*(.23-.16*materialTheme);
+vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap)+fc*pow(1.-nv,1.6)*.12+refl*F*.07;col=mix(col,satin,uSatin);col+=uEmit*exp(-max(ge,0.)*30.)*(.13+.47*nv*nv)*mix(1.,.25,materialTheme);// Contact shading between adjacent blocks, without a second ray march.
+if((uMorph<.5?uFormA:uFormB)>1.5 && ge>.015) {
+  vec3 gap=1.-smoothstep(vec3(.07),vec3(.34),abs(q));
+  float solid=1.-smoothstep(.02,.26,min(uMorph,1.-uMorph));
+  col*=1.-.21*solid*max(max(gap.x,gap.y),gap.z);
+  vec3 face=abs(abs(q)-.33);
+  float bevel=smoothstep(.174,.252,max(min(face.x,face.y),min(max(face.x,face.y),face.z)));
+  col+=solid*uEmit*(.13+.28*bevel)*(1.-uSatin)*(.95-.65*materialTheme);
+}
+vec3 hv=normalize(L+v);col+=pow(max(dot(n,hv),0.),mix(mix(220.,90.,materialTheme),32.,uSatin))*mix(3.2,1.3,materialTheme)*(1.-.78*uSatin);col+=pow(max(dot(n,normalize(normalize(turnLight(vec3(.8,-.1,.4),1.))+v)),0.),60.)*.6*uC2*(1.-.7*uSatin);float sweep=(dot(q.xy,vec2(.857,.514))-uSweep)*5.;col+=exp(-sweep*sweep)*(.25+F)*.8*(1.-.6*uSatin);col=mix(col/(1.+col*.55),min(col,vec3(1.)),materialTheme);col=pow(col,vec3(.95));o=vec4(col*cov,cov);}else if(rd.y<0.){float tp=(-1.28-ro.y)/rd.y;vec3 g=ro+rd*tp;float r=length(g.xz);if(r<2.4){float fall=1.-smoothstep(.2,2.4,r),sh;if(uShadow>.5)sh=1.-softShadow(g,L);else{vec2 s=(g.xz-vec2(.68,-.75)+1.28*vec2(L.x/L.y+.45/.85,L.z/L.y-.5/.85))*vec2(1.,1.6);sh=exp(-dot(s,s)*1.4)*.9;}float a=sh*mix(.38,.3,uTheme)*fall;vec2 cc=g.xz-vec2(.35,.25)+.6*vec2(L.x/L.y+.45/.85,L.z/L.y-.5/.85);float caus=exp(-dot(cc,cc)*5.)*.36*fall*(1.-.5*uTheme)*(1.-.7*uSatin);o=vec4(mix(vec3(0.),vec3(.18,.17,.14),uTheme)*a+film(g.x*.8+g.z*.6+.2)*caus,clamp(a+caus*.6,0.,1.));}}float k=exp(-max(glow,0.)*16.)*uGlow*.5;o+=(1.-o.a)*vec4(uEmit,max(uEmit.r,max(uEmit.g,uEmit.b)))*k;o.rgb=min(o.rgb,vec3(o.a));gl_FragColor=o;}`;
 
   let gl,prog,U={},ready=false,started=false,soft=false,canLive=false;
   let tier='',state='',raf=0,last=0,lastIn=-1e9,lastScroll=-1e9,visible=true,dirty=false;
   let W=0,H=0,band=BAND.matches,rect=null,heroH=1,labTop=0,bandStart=0,bandEnd=1,rT=0;
   let A=0,B=0,m=0,tw=null,sweepT=-1,wob=0,energy=0,time=1.3,shown=-1;
-  let dragYaw=0,dragV=0,drag=null,swipe=null,suppress=false,bandP=0,spin=0,tilt='',manual=false;
+  let dragYaw=0,dragV=0,drag=null,swipe=null,suppress=false,bandP=0,bandForm=0,spin=0,tilt='',manual=false;
   let qAdj=0,stepAdj=0,ema=0,slow=0,fast=0,rolling=false;
   try {[qAdj,stepAdj]=JSON.parse(sessionStorage.getItem('mp-glq'))||[0,0];} catch {/* optional */}
   const stats={tier:'',renderer:'',frames:0,lastFrameMs:0,backing:[0,0],qMove:0};
@@ -83,15 +161,21 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
   function show(id) {tw=null; A=B=id; m=0; pose(id,true); setForm(id);}
 
   // Band: scroll scrubs the forms; a full turn per morph keeps each hold face-on
-  function applyBand(rest=false) {
+  function applyBand(rest=false,dt=0) {
     if (manual) {spin=0; return;}
     // Finish a partial morph when scrolling stops, so a reading never rests as a droplet.
     const p=live()?bandP:0;
-    const settleBy=rest?1:ss(105,430,now()-lastScroll);
-    const lock=v=>v+(Math.round(v)-v)*settleBy;
-    const w1=lock(ss(.25,.42,p)),w2=lock(ss(.58,.75,p));
-    spin=6.2832*(w1+w2);
-    [A,B,m]=p<.25?[0,0,0]:p<.42?[0,1,w1]:p<.58?[1,1,0]:p<.75?[1,2,w2]:[2,2,0];
+    const raw=ss(.25,.42,p)+ss(.58,.75,p);
+    const lock=rest?1:ss(95,320,now()-lastScroll);
+    const target=raw+(Math.round(raw)-raw)*lock;
+    // Smooth the camera and the shape together, including the first scroll
+    // event after a partial morph has settled on a readable instrument.
+    bandForm=rest ? target : bandForm+(target-bandForm)*-Math.expm1(-22*dt);
+    if (Math.abs(bandForm-target)<.0005) bandForm=target;
+    spin=2*Math.PI*bandForm;
+    A=Math.floor(bandForm);
+    B=Math.min(A+1,2);
+    m=bandForm-A;
     const d=m<.5?A:B;
     setForm(d); pose(d,rest);
     if (bench&&bench.dataset.selection!==FORMS[d]) bench.dispatchEvent(new CustomEvent('benchform',{detail:{name:FORMS[d]}}));
@@ -116,9 +200,13 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
     const R=[cy,sp*sy,-cp*sy,0,cp,sp,sy,-sp*cy,cp*cy];
     const o=(i)=>(R[i]*rx.x+R[i+3]*ry.x+R[i+6]*rz.x)/sc;
     const k=still||band?0:.5*ss(.39,.82,scr.x),mm=m<.5?Math.max(m,k):Math.min(m,1-k); // desk scroll melts the form
-    const e=mm<.5?A:B,ek=mm>0?Math.abs(2*mm-1)**3:1;
+    const orbit=mm*Math.PI*2.32-3;
+    const emit=mm>0 ? mix(mix(P.e[A],L.e[A],T),mix(P.e[B],L.e[B],T),mm) : mix(P.e[A],L.e[A],T);
     const u=(n,...v)=>gl['uniform'+v.length+'f'](U[n],...v),u3=(n,v)=>gl.uniform3fv(U[n],v);
     u('uRes',w,h); u('uOff',band?.12*W/H:0,band?0:.04); u('uFov',band?.652:.806);
+    // Keep the orbit visible as the instrument pitches towards the camera.
+    const ax=Math.cos(orbit),ay=.94*Math.sin(orbit),az=.32*Math.cos(orbit*2);
+    u('uOrbit',cy*ax+sy*az,sp*sy*ax+cp*ay-sp*cy*az,-cp*sy*ax+sp*ay+cp*cy*az);
     u('uTime',time); gl.uniformMatrix3fv(U.uRot,false,R);
     u('uScale',sc); u('uFormA',A); u('uFormB',B); u('uMorph',mm); u('uWob',wob);
     u('uReach',o(0),o(1),o(2),still||tc?0:clamp(ra.x));
@@ -135,7 +223,7 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
       const original=mix(P.c[i],L.c[i],T),green=mix(FILM[0][0][i],FILM[0][1][i],T),purple=mix(FILM[1][0][i],FILM[1][1][i],T);
       u3('uC'+i,original.map((v,j)=>v*(1-(cm+violetWeight)/weight)+(green[j]*cm+purple[j]*violetWeight)/weight));
     }
-    u3('uEmit',mix(P.e[e],L.e[e],T).map((v)=>v*ek));
+    u3('uEmit',emit);
     gl.drawArrays(gl.TRIANGLES,0,3);
     if (!still&&!band&&tiltEl) {
       const t=[(4*px.x).toFixed(2),(-3*py.x).toFixed(2)]+'';
@@ -159,18 +247,25 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
     if (!raf&&canRender()) {last=now(); rolling=false; raf=requestAnimationFrame(frame);}
   }
   function step(dt,t) {
-    for (const s of SPR) {s.v+=(-s.k*(s.x-s.t)-s.c*s.v)*dt; s.x+=s.v*dt;}
+    // Small integration steps keep spring damping consistent across refresh rates.
+    const steps=Math.max(1,Math.ceil(dt*240)),h=dt/steps;
+    for (const s of SPR) {
+      for (let i=0;i<steps;i++) {
+        s.v+=(-s.k*(s.x-s.t)-s.c*s.v)*h;
+        s.x+=s.v*h;
+      }
+    }
     if (tw) {
       const k=clamp(tw.u0+(t-tw.t0)/tw.dur);
-      m=tw.intro?.5+.5*(1-(1-k)**3):k<.5?4*k**3:1-(2-2*k)**3/2;
+      m=tw.intro?.5+.5*(1-(1-k)**3):.5-.5*Math.cos(Math.PI*k);
       if (k>=1) {A=B; m=0; tw=null;}
     }
     if (sweepT>=0&&t-sweepT>=700) sweepT=-1;
     if (wob&&(wob*=Math.exp(-4*dt))<.02) wob=0;
-    if (dragV&&!drag?.on) {dragYaw+=dragV*dt; dragV*=Math.exp(-4*dt); if (Math.abs(dragV)<1e-3) dragV=0;}
+    if (dragV&&!drag?.on) {dragYaw-=dragV*Math.expm1(-4*dt)/4; dragV*=Math.exp(-4*dt); if (Math.abs(dragV)<1e-3) dragV=0;}
     energy*=Math.exp(-dt/.16);
     time+=dt*(.3+1.2*energy);
-    if (band&&!tw) applyBand();
+    if (band&&!tw) applyBand(false,dt);
   }
   const busy=(t)=>tw||sweepT>=0||wob||dragV||drag?.on||SPR.some(moving)||(band&&!manual&&t-lastScroll<440);
   function adapt(d) {
@@ -187,7 +282,7 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
     const d=t-last;
     last=t;
     if (rolling) adapt(d);
-    step(clamp(d/1000,0,1/30),now());
+    step(clamp(d/1000,0,.064),now());
     if (busy(now())&&now()-lastIn<=900) {draw(false); rolling=true; setState('live'); raf=requestAnimationFrame(frame);}
     else {settle(); draw(true); rolling=false; setState('idle');} // refine, then zero rAF
   }
@@ -197,11 +292,12 @@ vec3 satin=mix(mix(vec3(.24,.28,.29),vec3(.91,.92,.9),uTheme),fc,.2)*(.6+.4*wrap
     if (id<0) return;
     if (source==='user') manual=true;
     if (band&&!manual) return;
+    if (spin && canRender()) twist.x+=spin-2*Math.PI*Math.round(bandForm);
     spin=0;
     if (!canRender()) {show(id); refresh(); return;}
     if ((tw&&id===B)||(!tw&&m===0&&id===A)) return;
     let u0=0;
-    if (m>0) {if (m>=.5) {A=B; m=1-m;} u0=Math.cbrt(m/4);}
+    if (m>0) {if (m>=.5) {A=B; m=1-m;} u0=Math.acos(1-2*m)/Math.PI;}
     B=id; tw={t0:now(),dur:700,u0};
     setForm(id); pose(id); bump(-.06); sweepT=now(); energy=cap(energy+1);
     wake();

@@ -888,7 +888,7 @@ html:not(.js) .day-switch{display:none}
 [data-view=flight] .vehicle{
   left:69%;top:10%;width:17.6%;aspect-ratio:200/270;background-image:url(balloon.svg);
   --dx:-52%;--dy:33%;--arrival:liftoff 4.6s cubic-bezier(.15,.66,.23,1) backwards;
-  transform-origin:50% 28%;transition:margin .95s var(--ease-out);
+  transform-origin:50% 28%;
 }
 [data-theme=dark] [data-view=flight] .vehicle::before{
   inset:47% 14% 6%;background:radial-gradient(ellipse at 50% 66%,#fff7a6a6,#ff60185c 26%,transparent 58%);mix-blend-mode:screen;
@@ -924,8 +924,9 @@ html:not(.js) .day-switch{display:none}
 }
 .hero:has(.landscape .scenery:last-child[data-view=flight]) .day-switch{left:59.93%;top:32%;width:14.17%}
 @media(prefers-reduced-motion:no-preference){
-  .landscape [data-view=flight] .vehicle{
-    margin-left:calc(var(--tilt-x,0) * 1.55%);margin-top:calc(var(--tilt-y,0) * 1%);
+  .landscape .vehicle .envelope{
+    translate:calc(var(--tilt-x,0) * 8.8%) calc(var(--tilt-y,0) * 4.2%);
+    transition:translate .65s var(--ease-out);
   }
   [data-view=flight]::before{animation:drift 4.65s var(--ease-out) backwards}
   .screen [data-view=flight]::before{animation:none}
@@ -942,7 +943,13 @@ html:not(.js) .day-switch{display:none}
 .app-teaser .teaser-wave{height:27%;top:auto;bottom:0;opacity:.3;mask-image:linear-gradient(transparent,black)}
 .app-teaser kbd{font:500 9cqw/1 var(--font-sans);background:linear-gradient(140deg,#575461,#221b2b 64%);box-shadow:inset 0 3px 4px #ffffff4d,inset 0 -5px 10px #09041166,0 1cqw #362b3b,0 1.7cqw #15111b,0 3cqw 5cqw #15091ba6}
 .app-slab .app-art{background:conic-gradient(from 30deg,#163644 25%,#204854 0 50%,#163644 0 75%,#204854 0) center/17cqw 17cqw}
-.app-slab .app-art::before{inset:-50%;background:conic-gradient(#103c48 25%,#216071 0 50%,#103c48 0 75%,#216071 0) center/14cqw 14cqw;transform:rotateX(38deg) rotateZ(-23deg);opacity:1}
+.app-slab .app-art::before{
+  inset:-60%;
+  background:
+    radial-gradient(ellipse 72cqw 55cqw at 45% 40%,#74efcf2e,transparent 60%,#03182799),
+    conic-gradient(#103c48 25%,#216071 0 50%,#103c48 0 75%,#216071 0) center/14cqw 14cqw;
+  transform:rotateX(38deg) rotateZ(-23deg);opacity:1
+}
 .app-art .app-icon{box-shadow:0 .9cqw #151821,0 1.5cqw #060919,0 5cqw 5cqw #0008}
 .app-slab .app-art::after{content:"8";position:absolute;left:13%;bottom:9%;width:9cqw;aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:bold 3cqw var(--font-sans);color:#181828;background:radial-gradient(ellipse at 29% 13%,#fff8,transparent 22%),radial-gradient(white 31%,#31313d 33%,#050511 67%,#515578);rotate:22deg;box-shadow:0 .9cqw 1cqw #0008}
 @media(prefers-reduced-motion:no-preference){
@@ -962,7 +969,8 @@ html:not(.js) .day-switch{display:none}
 /* Six solid faces rotate around the centre of each die. */
 .app-art .tile:not(:empty){
   --edge:13cqw;--pitch:-22deg;--turn:29deg;
-  width:var(--edge);background:none;border:0;box-shadow:none;transform-style:preserve-3d;
+  width:var(--edge);background:none;border:0;transform-style:preserve-3d;
+  box-shadow:-1.6cqw 7cqw 3.5cqw -.8cqw #001525a6;
   transform:rotateX(calc(var(--pitch) - var(--tilt-y,0) * 28deg)) rotateY(calc(var(--turn) + var(--tilt-x,0) * 55deg));
   transition:transform .7s var(--ease-out),rotate .65s var(--ease-out);
 }
@@ -971,7 +979,13 @@ html:not(.js) .day-switch{display:none}
   position:absolute;inset:-.8%;border-radius:5%;backface-visibility:hidden;
   transform:var(--face,rotateY(0deg)) translateZ(calc(var(--edge) / 2));
   background:linear-gradient(145deg,#fffdf2,#f8dfae);
-  box-shadow:inset 0 0 0 .18cqw #fff8,inset 0 -.5cqw 1cqw #9d5b412e;
+  box-shadow:inset 0 .2cqw .15cqw #fff9,inset .18cqw 0 .18cqw #fff6,inset 0 -.42cqw .6cqw #9d5b4147;
+}
+.tile>i::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(118deg,transparent 38%,#fff6 46%,#fff2 47%,transparent 55%)
+    calc(40% + var(--tilt-x,0) * 47%) center/230% 100%;
+  transition:background-position .7s var(--ease-out)
 }
 .tile>i:nth-child(2){--face:rotateY(180deg)}
 .tile>i:nth-child(3){--face:rotateY(-90deg);background:linear-gradient(135deg,#f4d299,#bd824d)}
@@ -981,6 +995,7 @@ html:not(.js) .day-switch{display:none}
 .tile>i::before{
   --p:radial-gradient(circle,#322032 26%,#110d1f 33%,#fff5 36%,transparent 40%) center/33.333% 33.333%;
   content:"";position:absolute;inset:7%;background:var(--p) repeat;
+  filter:drop-shadow(0 .19cqw .06cqw #fff9);
 }
 .tile [data-pips="1"]::before{background:radial-gradient(circle,#e54425 17%,#a21c16 22%,transparent 23%)}
 .tile [data-pips="2"]::before{background:radial-gradient(circle at 16.67% 16.67%,#221c29 9%,transparent 10%),radial-gradient(circle at 83.33% 83.33%,#221c29 9%,transparent 10%)}
@@ -1010,9 +1025,20 @@ html:not(.js) .day-switch{display:none}
   }
 }
 @keyframes tumble{
-  from{transform:translate3d(calc(var(--hand,1) * -29cqw),-24cqw,35px) rotateX(-340deg) rotateY(calc(var(--hand,1) * 245deg))}
-  68%{transform:translateY(4cqw) rotateX(-86deg) rotateY(67deg)}
-  85%{transform:translateY(-3cqw) rotateX(-36deg) rotateY(14deg)}
+  /* Separate flight and rebound arcs. Both dice settle on their own resting faces. */
+  from{
+    transform:translate3d(calc(var(--hand,1) * -29cqw),-23cqw,35px) rotateX(-340deg) rotateY(calc(var(--hand,1) * 245deg));
+    animation-timing-function:cubic-bezier(.35,.02,.78,.54)
+  }
+  57%{
+    transform:translate3d(calc(var(--hand,1) * -4cqw),4cqw,0) rotateX(calc(var(--pitch) - 69deg)) rotateY(calc(var(--turn) + var(--hand,1) * 55deg));
+    animation-timing-function:cubic-bezier(.18,.7,.45,1)
+  }
+  74%{
+    transform:translate3d(0,-4cqw,24px) rotateX(calc(var(--pitch) - 24deg)) rotateY(calc(var(--turn) + var(--hand,1) * 17deg));
+    animation-timing-function:ease-in
+  }
+  89%{transform:translate3d(0,.65cqw,0) rotateX(calc(var(--pitch) + 5deg)) rotateY(var(--turn));animation-timing-function:ease-out}
 }
 @keyframes come-forward{
   from{transform:translate3d(0,20cqw,-250px) rotateX(78deg) rotateZ(-45deg)}

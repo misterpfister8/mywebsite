@@ -85,6 +85,12 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     page.add_init_script("Object.defineProperty(window, 'sessionStorage', {get(){throw Error('Unavailable')}})")
+    page.add_init_script("""window.flightDraws = 0;
+        const draw = WebGLRenderingContext.prototype.drawElements;
+        WebGLRenderingContext.prototype.drawElements = function(...args) {
+          if (this.canvas.classList.contains('envelope')) flightDraws++;
+          return draw.apply(this, args);
+        };""")
     page.goto(base)
     client = page.context.new_cdp_session(page)
     def swipe(x,y):
@@ -100,12 +106,30 @@ with sync_playwright() as pw:
     if balloon.count():
         box = balloon.bounding_box()
         x, y = box['x'] + box['width']/2, box['y'] + box['height']*.37
-        before = balloon.screenshot()
+        # A locator screenshot waits for motion to stop. Capture the same
+        # viewport rectangle instead so the second frame is mid-flight.
+        before = page.screenshot(clip=box)
         swipe(x,y)
+        after_release = page.evaluate('flightDraws')
         page.wait_for_timeout(160)
-        assert balloon.screenshot() != before
+        assert page.evaluate('flightDraws') > after_release
+        assert page.screenshot(clip=box) != before
         expect(page.locator('.view-title')).to_contain_text('Alpenflug')
+        page.wait_for_timeout(2100)
+        resting = page.evaluate('flightDraws')
+        page.wait_for_timeout(220)
+        assert page.evaluate('flightDraws') == resting, 'The balloon must stop rendering after a flick'
     bar = page.locator('.scenic-bar').bounding_box()
+    # The sky stays registered with the landscape during a pull. Cancelling
+    # the gesture returns both layers without advancing to the next scene.
+    for kind, x in [('touchStart', 280), ('touchMove', 238), ('touchMove', 205)]:
+        client.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': bar['y']-42}]})
+    page.wait_for_function("!!document.querySelector('.landscape').style.translate")
+    offsets = page.locator('.landscape,.sky-layer').evaluate_all('els => els.map(e => e.style.translate)')
+    assert len(offsets) == 2 and offsets[0] == offsets[1] and offsets[0].startswith('-'), offsets
+    client.send('Input.dispatchTouchEvent', {'type': 'touchCancel', 'touchPoints': []})
+    page.wait_for_function("!document.querySelector('.landscape').style.translate")
+    expect(page.locator('.view-title')).to_contain_text('Alpenflug')
     swipe(280,bar['y']-42)
     page.wait_for_selector('[data-view=lake]')
     page.locator('#focusOpen').tap()

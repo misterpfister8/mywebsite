@@ -15,8 +15,9 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 - Die Startseite zeigt Alpenflug, Bergsee, Viadukt und Winterpass in einer
   Tag- und Nachtversion. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
   Ein Klick auf die Sonne oder den Mond schaltet das Farbschema um.
-  Der vordere Ballon ist ein WebGL-Modell. Ziehen dreht die Hülle,
-  Antippen lässt den Brenner aufleuchten. Ein Wisch neben dem Ballon
+  Der vordere Ballon ist ein WebGL-Modell. Nach dem Ziehen dreht sich die
+  Hülle je nach Schwung noch weiter, der Korb pendelt nach.
+  Antippen lässt den Brenner durch den Stoff leuchten. Ein Wisch neben dem Ballon
   wechselt weiterhin das Panorama. Bei fehlendem WebGL, Datensparmodus
   oder `?gl=off` bleibt die SVG-Illustration sichtbar.
   Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
@@ -41,7 +42,8 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   sichtbaren Bereichs (360 px Vorlauf, ausser bei erzwungener Stufe).
   Ein selbst geschriebenes
   WebGL-Glasobjekt (Raymarching, kein Framework) morpht zwischen Notenskala,
-  24-Stunden-Ring und Datenwürfel. Es reagiert auf Zeiger, Scrollen, Auswahl und
+  24-Stunden-Ring und Datenwürfel. Beim Wechsel zieht sich das Glas um einen
+  flüssigen Kern zusammen. Es reagiert auf Zeiger, Scrollen, Auswahl und
   Klick und hört danach ganz auf zu rendern. Im hellen Farbschema wird es zu
   glasierter Keramik mit farbigen Reflexionen. Auf Handys dreht sich die
   Form beim Wischen mit dem Finger. Vertikales Scrollen durchläuft die
@@ -196,7 +198,8 @@ simulieren Mobilgeräte. Bei Firefox wird nur die Fensterbreite mit Touch-Eingab
 Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
 externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`
 prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, lokale Skripte und Stylesheets
-den Cache-Parameter `?v=flug-2` tragen, Chromium jede Deklaration, jeden
+den Cache-Parameter `?v=flug-3` für die aktualisierten Panorama- und Labor-Dateien
+und sonst `?v=flug-2` tragen, Chromium jede Deklaration, jeden
 Selektor und jede Media-Bedingung der Stylesheets annimmt (ausgenommen bewusst
 browserübergreifende Regeln), jeder Tab-Stopp sichtbar ist und die
 Einblendung der Startseite keinen Text anschneidet. Speicherfehler-Injektion

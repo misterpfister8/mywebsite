@@ -49,7 +49,15 @@ INFINITE_ANIMATIONS = "document.getAnimations().filter(a => a.effect && a.effect
 BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby], [aria-controls]')]
   .flatMap(el => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap(a => (el.getAttribute(a) || '').split(/\\s+/).filter(Boolean)))
   .filter(id => !document.getElementById(id))'''
-# Spec §8.2: every stylesheet and script is local and carries the flug-2 cache bust.
+# Only the panorama and glass assets changed in flug-3.
+MOTION_ASSETS = {'home.css', 'flight.js', 'panorama.js', 'weather.js', 'hero-gl.js'}
+
+
+def versioned_asset(url):
+    match = re.fullmatch(r'(?:\./|(?:\.\./)+)assets/([\w-]+\.(?:css|js))\?v=(flug-\d+)', url)
+    return match and match[2] == ('flug-3' if match[1] in MOTION_ASSETS else 'flug-2')
+
+
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"
 # The live result of each page; decorative count-ups must refuse it (spec §4.5: result numbers never tween).
 LIVE_RESULT = {'home': '#hero-title', 'home-fallback': '#hero-title', 'grade': '#average', 'sleep': '#sleepResultTime', 'wisper': '[data-wisper-status]', 'kiste': '#kiste-title', 'privacy': 'h1', 'wisper-privacy': 'h1',
@@ -463,7 +471,7 @@ def run(review):
         r.check(p.evaluate(HIDDEN_FOCUSABLES) == [], f'No focusable element inside aria-hidden or role=img: {name}')
         r.check(p.evaluate(BROKEN_REFS) == [], f'ARIA id references resolve: {name} {p.evaluate(BROKEN_REFS)}')
         assets = p.evaluate(ASSET_URLS)
-        r.check(assets and all(re.fullmatch(r'(?:\./|(?:\.\./)+)assets/[\w-]+\.(css|js)\?v=flug-2', url) for url in assets), f'Local assets with the flug-2 cache bust: {name} {assets}')
+        r.check(assets and all(map(versioned_asset, assets)), f'Versioned local assets: {name} {assets}')
         if not name.startswith('home') and name != 'en-home':
             r.check(p.evaluate("""!performance.getEntriesByType('resource').some(e => /hero-gl|workbench/.test(e.name))"""),
                     f'No home scripts on the tool page: {name}')
