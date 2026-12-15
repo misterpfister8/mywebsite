@@ -1074,9 +1074,11 @@ def dial(r):
     p.locator('#sleepHours').fill('8')
     r.check(anchor.get_attribute('aria-disabled') == 'false' and p.locator('.sleep-visual').get_attribute('data-invalid') == 'false', 'Valid input enables the handles again')
     # Phones: the compact bar appears once the dial is scrolled away.
-    p.set_viewport_size({'width': 402, 'height': 874}); p.evaluate('scrollTo(0, 0)'); r.frames()
+    # WebKit can scroll the focused number input back into view during reflow.
+    p.set_viewport_size({'width': 402, 'height': 874}); r.frames()
+    p.evaluate("scrollTo({top: 0, behavior: 'instant'})")
     compact = p.locator('#sleepCompact')
-    r.check(compact.is_hidden(), 'Sleep compact bar hidden while the dial is visible')
+    r.check(waits(p, "scrollY === 0 && document.querySelector('#sleepCompact').hidden") and compact.is_hidden(), 'Sleep compact bar hidden while the dial is visible')
     p.locator('.sleep-tuning').scroll_into_view_if_needed(); p.evaluate('scrollBy(0, 300)')
     r.check(waits(p, "!document.querySelector('#sleepCompact').hidden") and compact.is_visible(), 'At 402px the compact bar appears after scrolling past the dial')
     r.check(compact.text_content() == f"Ins Bett {r.text('#sleepResultTime')} · {p.locator('#sleepDayLabel').text_content()}", f'Compact bar repeats the result: {compact.text_content()}')

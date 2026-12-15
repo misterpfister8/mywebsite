@@ -64,6 +64,12 @@
     if (e.target === dialog || e.target.closest('a,button')) dialog.close();
   });
   dialog.addEventListener('keydown', e => {
+    // Search inputs in Chrome otherwise consume Escape just to clear the query.
+    if (e.key === 'Escape' && !e.isComposing) {
+      e.preventDefault();
+      dialog.close();
+      return;
+    }
     if (e.key === 'Enter' && e.target === input && !e.isComposing) list.firstElementChild?.click();
     if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
     e.preventDefault();

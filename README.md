@@ -167,8 +167,11 @@ Danach [localhost:8000](http://127.0.0.1:8000/) öffnen. Kein Build nötig.
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r tests/requirements.txt
-.venv/bin/playwright install chromium webkit
+.venv/bin/playwright install chromium webkit firefox
 node tests/math.test.js
+.venv/bin/python tests/compatibility_review.py --browser chromium
+.venv/bin/python tests/compatibility_review.py --browser webkit
+.venv/bin/python tests/compatibility_review.py --browser firefox
 .venv/bin/python tests/browser_review.py
 .venv/bin/python tests/browser_review.py --browser webkit --output output/playwright/webkit
 .venv/bin/python tests/persistence_review.py
@@ -184,6 +187,11 @@ node tests/math.test.js
 
 Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
 8000 läuft (zum Beispiel `--base-url http://127.0.0.1:8810/`).
+
+`compatibility_review.py` prüft die Seiten der Sitemap, die 404-Seite und
+zentrale Abläufe bei Breiten von 320 bis 1440 Pixeln. Mit `--browser chrome`
+verwendet der Test eine vorhandene Google-Chrome-Installation. Die Touch-Profile
+simulieren Mobilgeräte. Bei Firefox wird nur die Fensterbreite mit Touch-Eingabe kombiniert.
 
 Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
 externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`

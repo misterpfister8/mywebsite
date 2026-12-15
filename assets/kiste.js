@@ -36,13 +36,13 @@
 
   function play(i) {
     if (isSolved() || !slide(i)) return;
-    const focused = root.querySelector('.kiste-board').contains(document.activeElement);
     render();
     if (isSolved()) {
       root.dataset.solved = '';
-      if (focused) shuffleButton.focus(); // the solved tiles are disabled now
       say(EN ? `<strong>Solved!</strong> In ${moves} ${moves === 1 ? 'move' : 'moves'}. The app adds best scores and a fanfare.` : `<strong>Gelöst!</strong> In ${moves} ${moves === 1 ? 'Zug' : 'Zügen'}. In der App gibt es dazu Bestwerte und eine Fanfare.`);
       shuffleButton.textContent = EN ? 'Shuffle again' : 'Nochmal mischen';
+      // Safari does not focus clicked buttons. All tiles are disabled after the last move.
+      shuffleButton.focus({preventScroll: true});
     } else {
       say(EN ? `${moves} ${moves === 1 ? 'move' : 'moves'}` : `${moves} ${moves === 1 ? 'Zug' : 'Züge'}`);
     }

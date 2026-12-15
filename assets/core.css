@@ -615,8 +615,8 @@ html:not(.js) .theme-toggle { display: none; }
 html:is(.vt-arrival, .vt-arrived) .load-rise { animation: none; }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    /* Ends when the block has fully entered: visible content is always settled */
-    .reveal { animation: reveal-up linear backwards; animation-timeline: view(); animation-range: entry 10% entry 100%; }
+    /* Finish before the edge to allow for subpixel rounding and scaled entry bounds in WebKit. */
+    .reveal { animation: reveal-up linear backwards; animation-timeline: view(); animation-range: entry 10% entry 93%; }
     .parallax { animation: drift linear both; animation-timeline: view(); animation-range: cover; }
   }
   html.no-sda .reveal:not(.is-in) { transform: translateY(28px); clip-path: inset(-120px -120px 12% -120px); }
