@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 630">
+  <defs>
+    <linearGradient id="carbon" x2=".9" y2=".28">
+      <stop stop-color="#080f18"/><stop offset=".18" stop-color="#30515a"/><stop offset=".29" stop-color="#152630"/>
+      <stop offset=".56" stop-color="#0b141f"/><stop offset=".84" stop-color="#253940"/><stop offset="1" stop-color="#060f16"/>
+    </linearGradient>
+    <linearGradient id="edge" x2=".32" y2="1">
+      <stop stop-color="#fff"/><stop offset=".2" stop-color="#abc9bf"/><stop offset=".47" stop-color="#7aaa9a" stop-opacity=".1"/>
+      <stop offset=".82" stop-color="#82c4ba"/><stop offset="1" stop-color="#061119"/>
+    </linearGradient>
+    <linearGradient id="lime" x2=".77" y2=".51">
+      <stop stop-color="#f7ff99"/><stop offset=".5" stop-color="#cfff2e"/><stop offset="1" stop-color="#8daa09"/>
+    </linearGradient>
+    <linearGradient id="grip">
+      <stop stop-color="#899c90"/><stop offset=".26" stop-color="#fafff0"/><stop offset=".55" stop-color="#ece4cb"/><stop offset="1" stop-color="#647470"/>
+    </linearGradient>
+    <pattern id="wrap" width="60" height="19" patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+      <path stroke="#203940" opacity=".48" stroke-width="3" d="M0 0h60"/>
+      <path stroke="#fff" opacity=".56" d="M0 2h60"/>
+    </pattern>
+    <pattern id="strings" width="15" height="16" patternUnits="userSpaceOnUse">
+      <path d="M1 0v16M0 1h15" fill="none" stroke="#0b3738" stroke-width="2"/>
+      <path d="M.7 0v16M0 .7h15" fill="none" stroke="#eaffd1" stroke-width="1.24"/>
+    </pattern>
+    <path id="hoop" d="M160 16C245 16 294 88 294 166C294 270 228 339 160 339S26 270 26 166C26 88 75 16 160 16Z"/>
+    <path id="shaft" d="M43 250C77 320 136 389 136 465H184C184 389 243 320 277 250L247 277C213 320 107 320 73 277ZM123 337Q160 350 197 337L160 415Z" fill-rule="evenodd"/>
+  </defs>
+  <use href="#shaft" y="8" fill="#071019"/>
+  <use href="#shaft" fill="url(#carbon)" stroke="url(#edge)" stroke-width="2"/>
+  <path d="M81 309L126 390L132 386L103 320ZM239 309L194 390L188 386L217 320Z" fill="url(#lime)"/>
+  <use href="#hoop" y="8" fill="none" stroke="#061018" stroke-width="26"/>
+  <use href="#hoop" fill="url(#strings)" stroke="url(#carbon)" stroke-width="23"/>
+  <use href="#hoop" fill="none" stroke="url(#lime)" stroke-width="21" stroke-dasharray="121 124 79 365 80 126 150" stroke-dashoffset="9"/>
+  <use href="#hoop" fill="none" stroke="url(#edge)" stroke-width="2" transform="translate(-12 -14) scale(1.075)"/>
+  <use href="#hoop" fill="none" stroke="#0b1318" opacity=".86" stroke-width="4" stroke-dasharray="2 13" stroke-linecap="round"/>
+  <use href="#hoop" fill="none" stroke="url(#edge)" stroke-width="2" transform="translate(11 12) scale(.931)"/>
+  <path d="M43 110Q53 78 77 56M218 316Q255 294 273 258" fill="none" stroke="#f5ffd1" stroke-width="3"/>
+  <rect x="134" y="433" width="52" height="29" rx="5" fill="#0d2028"/>
+  <path d="M134 441h52" stroke="#ccff35" stroke-width="5"/>
+  <rect x="132" y="452" width="56" height="173" rx="8" fill="url(#grip)"/>
+  <rect x="132" y="452" width="56" height="173" rx="8" fill="url(#wrap)"/>
+</svg>

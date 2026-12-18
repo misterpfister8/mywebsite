@@ -55,6 +55,8 @@ MOTION_ASSETS = {'home.css', 'flight.js', 'panorama.js', 'weather.js', 'hero-gl.
 
 def versioned_asset(url):
     match = re.fullmatch(r'(?:\./|(?:\.\./)+)assets/([\w-]+\.(?:css|js))\?v=(flug-\d+)', url)
+    if match and match[1] in {'baseline.css', 'baseline.js', 'finder.js'}:
+        return match[2] == 'flug-5'
     return match and match[2] == ('flug-3' if match[1] in MOTION_ASSETS else 'flug-2')
 
 
@@ -1275,7 +1277,7 @@ def stylesheets(r):
         result = p.evaluate(CSS_CHECK, items)
         rejected = [item for item in result['bad'] if not CSS_ALLOWED.match(item)]
         r.check(result['tested'] > 1000 and not rejected, f'Chromium accepts every stylesheet rule: {route or "home"} ({result["tested"]} declarations, {result["skipped"]} with scoped variables untested) {rejected}')
-    r.check(checked == {'core.css', 'home.css', 'hero-demo.css', 'conversion.css', 'grades.css', 'sleep.css', 'wisper.css', 'kiste.css'}, f'All eight stylesheets were checked: {sorted(checked)}')
+    r.check(checked == {'core.css', 'home.css', 'baseline.css', 'hero-demo.css', 'conversion.css', 'grades.css', 'sleep.css', 'wisper.css', 'kiste.css'}, f'All nine stylesheets were checked: {sorted(checked)}')
 
 
 def static_fallbacks(r):

@@ -13,6 +13,8 @@
     ['sleepcalculator/', t('Schlafrechner', 'Sleep calculator · DE'), 'bettzeit aufstehen wake bedtime'],
     [home + 'wisperpfister/', 'Wisperpfister', 'diktieren sprache text dictation mac iphone'],
     [home + 'spielchischte/', 'Spielchischte', 'spiele games puzzle iphone ipad schach'],
+    ['https://misterpfister.net/baseline-tennis/', 'Baseline · Tennis', 'spiel browser game turnier match sport online'],
+    ['https://misterpfister.net/baseline-tennis/#tischtennis', t('Baseline · Tischtennis', 'Baseline · Table tennis'), 'tischtennis table tennis ping pong ping-pong pingpong spiel sport game online'],
     [home + '#focus', t('Fokusmodus', 'Focus mode'), 'timer lernen study pomodoro'],
     [home + '#labor', t('Interaktives Labor', 'Interactive lab'), 'webgl glas 3d demo'],
     [home + '#format-demo', 'SpasstoCSV', 'passwort export bitwarden passwords json'],

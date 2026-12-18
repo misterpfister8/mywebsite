@@ -19,9 +19,12 @@ with sync_playwright() as pw:
     page.on('requestfailed', lambda req: errors.append(req.url))
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
     find = page.locator
+    tennis = 'https://misterpfister.net/baseline-tennis/'
+    table = tennis + '#tischtennis'
     for path in ['', 'en/', 'en/wisperpfister/privacy/', 'en/spielchischte/privacy/', '404.html']:
         page.goto(base + path)
         if path in ('', 'en/'):
+            assert find('#baseline a').evaluate_all('links => links.map(a => a.href)') == [tennis, table]
             assert page.evaluate("HeroGL.stats.frames === 0 && HeroGL.state === 'waiting'")
         for width in [320, 360, 361, 375, 402, 540, 541, 620, 621, 680, 681, 801, 841, 901, 1280, 1920]:
             page.set_viewport_size({'width': width, 'height': 800})
@@ -29,6 +32,10 @@ with sync_playwright() as pw:
             assert find('.brand').evaluate('el => el.scrollWidth <= el.clientWidth+1'), (path, width)
             assert find('.theme-toggle').evaluate('el => el.getBoundingClientRect().right <= innerWidth'), (path, width)
             if path in ('', 'en/'):
+                assert find('#baseline a').evaluate_all('''links => links.every(a => {
+                    const rect = a.getBoundingClientRect();
+                    return rect.height >= 44 && rect.left >= 0 && rect.right <= innerWidth && a.scrollWidth <= a.clientWidth + 1;
+                })'''), ('Baseline links', path, width)
                 assert find('.hero-actions').evaluate('el=>el.scrollWidth <= el.clientWidth+1'), (path, width)
                 assert find('.footer-row a').evaluate_all('''links => {
                     const boxes = links.map(a => a.getBoundingClientRect());
@@ -41,6 +48,9 @@ with sync_playwright() as pw:
         assert query.evaluate('el=>el===document.activeElement')
         query.fill('<img onerror=alert(1)>')
         assert find('.finder p').is_visible() and not find('.finder img').count()
+        for term, target in [('tennis', tennis), ('Tischtennis', table), ('ping pong', table), ('table tennis', table)]:
+            query.fill(term)
+            assert find('.finder a').first.get_attribute('href') == target, (path, term)
         query.fill('puzzle')
         assert find('.finder a').get_attribute('href') == base + ('en/' if path.startswith('en/') else '') + 'spielchischte/'
         query.press('ArrowDown')

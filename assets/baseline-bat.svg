@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 440">
+  <defs>
+    <linearGradient id="rubber" x1=".05" y1=".05" x2=".9" y2=".88">
+      <stop stop-color="#ff8960"/><stop offset=".27" stop-color="#ff4934"/><stop offset=".71" stop-color="#e72124"/><stop offset="1" stop-color="#931322"/>
+    </linearGradient>
+    <linearGradient id="ply">
+      <stop stop-color="#60311c"/><stop offset=".2" stop-color="#fabe79"/><stop offset=".46" stop-color="#ab6236"/>
+      <stop offset=".68" stop-color="#ffe6a2"/><stop offset="1" stop-color="#845338"/>
+    </linearGradient>
+    <linearGradient id="handle" x2=".94" y2=".1">
+      <stop stop-color="#75452a"/><stop offset=".16" stop-color="#f5cc92"/><stop offset=".73" stop-color="#df995b"/><stop offset="1" stop-color="#955337"/>
+    </linearGradient>
+    <pattern id="grain" patternUnits="userSpaceOnUse" width="13" height="66">
+      <path d="M1 0Q5 29 1 66M9 0Q7 30 9 66" stroke="#7e4226" stroke-width="1.1" fill="none"/>
+    </pattern>
+    <pattern id="pips" patternUnits="userSpaceOnUse" width="4.4" height="4.4">
+      <circle cx="2" cy="2" r="1.22" fill="#81071b"/><circle cx="1.7" cy="1.6" r=".84" fill="#ffb1a1"/>
+    </pattern>
+    <path id="face" d="M130 7C204 7 251 67 251 139C251 210 192 230 171 262H89C68 230 9 210 9 139C9 67 56 7 130 7Z"/>
+    <path id="grip" d="M98 247Q130 232 162 247Q150 332 166 415Q130 424 94 415Q110 332 98 247Z"/>
+  </defs>
+  <use href="#face" y="19" fill="#071117"/>
+  <use href="#face" y="13" fill="url(#ply)"/>
+  <use href="#face" y="10" fill="#5c2c1e"/>
+  <use href="#face" y="8" fill="url(#ply)"/>
+  <use href="#face" y="5" fill="#881325"/>
+  <use href="#face" fill="url(#rubber)" stroke="#ff7763" stroke-width="1.6"/>
+  <use href="#face" fill="url(#pips)" opacity=".37"/>
+  <path d="M95 237Q130 230 165 237L171 262H89Z" fill="url(#ply)"/>
+  <use href="#grip" y="14" fill="#76432a"/><use href="#grip" y="10" fill="#271a18"/>
+  <use href="#grip" fill="url(#handle)" stroke="#ffc988" stroke-width="1.4"/>
+  <use href="#grip" fill="url(#grain)" opacity=".25"/>
+  <path d="M115 245Q120 330 110 416H150Q140 330 145 245Z" fill="#142934"/>
+  <path d="M126 242H134L137 418H123Z" fill="#f3bd70"/>
+  <circle cx="130" cy="303" r="17" fill="#10242a" stroke="#dd9c5b" stroke-width="2"/>
+  <path d="M122 307l6-10h4l-6 10zm7 0 6-10h4l-6 10z" fill="#e2fc67"/>
+</svg>
