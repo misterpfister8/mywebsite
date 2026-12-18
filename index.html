@@ -26,7 +26,7 @@
   <script src="./assets/theme.js?v=flug-2"></script>
   <script src="./assets/finder.js?v=flug-5" defer></script>
   <link rel="stylesheet" href="./assets/core.css?v=flug-2">
-  <link rel="stylesheet" href="./assets/home.css?v=flug-3">
+  <link rel="stylesheet" href="./assets/home.css?v=flug-6">
   <link rel="stylesheet" href="./assets/hero-demo.css?v=flug-2">
   <link rel="stylesheet" href="./assets/conversion.css?v=flug-2">
   <link rel="stylesheet" href="./assets/baseline.css?v=flug-5">
@@ -34,7 +34,7 @@
   <script src="./assets/motion.js?v=flug-2" defer></script>
   <script src="./assets/tool-math.js?v=flug-2" defer></script>
   <script src="./assets/weather.js?v=flug-3" defer></script>
-  <script src="./assets/panorama.js?v=flug-3" defer></script>
+  <script src="./assets/panorama.js?v=flug-6" defer></script>
   <script src="./assets/flight.js?v=flug-3" defer></script>
   <script src="./assets/workbench.js?v=flug-2" defer></script>
   <script src="./assets/hero-gl.js?v=flug-3" defer></script>
@@ -124,11 +124,22 @@
           <h2 id="focusTitle">Fokusmodus</h2>
           <div class="time-left" role="timer" aria-live="off">25:00</div>
           <div class="time-track" aria-hidden="true"><i></i></div>
-          <p class="focus-state" role="status"></p>
+          <p id="focusState" class="focus-state" role="status"></p>
           <div class="intervals" role="group" aria-label="Fokusdauer">
             <button type="button" data-minutes="5" aria-pressed="false">5 min</button>
             <button type="button" data-minutes="25" aria-pressed="true">25 min</button>
             <button type="button" data-minutes="50" aria-pressed="false">50 min</button>
+            <button type="button" data-custom aria-controls="durationEditor" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.83 2.83 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg><span>Eigene</span></button>
+          </div>
+          <div id="durationEditor" hidden>
+            <button type="button" data-adjust="-5" aria-label="5 Minuten weniger">−5</button>
+            <label><input type="text" inputmode="numeric" enterkeyhint="done" autocomplete="off" id="focusMinutes" aria-label="Eigene Dauer in Minuten" aria-describedby="focusState"> min</label>
+            <button type="button" data-adjust="5" aria-label="5 Minuten mehr">+5</button>
+            <button type="button" data-apply aria-label="Dauer übernehmen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg></button>
+          </div>
+          <div class="focus-session" hidden>
+            <span></span>
+            <button type="button" data-extend aria-label="Um 5 Minuten verlängern">+5 min</button>
           </div>
           <div class="timer-actions">
             <button type="button" data-start></button>

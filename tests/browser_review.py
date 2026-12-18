@@ -55,6 +55,8 @@ MOTION_ASSETS = {'home.css', 'flight.js', 'panorama.js', 'weather.js', 'hero-gl.
 
 def versioned_asset(url):
     match = re.fullmatch(r'(?:\./|(?:\.\./)+)assets/([\w-]+\.(?:css|js))\?v=(flug-\d+)', url)
+    if match and match[1] in {'home.css', 'panorama.js'}:
+        return match[2] == 'flug-6'
     if match and match[1] in {'baseline.css', 'baseline.js', 'finder.js'}:
         return match[2] == 'flug-5'
     return match and match[2] == ('flug-3' if match[1] in MOTION_ASSETS else 'flug-2')

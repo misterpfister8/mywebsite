@@ -292,6 +292,21 @@
   const status = dialog.querySelector('.focus-state');
   const start = dialog.querySelector('[data-start]');
   const intervals = [...dialog.querySelectorAll('[data-minutes]')];
+  const choices = dialog.querySelector('.intervals');
+  const custom = dialog.querySelector('[data-custom]');
+  const customText = custom.querySelector('span');
+  const customLabel = customText.textContent;
+  const editor = dialog.querySelector('#durationEditor');
+  const minutes = dialog.querySelector('#focusMinutes');
+  const adjust = [...editor.querySelectorAll('[data-adjust]')];
+  const session = dialog.querySelector('.focus-session');
+  const extend = session.querySelector('[data-extend]');
+  const clear = dialog.querySelector('[data-reset]');
+  const resetLabel = clear.getAttribute('aria-label');
+  const resetIcon = clear.querySelector('path');
+  const resetPath = resetIcon.getAttribute('d');
+  const maxMinutes = 180;
+  const valid = n => Number.isInteger(n) && n >= 1 && n <= maxMinutes;
   const initial = minutes => ({minutes, left: minutes * 60000, until: 0});
   let timer = initial(25);
   let timeout;
@@ -299,15 +314,21 @@
   function restore() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key));
-      if (saved && [5, 25, 50].includes(saved.minutes) &&
+      if (saved && valid(saved.minutes) &&
           Number.isSafeInteger(saved.left) && saved.left >= 0 && saved.left <= saved.minutes * 60000 &&
-          Number.isSafeInteger(saved.until) && saved.until >= 0 && saved.until <= 8640000000000000) timer = saved;
+          Number.isSafeInteger(saved.until) && saved.until >= 0 && saved.until <= Date.now() + saved.minutes * 60000) timer = saved;
     } catch { /* Storage may be unavailable. */ }
     render();
   }
 
   function save() {
     try { sessionStorage.setItem(key, JSON.stringify(timer)); } catch { /* Continue in memory. */ }
+  }
+
+  function display(seconds, duration = timer.minutes) {
+    const pad = value => String(value).padStart(2, '0');
+    time.classList.toggle('long-time', duration >= 100);
+    time.textContent = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
   }
 
   function render() {
@@ -322,34 +343,113 @@
     }
     const running = Boolean(timer.until);
     const seconds = Math.ceil(timer.left / 1000);
-    const pad = value => String(value).padStart(2, '0');
-    const value = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+    display(seconds);
     const paused = !running && timer.left < total && timer.left > 0;
     const done = t('Geschafft!', 'Done!');
-    time.textContent = value;
     progress.style.transform = 'scaleX(' + timer.left / total + ')';
     const message = running ? t('Bis ', 'Until ') + new Date(timer.until).toLocaleTimeString('de-CH', {hour:'2-digit', minute:'2-digit'})
       : !seconds ? done : paused ? t('Pausiert', 'Paused') : t('Wähle deine Fokuszeit.', 'Choose your focus time.');
     if (status.textContent !== message) status.textContent = message;
     start.textContent = running ? 'Pause' : paused ? t('Fortsetzen', 'Resume') : t('Starten', 'Start');
-    label.textContent = running || paused ? value : !seconds ? done : originalLabel;
+    label.textContent = running || paused ? time.textContent : !seconds ? done : originalLabel;
     open.classList.toggle('compact', label.textContent === originalLabel);
     open.classList.toggle('finished', !seconds);
     open.setAttribute('aria-label', label.textContent === originalLabel ? originalLabel : originalLabel + ' · ' + label.textContent);
     document.title = running || !seconds ? label.textContent + ' · ' + originalTitle : originalTitle;
+    if (running) editor.hidden = true;
+    choices.hidden = running || !editor.hidden;
+    session.hidden = !running;
+    if (running) {
+      session.querySelector('span').textContent = timer.minutes + ' min';
+      extend.disabled = timer.minutes + 5 > maxMinutes;
+    }
+    const own = !intervals.some(button => Number(button.dataset.minutes) === timer.minutes);
+    custom.setAttribute('aria-pressed', String(own));
+    customText.textContent = own ? timer.minutes + ' min' : customLabel;
+    clear.setAttribute('aria-label', editor.hidden ? resetLabel : t('Abbrechen', 'Cancel'));
+    resetIcon.setAttribute('d', editor.hidden ? resetPath : 'm6 6 12 12M6 18 18 6');
+    if (!editor.hidden) preview();
     for (const button of intervals) {
-      button.disabled = running;
       button.setAttribute('aria-pressed', String(Number(button.dataset.minutes) === timer.minutes));
     }
     if (running && !document.hidden) timeout = setTimeout(render, timer.left % 1000 || 1000);
   }
 
+  // Preview edits without discarding a paused session until the user confirms.
+  function preview() {
+    const value = minutes.value.trim();
+    const n = /^[0-9]{1,3}$/.test(value) ? Number(value) : 0;
+    const ok = valid(n);
+    minutes.setAttribute('aria-invalid', String(!ok));
+    const message = ok ? t('Eigene Dauer · 1–180 Minuten', 'Custom duration · 1–180 minutes')
+      : t('Gib 1 bis 180 ganze Minuten ein.', 'Enter 1 to 180 whole minutes.');
+    if (status.textContent !== message) status.textContent = message;
+    if (ok) display(n * 60, n);
+    else time.textContent = '––:––';
+    progress.style.transform = 'scaleX(' + Number(ok) + ')';
+    start.textContent = t('Starten', 'Start');
+    adjust[0].disabled = !ok || n <= 1;
+    adjust[1].disabled = !ok || n >= maxMinutes;
+    return ok;
+  }
+  function cancelEdit() {
+    editor.hidden = true;
+    render();
+    custom.focus();
+  }
+  function applyEdit() {
+    if (!preview()) {
+      minutes.focus();
+      return false;
+    }
+    reset(Number(minutes.value));
+    start.focus();
+    return true;
+  }
+  custom.onclick = () => {
+    minutes.value = String(timer.minutes);
+    editor.hidden = false;
+    render();
+    minutes.focus();
+    minutes.select();
+  };
+  minutes.oninput = preview;
+  minutes.onkeydown = event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      applyEdit();
+    }
+  };
+  dialog.oncancel = event => {
+    if (!editor.hidden) {
+      event.preventDefault();
+      cancelEdit();
+    }
+  };
+  editor.querySelector('[data-apply]').onclick = applyEdit;
+  adjust.forEach(button => button.onclick = () => {
+    const base = Number(minutes.value);
+    minutes.value = String(Math.min(maxMinutes, Math.max(1, base + Number(button.dataset.adjust))));
+    preview();
+  });
+  extend.onclick = () => {
+    if (timer.until > Date.now() && timer.minutes + 5 <= maxMinutes) {
+      timer.minutes += 5;
+      timer.until += 300000;
+      save();
+    }
+    render();
+    if (extend.disabled || session.hidden) start.focus();
+  };
+
   function reset(minutes) {
+    editor.hidden = true;
     timer = initial(minutes);
     save();
     render();
   }
   start.onclick = () => {
+    if (!editor.hidden && !applyEdit()) return;
     if (timer.until) {
       timer.left = Math.max(0, Math.min(timer.minutes * 60000, timer.until - Date.now()));
       timer.until = 0;
@@ -357,7 +457,7 @@
     save();
     render();
   };
-  dialog.querySelector('[data-reset]').onclick = () => reset(timer.minutes);
+  clear.onclick = () => editor.hidden ? reset(timer.minutes) : cancelEdit();
   intervals.forEach(button => button.onclick = () => reset(Number(button.dataset.minutes)));
   document.addEventListener('visibilitychange', render);
   window.addEventListener('pageshow', event => { if (event.persisted) restore(); });
@@ -371,7 +471,10 @@
   open.onclick = show;
   dialog.querySelector('[data-close]').onclick = () => dialog.close();
   dialog.onclose = () => {
-    if (!dialog.open) backdrop.replaceChildren();
+    if (!dialog.open) {
+      editor.hidden = true;
+      backdrop.replaceChildren();
+    }
     sync();
   };
   function checkHash() {
