@@ -23,7 +23,7 @@
 .kiste-status { display: grid; gap: 2px; padding: 12px 16px 12px 14px; border-radius: var(--r-md); border: 1px solid var(--rule-strong); background: var(--surface); font-size: 14px; line-height: 1.4; color: var(--muted); }
 .kiste-status strong { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; }
 .kiste-status strong .status-dot { background: var(--warm); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warm) 22%, transparent); }
-.kiste-status span { padding-left: 18px; }
+.kiste-status > span { padding-left: 18px; }
 .kiste-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (min-width: 901px) {
   .kiste-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 56px; padding-block: 24px 8px; }
@@ -78,30 +78,70 @@ html:not(.js) .kiste-play-bar .button { visibility: hidden; }
 @media (min-width: 761px) { .kiste-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kiste-game:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 1101px) { .kiste-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kiste-game:last-child:nth-child(odd) { grid-column: auto; } }
 
-/* 5. Looks */
+/* 5. Looks: the same board as a still life in each material */
 .kiste-looks { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.kiste-look { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; padding: 14px; border-radius: var(--r-panel); border: 1px solid var(--rule); background: var(--surface); }
+.kiste-look { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px; border-radius: var(--r-panel); border: 1px solid var(--rule); background: var(--surface); }
 .kiste-look h3 { font-size: 18px; }
 .kiste-look p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.look-swatch { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 18px; }
-.look-swatch span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; font: 700 22px/1 var(--font-display); }
-.look-classic { background: radial-gradient(70% 60% at 50% 20%, #4A4239, #141210 75%); box-shadow: inset 0 0 0 2px #8E6B33; }
-.look-classic span { background: linear-gradient(180deg, var(--ivory-a), var(--ivory-b)); box-shadow: inset 0 -4px 0 var(--ivory-edge); color: var(--ivory-ink); }
-.look-acrylic { background: linear-gradient(140deg, #2B2C7A, #2552A8 50%, #1C93A8); }
-.look-acrylic span { background: rgb(255 255 255 / .28); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .55), 0 6px 14px -6px rgb(0 0 0 / .5); color: #10133A; }
-.look-minimal { background: #F1ECE2; box-shadow: inset 0 0 0 1px #D8D0C0; }
-.look-minimal span { background: #FAF8F3; box-shadow: 0 1px 2px rgb(0 0 0 / .18); color: #E2521C; font-weight: 300; font-size: 26px; }
+.look-swatch {
+  container-type: size; position: relative; isolation: isolate; overflow: clip; display: grid; place-items: center;
+  width: 124px; height: 124px; border-radius: 18px; background: var(--stage); view-timeline: --look;
+}
+.look-swatch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--light); pointer-events: none; }
+/* One unit is a tile's thickness. In this projection "down" on the screen is (-.5, .87) on the board. */
+.look-board {
+  --d: calc(min(94cqh, 70cqw) / 70);
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3.4%; width: min(94cqh, 70cqw); aspect-ratio: 1; padding: 5.5%; border-radius: 12%;
+  translate: 0 -5%; background: var(--board); border: calc(var(--d) * .7) solid var(--rim);
+  transform: perspective(900px) rotateX(calc(50deg - var(--tilt-y, 0) * 7deg)) rotateY(calc(var(--tilt-x, 0) * 7deg)) rotateZ(-30deg);
+  box-shadow: calc(var(--d) * -.5) calc(var(--d) * .87) var(--side), calc(var(--d) * -1) calc(var(--d) * 1.74) var(--side), calc(var(--d) * -1.5) calc(var(--d) * 2.6) var(--side),
+    calc(var(--d) * -2) calc(var(--d) * 3.5) var(--side), calc(var(--d) * -2.5) calc(var(--d) * 4.3) var(--side), calc(var(--d) * -7) calc(var(--d) * 12) calc(var(--d) * 9) var(--ground);
+}
+.look-board i {
+  display: grid; place-items: center; border-radius: 17%; background: var(--tile); color: var(--digit);
+  font: var(--digit-weight, 700) 14cqh/1 var(--font-display); font-size: min(17cqh, 12cqw); letter-spacing: -.03em;
+  box-shadow: inset 0 0 0 calc(var(--d) * .22) var(--gloss), calc(var(--d) * -.4) calc(var(--d) * .7) var(--edge), calc(var(--d) * -.8) calc(var(--d) * 1.4) var(--edge),
+    calc(var(--d) * -1.2) calc(var(--d) * 2.1) var(--edge), calc(var(--d) * -1.6) calc(var(--d) * 2.8) var(--edge), calc(var(--d) * -2.6) calc(var(--d) * 4.4) calc(var(--d) * 1.6) var(--drop);
+  transition: translate 420ms var(--ease-out);
+}
+.look-classic {
+  --stage: radial-gradient(ellipse 75% 90% at 58% 12%, #8a6a3f, #35281a 46%, #100c09 86%); --light: radial-gradient(ellipse 50% 60% at 62% 0, rgb(255 226 170 / .2), transparent);
+  --board: linear-gradient(200deg, #3c3b42, #0b0b0d 62%); --rim: #b8904f; --side: #17130f; --ground: rgb(0 0 0 / .75);
+  --tile: linear-gradient(200deg, #fffdf5, #efe3c8 70%, #dfcfad); --edge: #a4854f; --gloss: rgb(255 255 255 / .7); --drop: rgb(0 0 0 / .6); --digit: #231f1a;
+}
+.look-acrylic {
+  --stage: linear-gradient(140deg, #35288f, #2459b8 48%, #17a3ae); --light: radial-gradient(ellipse 46% 60% at 24% 4%, rgb(255 255 255 / .34), transparent);
+  --board: linear-gradient(200deg, rgb(255 255 255 / .3), rgb(255 255 255 / .1)); --rim: rgb(255 255 255 / .5); --side: rgb(26 48 140 / .38); --ground: rgb(10 14 80 / .55);
+  --tile: linear-gradient(200deg, rgb(255 255 255 / .86), rgb(214 240 255 / .5) 55%, rgb(255 255 255 / .66)); --edge: rgb(120 190 240 / .62); --gloss: rgb(255 255 255 / .95); --drop: rgb(12 24 110 / .5); --digit: #10133a;
+}
+.look-minimal {
+  --stage: linear-gradient(160deg, #fbf7ee, #e2d9c8); --light: linear-gradient(120deg, rgb(255 255 255 / .5), transparent 45%);
+  --board: #e9e1d2; --rim: #f7f2e8; --side: #cfc4b0; --ground: rgb(84 62 32 / .28);
+  --tile: #fffdf8; --edge: #ddd2be; --gloss: transparent; --drop: rgb(84 62 32 / .22); --digit: #c8430f; --digit-weight: 400;
+}
+.look-minimal i:first-child { background: #e2521c; color: #fff; --edge: #a93a10; }
+/* One move is always left: the 8 slides into the gap. */
+@media (hover: hover) { .kiste-look:hover .look-board i:last-child { translate: 111% 0; } }
 @media (min-width: 901px) {
   .kiste-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kiste-look { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 18px; }
-  .look-swatch { width: 100%; height: auto; aspect-ratio: 16 / 9; }
-  .look-swatch span { width: 56px; height: 56px; border-radius: 14px; font-size: 30px; }
-  .look-minimal span { font-size: 34px; }
+  .kiste-look { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 14px 14px 20px; }
+  .kiste-look > div { padding-inline: 6px; }
+  .look-swatch { width: 100%; height: auto; aspect-ratio: 16 / 11; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .look-board { transition: transform .6s var(--ease-out); }
+  @supports (animation-timeline: view()) {
+    .look-board i { --n: 0; animation: set-tile linear backwards; animation-timeline: --look; animation-range: entry calc(26% + var(--n) * 6%) entry calc(62% + var(--n) * 6%); }
+    .look-board i:nth-child(2) { --n: 1; } .look-board i:nth-child(3) { --n: 2; } .look-board i:nth-child(4) { --n: 3; } .look-board i:nth-child(5) { --n: 4; }
+    .look-board i:nth-child(6) { --n: 5; } .look-board i:nth-child(7) { --n: 6; } .look-board i:nth-child(8) { --n: 7; }
+  }
+}
+@keyframes set-tile { from { opacity: 0; transform: translate(55%, -96%); } }
+@media (forced-colors: active) { .look-swatch { display: none; } .kiste-look { grid-template-columns: minmax(0, 1fr); } }
 
 /* 6. Promises and support */
 .kiste-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; border-radius: var(--r-panel); overflow: clip; border: 1px solid var(--rule); background: var(--rule); }
-.kiste-facts li { display: grid; gap: 4px; padding: 18px; background: var(--surface); }
+.kiste-facts li { display: grid; align-content: start; gap: 4px; padding: 18px; background: var(--surface); }
 .kiste-facts strong { font: 600 18px/1.2 var(--font-display); letter-spacing: -.02em; }
 .kiste-facts span { font-size: 14px; line-height: 1.4; color: var(--muted); }
 .kiste-facts li:last-child { grid-column: 1 / -1; }

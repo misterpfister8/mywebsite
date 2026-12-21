@@ -27,6 +27,7 @@
   const twoFrames = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
   const EMPTY_MODEL = { type: 'misterpfister-grades', version: 1 };
   let model = { ...EMPTY_MODEL, active: 0, subjects: [newSubject()] };
+  const passed = { result: false, grades: false };
   let current = null, undo = null, undoAfter = null, persistent = true, lastGrade = null;
   function validateImport(data, drafts = false) {
     const fail = message => { throw new Error(message); };
@@ -242,10 +243,13 @@
     renderChart(sim, need);
     // Compact bar: the average, plus the simulation where the bar has room for it.
     const compact = $('compactAverage');
-    compact.textContent = current ? `Schnitt ${M.round(current.average, r).toFixed(2)}` : 'Noch kein gültiger Schnitt';
+    compact.textContent = current ? `Schnitt ${M.round(current.average, r).toFixed(2)}` : '';
     if (current) compact.append(make('span', 'compact-count', ` · ${current.count} ${current.count === 1 ? 'Note' : 'Noten'}`));
     if (sim) compact.append(make('span', 'compact-sim', ` · Simulation ${$('scenarioResult').textContent}`));
+    syncCompact();
   }
+  // The bar needs a valid average, and leaves once the points converter takes over.
+  function syncCompact() { $('compactResult').hidden = !current || !passed.result || passed.grades; }
   // Bars: width = weight, height = grade; dashed ghost = simulation.
   function renderChart(sim, need) {
     const s = active(), data = [];
@@ -459,9 +463,15 @@
   else twoFrames(() => wrap.removeAttribute('data-intro'));
   // Compact bar once the result panel is behind the header.
   const resultPanel = q('.result-panel'), inputPanel = q('.input-panel'), header = q('.site-header');
-  if ('IntersectionObserver' in window) new IntersectionObserver(([entry]) => {
-    $('compactResult').hidden = entry.isIntersecting || entry.boundingClientRect.top > 0;
-  }, { rootMargin: '-76px 0px 0px' }).observe(resultPanel);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      passed.result = !entry.isIntersecting && entry.boundingClientRect.top <= 0; syncCompact();
+    }, { rootMargin: '-76px 0px 0px' }).observe(resultPanel);
+    // Everything above the top fifth of the screen counts, so a jump to the footer is seen as well.
+    new IntersectionObserver(([entry]) => {
+      passed.grades = entry.isIntersecting; syncCompact();
+    }, { rootMargin: '99999px 0px -80%' }).observe(q('.points-panel'));
+  }
   // Sticky result while it fits; the input-panel class is a legacy hook.
   const fitPanel = () => {
     inputPanel.classList.toggle('fits-viewport', inputPanel.offsetHeight + 32 <= innerHeight);

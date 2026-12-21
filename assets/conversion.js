@@ -74,7 +74,7 @@
     if (reduced.matches || document.hidden) { complete(); return; }
     playing = true;
     demo.dataset.conversionPlaying = 'true';
-    run.textContent = 'Neu starten';
+    run.textContent = EN ? 'Restart' : 'Neu starten';
     stage('export');
     later(() => stage('mapping'), 700);
     later(() => complete(), 1900);
@@ -85,7 +85,7 @@
     cancel(); selected = name;
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.format === name)));
     format.replaceChildren(document.createTextNode(name === 'json' ? '.json' : '.csv'));
-    const label = document.createElement('small'); label.textContent = 'Dein Format'; format.append(label);
+    const label = document.createElement('small'); label.textContent = EN ? 'Your format' : 'Dein Format'; format.append(label);
     demo.querySelectorAll('[data-conversion-key]').forEach(key => {
       key.textContent = key.dataset.conversionKey === 'url' && name === 'json' ? 'uri' : key.dataset.conversionKey;
     });

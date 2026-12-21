@@ -98,6 +98,17 @@ html:not(.js) [data-wisper-play] { display: none; }
 .wisper-list .icon { width: 36px; height: 36px; padding: 8px; border-radius: 50%; color: var(--wisper-text); background: var(--wisper-soft); }
 .wisper-list b { color: var(--ink); font-weight: 600; }
 .wisper-list span { padding-top: 6px; }
+/* Two columns: the facts fill the height of the demo instead of leaving a gap below */
+@media (min-width: 901px) {
+  .wisper-layout { align-items: stretch; }
+  .wisper-facts { grid-template-rows: auto 1fr auto; }
+  .wisper-facts .wisper-list { width: 100%; grid-auto-rows: 1fr; gap: 0; }
+  .wisper-facts .wisper-list li { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding-block: 16px; border-top: 1px solid var(--rule); font-size: 16px; }
+  .wisper-facts .wisper-list li:last-child { border-bottom: 1px solid var(--rule); }
+  .wisper-facts .wisper-list .icon { width: 44px; height: 44px; padding: 10px; }
+  .wisper-facts .wisper-list span { padding-top: 0; }
+  .wisper-facts .wisper-list b { display: block; margin-bottom: 2px; font-size: 18px; letter-spacing: -.01em; }
+}
 
 /* 3. Platforms */
 .wisper-section { padding-top: clamp(56px, 8vw, 112px); }
@@ -120,6 +131,8 @@ html:not(.js) [data-wisper-play] { display: none; }
 .wisper-privacy, .wisper-soon { display: grid; gap: 16px; align-content: start; justify-items: start; }
 .wisper-soon h2 { font-size: clamp(30px, 3.6vw, 48px); }
 .wisper-soon > p:not(.eyebrow) { max-width: 30em; font-size: 16px; line-height: 1.55; color: var(--muted); }
+/* Beside the taller privacy card the availability sits on the bottom edge */
+@media (min-width: 901px) { .wisper-soon { grid-template-rows: auto auto 1fr; } .wisper-soon .wisper-availability { align-self: end; } }
 .wisper-soon .status-dot { background: var(--wisper-gfx); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wisper-gfx) 18%, transparent); }
 .wisper-availability { display: grid; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
 .wisper-availability li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
@@ -128,8 +141,6 @@ html:not(.js) [data-wisper-play] { display: none; }
 .wisper-availability .icon { width: 20px; height: 20px; color: var(--wisper-text); }
 
 @media (max-width: 680px) {
-  .wisper-page .privacy-line { display: block; padding-inline: 8px; }
-  .wisper-page .privacy-line .icon { display: inline-block; margin: 0 2px -2px 0; }
   .wisper-raw { font-size: 16px; }
   .wisper-final { font-size: 18px; }
 }

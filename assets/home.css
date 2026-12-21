@@ -368,10 +368,10 @@ border-radius:20px;border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 v
 color:var(--ink);text-decoration:none;pointer-events:auto;transform-style:preserve-3d;backface-visibility:hidden;transform:var(--slot);
 transition:transform var(--t-select) var(--spring),filter var(--t-select) var(--ease-out);
 }
-.module-grade{background-image:linear-gradient(160deg,#1C2612,#12161A);--slot:var(--slot-front)}
+.module-grade{background-image:linear-gradient(160deg,#3A2530,#141B29);--slot:var(--slot-front)}
 .module-sleep{background-image:linear-gradient(160deg,#1D1A33,#13131D);--slot:var(--slot-back1);--kick:var(--sleep-text)}
 .module-code{background-image:linear-gradient(160deg,#11261F,#12161A);--kick:var(--data-text)}
-[data-theme=light] .module-grade{background-image:linear-gradient(160deg,#F3F9E4,#FFFFFF)}
+[data-theme=light] .module-grade{background-image:linear-gradient(160deg,#FDEBE1,#FFFFFF)}
 [data-theme=light] .module-sleep{background-image:linear-gradient(160deg,#F2EFFF,#FFFFFF)}
 [data-theme=light] .module-code{background-image:linear-gradient(160deg,#E9F6F2,#FFFFFF)}
 [data-selection=sleep] .module-sleep,[data-selection=code] .module-code{--slot:var(--slot-front)}
@@ -1066,3 +1066,26 @@ html:not(.js) .day-switch{display:none}
 @keyframes key-gloss{to{background-position:0 0}}
 @keyframes roll-in{from{translate:58cqw 8cqw;rotate:710deg}}
 @keyframes approach{from{translate:0 -5%;scale:1.09}to{translate:0 5%;scale:1}}
+
+/* Same pictures as AVIF; browsers without image-set types keep the WebP rules. panorama.js preloads by the same test. */
+@supports (background-image:image-set(url("a.avif") type("image/avif"),url("a.webp") type("image/webp"))){
+  [data-view=pass]{--print:image-set(url(pass-night.avif) type("image/avif"),url(pass-night.webp) type("image/webp"))}
+  [data-view=lake]{--print:image-set(url(lake-night.avif) type("image/avif"),url(lake-night.webp) type("image/webp"))}
+  [data-view=rail]{--print:image-set(url(night.avif) type("image/avif"),url(night.webp) type("image/webp"))}
+  [data-view=flight]{--print:image-set(url(flight-night.avif) type("image/avif"),url(flight-night.webp) type("image/webp"))}
+  [data-theme=light] [data-view=pass]{--print:image-set(url(pass-day.avif) type("image/avif"),url(pass-day.webp) type("image/webp"))}
+  [data-theme=light] [data-view=lake]{--print:image-set(url(lake-day.avif) type("image/avif"),url(lake-day.webp) type("image/webp"))}
+  [data-theme=light] [data-view=rail]{--print:image-set(url(day.avif) type("image/avif"),url(day.webp) type("image/webp"))}
+  [data-theme=light] [data-view=flight]{--print:image-set(url(flight-day.avif) type("image/avif"),url(flight-day.webp) type("image/webp"))}
+  .tool-card{--postcard:image-set(url(ascent.avif) type("image/avif"),url(ascent.webp) type("image/webp"))}
+  .card-sleep{--postcard:image-set(url(twilight.avif) type("image/avif"),url(twilight.webp) type("image/webp"))}
+}
+
+/* Snowy firs in the page colour stand in front of the lake: a dark strip below the hero, the ridge drawn over both. */
+.tools-section{--ridge:max(3.4vw,22px);--rise:4.6vw;position:relative;margin-top:var(--ridge)}
+.tools-section::before,.tools-section::after{content:"";position:absolute;bottom:calc(100% - 1px);left:0;right:0;pointer-events:none}
+.tools-section::before{height:calc(var(--ridge) + 1px);background:#081a28}
+.tools-section::after{height:calc(var(--ridge) + var(--rise));background:var(--bg);mask:url(ridge.svg) center/100% 100% no-repeat}
+@media(max-width:900px){.tools-section{--rise:min(3.4vw,16px)}}
+@media(max-width:680px){.tools-section{--ridge:5.8vw}}
+@media(forced-colors:active){.tools-section::before,.tools-section::after{display:none}}

@@ -49,17 +49,18 @@ INFINITE_ANIMATIONS = "document.getAnimations().filter(a => a.effect && a.effect
 BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-describedby], [aria-controls]')]
   .flatMap(el => ['aria-labelledby', 'aria-describedby', 'aria-controls'].flatMap(a => (el.getAttribute(a) || '').split(/\\s+/).filter(Boolean)))
   .filter(id => !document.getElementById(id))'''
-# Only the panorama and glass assets changed in flug-3.
-MOTION_ASSETS = {'home.css', 'flight.js', 'panorama.js', 'weather.js', 'hero-gl.js'}
+# Cache versions differ per file: only a changed asset gets a new one.
+ASSET_VERSIONS = {
+    **dict.fromkeys(('flight.js', 'weather.js', 'hero-gl.js'), 'flug-3'),
+    **dict.fromkeys(('baseline.css', 'baseline.js', 'finder.js'), 'flug-5'),
+    **dict.fromkeys(('conversion.css', 'conversion.js', 'core.css', 'grades.css', 'grades.js', 'home.css', 'kiste.css',
+                     'motion.js', 'panorama.js', 'sleep.js', 'wisper.css'), 'flug-7'),
+}
 
 
 def versioned_asset(url):
     match = re.fullmatch(r'(?:\./|(?:\.\./)+)assets/([\w-]+\.(?:css|js))\?v=(flug-\d+)', url)
-    if match and match[1] in {'home.css', 'panorama.js'}:
-        return match[2] == 'flug-6'
-    if match and match[1] in {'baseline.css', 'baseline.js', 'finder.js'}:
-        return match[2] == 'flug-5'
-    return match and match[2] == ('flug-3' if match[1] in MOTION_ASSETS else 'flug-2')
+    return match and match[2] == ASSET_VERSIONS.get(match[1], 'flug-2')
 
 
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"

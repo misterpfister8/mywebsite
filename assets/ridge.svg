@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+  <defs><path id="fir" d="M0 0 3 23 9 36 4 33 6 45 14 61 5 55 10 72 19 86 9 80 4 74 10 95 21 114 12 109 5 102 16 127 27 141 15 136 5 124 16 153 31 169 25 168 12 161 7 154 17 179 27 191 36 198 21 195 8 183 14 200 25 213 40 223 26 222 13 212 7 206 17 228 29 241 45 251 30 249 11 236 19 251 32 267 49 279 32 275 12 259 6 250 7 300H-6L-5 249 -16 262 -35 274 -47 276 -26 260 -16 247 -9 231 -32 247 -44 247 -25 232 -17 222 -7 198 -22 213 -39 220 -32 210 -21 201 -11 185 -6 172 -19 187 -34 192 -22 179 -12 159 -8 144 -20 158 -31 160 -16 143 -6 121 -15 131 -26 134 -14 116 -7 94 -13 105 -21 109 -10 87 -5 70 -12 79 -19 81 -8 58 -4 45 -13 57 -7 38 -3 23 -8 31Z"/></defs>
+  <path d="M0 82C120 92 250 94 400 82S640 74 800 88 1080 104 1230 92 1380 80 1440 74V121H0Z"/>
+  <use href="#fir" transform="translate(14 52) scale(0.127 0.113)"/>
+  <use href="#fir" transform="translate(40 44) scale(0.172 0.153)"/>
+  <use href="#fir" transform="translate(74 65) scale(0.105 0.093)"/>
+  <use href="#fir" transform="translate(118 72) scale(0.075 0.067)"/>
+  <use href="#fir" transform="translate(452 62) scale(0.082 0.073)"/>
+  <use href="#fir" transform="translate(530 46) scale(0.127 0.113)"/>
+  <use href="#fir" transform="translate(562 21) scale(0.217 0.193)"/>
+  <use href="#fir" transform="translate(596 3) scale(0.284 0.253)"/>
+  <use href="#fir" transform="translate(634 30) scale(0.187 0.167)"/>
+  <use href="#fir" transform="translate(664 52) scale(0.112 0.100)"/>
+  <use href="#fir" transform="translate(742 63) scale(0.090 0.080)"/>
+  <use href="#fir" transform="translate(806 49) scale(0.157 0.140)"/>
+  <use href="#fir" transform="translate(838 30) scale(0.231 0.207)"/>
+  <use href="#fir" transform="translate(872 56) scale(0.142 0.127)"/>
+  <use href="#fir" transform="translate(1010 76) scale(0.075 0.067)"/>
+  <use href="#fir" transform="translate(1326 64) scale(0.090 0.080)"/>
+  <use href="#fir" transform="translate(1362 49) scale(0.134 0.120)"/>
+  <use href="#fir" transform="translate(1396 32) scale(0.187 0.167)"/>
+  <use href="#fir" transform="translate(1428 47) scale(0.119 0.107)"/>
+</svg>

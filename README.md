@@ -198,8 +198,7 @@ simulieren Mobilgeräte. Bei Firefox wird nur die Fensterbreite mit Touch-Eingab
 Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
 externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`
 prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, lokale Skripte und Stylesheets
-den Cache-Parameter `?v=flug-3` für die aktualisierten Panorama- und Labor-Dateien
-und sonst `?v=flug-2` tragen, Chromium jede Deklaration, jeden
+den Cache-Parameter `?v=flug-N` aus `ASSET_VERSIONS` tragen (sonst `?v=flug-2`), Chromium jede Deklaration, jeden
 Selektor und jede Media-Bedingung der Stylesheets annimmt (ausgenommen bewusst
 browserübergreifende Regeln), jeder Tab-Stopp sichtbar ist und die
 Einblendung der Startseite keinen Text anschneidet. Speicherfehler-Injektion
@@ -250,6 +249,8 @@ Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
 | `assets/workbench.js` | Auswahl der Startseiten-Vorschau, HUD, `benchselect`-Ereignis |
 | `assets/flight.js`, `assets/kilian.svg` | 3D-Ballon und Schriftzug |
 | `assets/panorama.js`, `assets/weather.js` | Panorama, Wetteranimation und Fokus-Timer |
+| `assets/*.avif`, `assets/*.webp` | Landschaften: AVIF per `image-set`, WebP als Rückfall. Beide Formate zusammen erneuern |
+| `assets/ridge.svg`, `assets/apple-touch-icon.png` | Tannenkante unter dem Panorama, Icon für den iPhone-Homescreen |
 | `assets/finder.js` | Zweisprachige lokale Schnellsuche |
 | `assets/theme.js` | Farbschema (gespeichert unter `misterpfister-theme`), Kreisblende |
 | `assets/transitions.js` | Erweitert die native Navigation um benannte View Transitions |

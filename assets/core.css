@@ -35,7 +35,7 @@
   --glow-primary: 0 10px 30px -10px rgb(246 94 56 / .55);
   --grain-opacity: .045;
   /* Core extras, per-theme icons */
-  --pill-raised: #262E34;
+  --pill-raised: #3A5571;
   --glint: rgb(255 255 255 / .5);
   --i-invalid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFB3A2' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4 2.8 19.5h18.4ZM12 10v4.2M12 17.2v.1'/%3E%3C/svg%3E");
 }
@@ -603,6 +603,7 @@ html:not(.js) .theme-toggle { display: none; }
   display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 32px; font-size: 14px;
   line-height: 1.45; color: var(--muted); text-align: center; text-wrap: balance;
 }
+@media (max-width: 680px) { .privacy-line { display: block; padding-inline: 8px; } .privacy-line .icon { display: inline-block; margin: 0 2px -2px 0; } }
 .noscript {
   margin-block: 16px; padding: 14px 18px; border-radius: var(--r-md); border: 1px solid var(--rule-strong);
   background: var(--surface); color: var(--ink); font-size: 15px;
@@ -746,6 +747,11 @@ html:has(.finder[open]) {overflow:hidden}
 @media(max-width:540px){
   .main-nav a,.home-page .main-nav a {padding-inline:6px;font-size:13px}
 }
+@media(max-width:540px) and (forced-colors:none){
+  /* The link keeps its 44px touch height; only the painted pill is flatter */
+  .main-nav a[aria-current=page]{isolation:isolate;background:none}
+  .main-nav a[aria-current=page]::before{content:"";position:absolute;inset:6px -2px;z-index:-1;border-radius:var(--r-pill);background:var(--surface-2)}
+}
 @media(max-width:420px){
   .nav-shell {padding-inline:clamp(6px,calc(25vw - 74px),16px);gap:0}
   .main-nav a,.home-page .main-nav a{padding-inline:4px}
@@ -802,6 +808,18 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--valley)
 .site-footer:has(.terminus) a:hover {color:#ffad8c}
 .site-footer:has(.terminus) .footer-mark text{fill:#14283c;stroke:#415b72}
 .site-footer:has(.terminus) .footer-mark .mark-lit {stroke:#ff8963;fill:#ff8963}
+/* The last stretch of the page draws the outline, also on phones without a pointer */
+@media screen and (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:scroll()) {
+    .site-footer:has(.terminus) .mark-base {animation:sign-off linear both;animation-timeline:scroll(root);animation-range:calc(100% - 440px) 100%}
+  }
+}
+@media (max-width:680px) {.site-footer:has(.terminus) .footer-mark text {stroke-width:1.3px}}
+@keyframes sign-off {
+  from {stroke-dasharray:0 min(96vw,1300px);stroke:#ff8963;fill:#0b1a2a}
+  70% {stroke:#ff8963}
+  to {stroke-dasharray:min(96vw,1300px) 0;stroke:#6d8aa5;fill:#1b3550}
+}
 .site-footer:has(.terminus) a:focus-visible {outline-color:#ffad8c}
 @media (min-width:1920px){.terminus::before,.terminus::after,.express{max-width:2000px}.terminus{background:linear-gradient(var(--bg),var(--evening))}.terminus::before,.express{mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}}
 @media (forced-colors:active),print{.terminus{display:none}}
@@ -815,6 +833,13 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--valley)
 }
 .summit{--plate:url(ascent.webp);top:8%;bottom:31%}
 .shore{--plate:url(twilight.webp);inset-block:auto;height:calc(var(--dial) + 20px)}
+/* Same pictures as AVIF; browsers without image-set types keep the WebP rules above */
+@supports (background-image:image-set(url("a.avif") type("image/avif"),url("a.webp") type("image/webp"))){
+  .site-footer:has(.terminus){--valley:image-set(url(valley-night.avif) type("image/avif"),url(valley-night.webp) type("image/webp"))}
+  [data-theme=light] .site-footer:has(.terminus){--valley:image-set(url(valley-day.avif) type("image/avif"),url(valley-day.webp) type("image/webp"))}
+  .summit{--plate:image-set(url(ascent.avif) type("image/avif"),url(ascent.webp) type("image/webp"))}
+  .shore{--plate:image-set(url(twilight.avif) type("image/avif"),url(twilight.webp) type("image/webp"))}
+}
 .instrument-print::after{content:"";position:absolute;inset:0;background:linear-gradient(var(--panel-top),transparent 26% 68%,var(--surface))}
 .grade-page .gauge-wrap,.sleep-page .sleep-clock-wrap{
   border-radius:50%;background:color-mix(in srgb,var(--surface) 94%,transparent);
@@ -833,7 +858,7 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--valley)
   opacity:calc(.14 + var(--sunlight,0) * .86);transition:opacity .4s,left .5s var(--ease-out);
 }
 .sleep-visual[data-invalid=true] .sky-glow{opacity:0}
-.tool-intro .film-text,.kiste-hero h1 .film-text{
+.tool-intro .film-text,.kiste-hero h1 .film-text,.lost .film-text{
   font-family:Georgia,serif;font-weight:400;font-style:italic;letter-spacing:-.05em;
   padding-inline-end:.08em;
 }

@@ -195,6 +195,12 @@
     return image.decode();
   }
 
+  // Fetch the file the stylesheet will pick (see the image-set rules in home.css).
+  const typed = CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"),url("a.webp") type("image/webp"))');
+  const preloadPrint = name => typed
+    ? preload(name + '.avif').catch(() => preload(name + '.webp'))
+    : preload(name + '.webp');
+
   async function change(step) {
     const id = ++request;
     wanted = (wanted + step + views.length) % views.length;
@@ -204,7 +210,7 @@
     const prefix = name === 'rail' ? '' : name + '-';
     const theme = root.dataset.theme;
     try {
-      await Promise.all([preload(prefix + (theme === 'light' ? 'day' : 'night') + '.webp'), preload(vehicle + '.svg')]);
+      await Promise.all([preloadPrint(prefix + (theme === 'light' ? 'day' : 'night')), preload(vehicle + '.svg')]);
     } catch {
       if (id !== request) return;
       wanted = current;

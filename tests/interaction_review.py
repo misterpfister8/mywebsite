@@ -242,7 +242,9 @@ with sync_playwright() as pw:
     assert p.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', 'Glass object follows the sleep selection'
     assert p.locator('.scene').evaluate('(el)=>el.getAnimations({subtree:true}).length') == 0, 'Scene animation never settles'
     assert p.locator('[data-motion-toggle]').count() == 0, 'No manual motion toggle'
-    p.locator('#hintergrund').scroll_into_view_if_needed(); p.wait_for_timeout(350)
+    p.locator('#hintergrund').scroll_into_view_if_needed()
+    # The Baseline card may be in view here: let its finite entrance end first.
+    p.wait_for_timeout(2600)
     count = p.evaluate('__frameRequests'); p.wait_for_timeout(300)
     assert p.evaluate('__frameRequests') == count
     report['motion']['offscreen_stops_frames'] = True
@@ -383,7 +385,7 @@ with sync_playwright() as pw:
         g.locator('[data-theme-toggle]').click(); g.wait_for_function("document.documentElement.dataset.theme === 'dark'")
         frames_stop(g, 1200)
         # Offscreen and hidden: no frames.
-        g.locator('#hintergrund').scroll_into_view_if_needed(); g.wait_for_timeout(350)
+        g.locator('#hintergrund').scroll_into_view_if_needed(); g.wait_for_timeout(2600)  # Baseline entrance, see above
         count = g.evaluate('__frameRequests'); g.wait_for_timeout(300)
         assert g.evaluate('__frameRequests') == count, 'Live tier stops at once when the hero scrolls away'
         g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_timeout(200)

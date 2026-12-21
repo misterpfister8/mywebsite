@@ -343,14 +343,17 @@ if ('ResizeObserver' in window) new ResizeObserver(([entry]) => {
 // Wide screens keep the night panel under the header while it fits; otherwise the compact bar repeats the result.
 const header = doc.querySelector('.site-header');
 // A queued observer entry can still refer to the pre-rotation layout in WebKit.
+// Past the controls the bar would only cover the notes and the footer.
+const tuning = doc.querySelector('.sleep-tuning');
 const syncCompact = () => {
-  if (compact) compact.hidden = visual.classList.contains('fits-viewport') || wrap.getBoundingClientRect().bottom > 76;
+  if (compact) compact.hidden = visual.classList.contains('fits-viewport') || wrap.getBoundingClientRect().bottom > 76 || tuning.getBoundingClientRect().bottom < 160;
 };
 const fit = () => { visual.classList.toggle('fits-viewport', wide.matches && visual.offsetHeight + header.offsetHeight + 32 <= innerHeight); syncCompact(); };
 if ('ResizeObserver' in window) new ResizeObserver(fit).observe(visual);
 on(window, 'resize', fit); wide.addEventListener?.('change', fit);
 if (compact && 'IntersectionObserver' in window) {
   new IntersectionObserver(syncCompact, { rootMargin: '-76px 0px 0px' }).observe(wrap);
+  new IntersectionObserver(syncCompact, { rootMargin: '-160px 0px 0px' }).observe(tuning);
 }
 
 doc.querySelectorAll('input[name="sleepMode"]').forEach(input => on(input, 'change', () => {

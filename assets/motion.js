@@ -171,7 +171,7 @@
       el.style.removeProperty('--tilt-x');
       el.style.removeProperty('--tilt-y');
     };
-    doc.querySelectorAll('.hero, .tool-card, .app-teaser, .app-slab, .kiste-game, .platform-card, .story-copy').forEach(el => {
+    doc.querySelectorAll('.hero, .tool-card, .app-teaser, .app-slab, .kiste-game, .kiste-look, .platform-card, .story-copy').forEach(el => {
       track(el, (x,y,rect) => {
         set(el, {'--tilt-x':clamp(2*x/rect.width-1,1), '--tilt-y':clamp(2*y/rect.height-1,1)});
       }, () => reset(el));

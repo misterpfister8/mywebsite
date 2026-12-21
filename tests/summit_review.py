@@ -25,11 +25,11 @@ with sync_playwright() as pw:
         find = page.locator
         scene = find('.landscape .scenery')
         expect(scene).to_have_attribute('data-view', 'flight')
-        page.route('**/lake-*.webp', lambda r: r.abort())
+        page.route('**/lake-*', lambda r: r.abort())
         find('[data-step="1"]').click()
         expect(find('.view-title')).to_contain_text('Load error' if lang else 'Ladefehler')
         expect(scene).to_have_attribute('data-view', 'flight')
-        page.unroute('**/lake-*.webp')
+        page.unroute('**/lake-*')
         find('[data-step="1"]').click()
         expect(scene).to_have_attribute('data-view', 'lake')
         page.keyboard.press('ArrowRight')

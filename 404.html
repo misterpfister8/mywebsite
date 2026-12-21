@@ -7,15 +7,21 @@
   <meta name="robots" content="noindex">
   <title>Seite nicht gefunden · misterpfister.net</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <!-- GitHub Pages serves this file for every unknown path, so all URLs are root-absolute. -->
   <script src="/assets/theme.js?v=flug-2"></script>
   <script src="/assets/finder.js?v=flug-5" defer></script>
-  <link rel="stylesheet" href="/assets/core.css?v=flug-2">
+  <script src="/assets/motion.js?v=flug-7" defer></script>
+  <link rel="stylesheet" href="/assets/core.css?v=flug-7">
   <style>
-    .lost { max-width: 46rem; padding-block: 24px 64px; }
+    body { display: flex; flex-direction: column; min-height: 100svh; }
+    #main { flex: 1; }
+    .site-footer .footer-row { padding-bottom: 28px; }
+    .lost { padding-block: 24px 0; }
     .lost h1 { margin: 12px 0 16px; }
     .lost > p { color: var(--muted); }
     .lost ul { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 8px; }
+    @media (min-width: 901px) { .lost ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .lost li:first-child { grid-column: 1 / -1; } }
     .lost li a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 44px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; }
     .lost li a span { color: var(--muted); font-size: 14px; }
     @media (hover: hover) { .lost li a:hover { border-color: var(--rule-strong); background: var(--surface-2); } }
@@ -37,7 +43,7 @@
     <div class="wrap">
       <div class="lost">
         <p class="eyebrow">Fehler 404</p>
-        <h1>Hier ist nichts.</h1>
+        <h1>Hier ist <span class="film-text">nichts.</span></h1>
         <p>Diese Adresse gibt es nicht oder nicht mehr. Das hier gibt es:</p>
         <ul>
           <li><a href="/">Startseite <span>Alle Werkzeuge und Projekte</span></a></li>
@@ -50,6 +56,7 @@
     </div>
   </main>
   <footer class="site-footer">
+    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>

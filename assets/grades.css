@@ -137,15 +137,15 @@ html[data-grade-multi] #subjectSummary[hidden] { display: inline-flex !important
 [data-empty=true] .chart-empty {
   display: grid; place-items: center; position: absolute; inset: 0 0 auto; height: var(--plot, 44px); font-size: 13px; color: var(--muted); text-align: center;
 }
-@media (max-width: 680px) { .result-meta { font-size: 13px; } .privacy-line { flex-direction: column; } .gauge-labels text:not(:first-child, :last-child) { display: none; } }
+@media (max-width: 680px) { .result-meta { font-size: 13px; } .gauge-labels text:not(:first-child, :last-child) { display: none; } }
 @media (max-width: 370px) {
   .result-panel { --gauge: 128px; grid-template-areas: "head head" "gauge meta" "chart chart" "legend legend"; }
   #gradeCount[data-state=empty] { display: none; }
 }
 @media (max-width: 900px) { .result-meta { min-height: 2.8em; } }
-/* Phones, nothing entered yet: no empty chart and legend (the saved case keeps them, see the head script) */
+/* Nothing entered yet: no empty chart and legend (the saved case keeps them, see the head script) */
+html:not([data-grade-filled]) .result-panel:has(#entryChart[data-empty=true]) :is(.entry-chart, .result-explanation) { display: none; }
 @media (max-width: 680px) {
-  html:not([data-grade-filled]) .result-panel:has(#entryChart[data-empty=true]) :is(.entry-chart, .result-explanation) { display: none; }
   html:not([data-grade-filled]) .result-panel:has(#entryChart[data-empty=true]) .result-meta { grid-row: 2 / span 2; align-self: center; }
 }
 @media (min-width: 681px) {
@@ -228,8 +228,9 @@ html[data-grade-multi] #subjectSummary[hidden] { display: inline-flex !important
 .enter-hint { display: none; margin-left: 2px; padding: 3px 7px; border-radius: 6px; border: 1px solid var(--rule-strong); font: 500 11px/1.2 var(--font-mono); color: var(--muted); }
 @media (hover: hover) and (pointer: fine) { .enter-hint { display: inline-block; } }
 .input-limits { margin-top: 12px; }
-.empty-result-example { min-height: 44px; align-self: flex-start; margin-top: 10px; gap: 8px; color: var(--grade-text); font-size: 13px; }
+.empty-result-example { display: inline-block; min-height: 44px; align-self: flex-start; margin: 2px 0 0 -4px; padding-block: 12px; line-height: 1.4; text-align: left; color: var(--grade-text); font-size: 13px; }
 /* Match the initial saved layout before grades.js removes this bootstrap flag. */
+@media (min-width: 901px) { .empty-result-example { flex: 1 0 100%; margin-left: 0; text-align: center; } }
 html[data-grade-filled] .empty-result-example { display: none; }
 #gradeError:not(:empty) { margin-top: 8px; }
 .settings-panel { padding-block: 8px 2px; }
