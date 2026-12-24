@@ -1,4 +1,4 @@
-/* Motion: reveal fallback, magnet, spotlight, decorative count-up. No rAF while idle. */
+/* Motion: reveal fallback, magnet, spotlight, tilt. No rAF while idle. */
 (() => {
   'use strict';
   const doc = document;
@@ -8,25 +8,42 @@
   const passive = { passive: true };
   const clamp = (v, max) => Math.max(-max, Math.min(max, v)).toFixed(2);
   const hasIO = 'IntersectionObserver' in window;
-  const runs = new WeakMap();
-  let epoch = 0; // scroll/resize invalidate cached rects
 
-  // Decorative numbers only (inside aria-hidden). Real results never animate.
-  function countUp(el, { from = 0, to, decimals = 2, duration = 700 } = {}) {
-    if (!el?.closest('[aria-hidden="true"]')) return false;
-    const end = Number(to), start = Number(from);
-    if (!Number.isFinite(end) || !Number.isFinite(start)) return false;
-    cancelAnimationFrame(runs.get(el));
-    if (reduced() || !(duration > 0)) { el.textContent = end.toFixed(decimals); return true; }
-    const began = performance.now();
-    const step = (now) => {
-      const t = Math.min(1, Math.max(0, (now - began) / duration));
-      el.textContent = (start + (end - start) * (t < 1 ? 1 - 2 ** (-10 * t) : 1)).toFixed(decimals);
-      if (t < 1) runs.set(el, requestAnimationFrame(step)); else runs.delete(el);
-    };
-    runs.set(el, requestAnimationFrame(step));
-    return true;
+  // A cold graphics card builds its programs for up to half a second, and meanwhile the picture stands still. So the 3D engines start
+  // one after the other and only while nothing moves: beside a landscape that runs live (a real graphics card) early, otherwise when one is needed.
+  const queue = [];
+  let building = null, early = false, stirred = -1e3, alarm = 0;
+  const stir = () => { stirred = performance.now(); };
+  const rests = (ms = 250) => performance.now() - stirred > ms;
+  function engine(start) {
+    const e = { start, needed: false };
+    queue.push(e);
+    turn();
+    return () => { e.needed = true; turn(); };
   }
+  function turn() {
+    clearTimeout(alarm);
+    const e = queue.find((o) => o.needed) || (early && queue[0]);
+    if (building || !e) return;
+    if (!rests()) { alarm = setTimeout(turn, 260 + stirred - performance.now()); return; }
+    queue.splice(queue.indexOf(e), 1);
+    building = e;
+    const done = () => { clearTimeout(late); if (building === e) { building = null; turn(); } }, late = setTimeout(done, 5000);
+    e.start(done);
+  }
+  // Calls back once the graphics card has finished everything so far. Safari answers no question before that: there it gets the time it may need.
+  function settled(gl, then, ms = 450) {
+    const from = performance.now(), sync = 'GestureEvent' in window ? null : gl.fenceSync?.(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+    gl.flush();
+    if (!sync) { setTimeout(then, ms); return; }
+    setTimeout(function look() {
+      if (!gl.isContextLost() && performance.now() - from < 3000 && gl.getSyncParameter(sync, gl.SYNC_STATUS) !== gl.SIGNALED) { setTimeout(look, 16); return; }
+      gl.deleteSync(sync);
+      then();
+    }, 16);
+  }
+  let epoch = 0; // scroll/resize invalidate cached rects
+  let holding = false; // the scroll holds the key of Wisperpfister down
 
   // One rect read per gesture; moves only write custom properties.
   function track(el, move, leave) {
@@ -68,118 +85,139 @@
     doc.documentElement.classList.add('no-sda');
   }
 
-  function initCounters() {
-    const items = [...doc.querySelectorAll('[data-count-to]')].filter((el) => el.closest('[aria-hidden="true"]'));
-    if (!items.length || reduced() || !hasIO) return;
-    const places = (el) => {
-      const n = parseInt(el.dataset.countDecimals, 10);
-      return n >= 0 ? Math.min(6, n) : (el.dataset.countTo.split('.')[1] || '').length;
-    };
-    const io = new IntersectionObserver((entries) => entries.forEach(({ target: el, intersectionRatio }) => {
-      if (intersectionRatio < 0.6) return;
-      io.unobserve(el);
-      countUp(el, { from: Number(el.dataset.countFrom) || 0, to: el.dataset.countTo, decimals: places(el) });
-    }), { threshold: 0.6 });
-    items.forEach((el) => { el.textContent = (Number(el.dataset.countFrom) || 0).toFixed(places(el)); io.observe(el); });
-  }
-
-  // A painted voice sample. No microphone or audio processing.
-  function initWave(host) {
-    const canvas = document.createElement('canvas');
-    canvas.width = 1200;
-    canvas.height = 380;
-    const pen = canvas.getContext('2d');
-    if (!pen) return;
-    host.append(canvas);
-    const owner = host.closest('.app-teaser, .wisper-demo');
-    const ink = pen.createLinearGradient(0,0,1200,0);
-    ['#8440ee','#ffa88d','#ff65b5','#ce86ff','#63eeff'].forEach((c,i) => ink.addColorStop(i/4,c));
-    const draw = phase => {
-      pen.clearRect(0,0,1200,380);
-      pen.globalCompositeOperation = 'lighter';
-      pen.strokeStyle = ink;
-      for (let n=0; n<52; n++) {
-        const t = n / 51;
-        pen.beginPath();
-        pen.lineWidth = n % 13 === 0 ? 3 : 1.2;
-        pen.globalAlpha = .2 + .38 * t ** 4;
-        for (let i=0; i<=140; i++) {
-          const u = i / 140;
-          const envelope = Math.sin(u * Math.PI) ** .52;
-          const y = 114 * Math.cos(u * 13 - t * 3.8 + phase) + 56 * Math.cos(u * 21 + t * 2.3 - phase);
-          pen.lineTo(1200*u, 190 + envelope * y);
-        }
-        pen.stroke();
-      }
-    };
-    let frame;
-    function pulse() {
-      if (reduced()) return;
-      cancelAnimationFrame(frame);
-      const start = performance.now();
-      let last = 0;
-      const step = now => {
-        const t = Math.min(1, (now - start) / 2200);
-        if (t === 1 || now - last >= 1000 / 32) {
-          draw(t * Math.PI * 2);
-          last = now;
-        }
-        if (t < 1 && !reduced() && !doc.hidden) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }
-    draw(0);
-    if (owner.matches('.wisper-demo')) {
-      new MutationObserver(() => { if (owner.dataset.phase === 'listen') pulse(); })
-        .observe(owner, {attributes:true, attributeFilter:['data-phase']});
-    } else {
-      owner.addEventListener('pointerenter', pulse);
-      owner.addEventListener('focus', pulse);
-      if (hasIO) {
-        const visible = new IntersectionObserver(([entry]) => {
-          if (entry.isIntersecting) pulse();
-          else cancelAnimationFrame(frame);
-        }, {threshold:.25});
-        visible.observe(host);
-      }
-    }
-  }
-
   function initPrints() {
-    doc.querySelectorAll('.sound-silk').forEach(initWave);
-    // Opposite faces of each die add up to seven. The static tile works without JS.
-    doc.querySelectorAll('.app-art .tile').forEach(die => {
-      const faces = die.matches('.pip') ? [1, 6, 2, 5, 3, 4] : [4, 3, 2, 5, 1, 6];
-      for (const count of faces) {
-        const face = doc.createElement('i');
-        face.dataset.pips = count;
-        die.append(face);
+    const key = doc.querySelector('.app-teaser kbd');
+    if (key) {
+      const cap = doc.createElement('b'), top = 18;
+      for (let i = 0; i <= top; i++) {
+        const slice = doc.createElement('i');
+        set(slice, {'--k':i / top, '--round':(i / top) ** 16});
+        cap.append(slice);
       }
+      cap.lastChild.append(key.firstChild);
+      key.append(cap);
+      // A tap is over before the key is down: it stays pressed for a moment.
+      const link = key.closest('a');
+      let up = 0;
+      const press = () => { clearTimeout(up); link.classList.add('held'); };
+      const release = () => { up = setTimeout(() => { if (!holding) link.classList.remove('held'); }, 140); };
+      link.addEventListener('pointerdown', e => { if (!e.button) press(); });
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave']) link.addEventListener(type, release);
+      link.addEventListener('keydown', e => { if (e.key === 'Enter') { press(); release(); } });
+    }
+    // The dots of a hidden word stand at equal distances, whatever its letters measure.
+    doc.querySelectorAll('.secret').forEach(word => {
+      const box = word.getBoundingClientRect(), size = parseFloat(getComputedStyle(word).fontSize), step = box.width / word.childElementCount;
+      const offsets = [...word.children].map((letter, i) => { const r = letter.getBoundingClientRect(); return box.left + (i + .5) * step - r.left - r.width / 2; });
+      offsets.forEach((x, i) => set(word.children[i], {'--off':(x / size).toFixed(3) + 'em'}));
     });
-    const valley = doc.querySelector('.terminus');
-    if (valley && hasIO) {
-      const io = new IntersectionObserver(entries => {
-        if (entries.some(e => e.isIntersecting)) {
-          valley.classList.add('near');
-          io.disconnect();
-        }
-      }, {rootMargin: '600px'});
-      io.observe(valley);
-    } else valley?.classList.add('near');
-
     const reset = el => {
       el.style.removeProperty('--tilt-x');
       el.style.removeProperty('--tilt-y');
     };
-    doc.querySelectorAll('.hero, .tool-card, .app-teaser, .app-slab, .kiste-game, .kiste-look, .platform-card, .story-copy').forEach(el => {
+    doc.querySelectorAll('.hero, .tool-card, .app-teaser, .kiste-look, .platform-card').forEach(el => {
       track(el, (x,y,rect) => {
         set(el, {'--tilt-x':clamp(2*x/rect.width-1,1), '--tilt-y':clamp(2*y/rect.height-1,1)});
       }, () => reset(el));
     });
+    // The pictures of the tickets come after everything the first screen needs, and only once they are close.
+    const prints = doc.querySelectorAll('.ticket-art'), near = el => el.classList.add('near');
+    const load = () => {
+      if (!hasIO) return prints.forEach(near);
+      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { near(e.target); io.unobserve(e.target); } }), {rootMargin:'600px'});
+      prints.forEach(el => io.observe(el));
+    };
+    if (doc.readyState === 'complete') load(); else addEventListener('load', load, {once:true});
+    // A ticket is torn off on the side of the finger. The link is followed as usual; the page kept for "back" is whole again.
+    doc.querySelectorAll('.tool-card').forEach(card => {
+      // A finger that scrolls does not press, although Safari keeps :active for the whole drag.
+      let press;
+      const free = () => { clearTimeout(press); card.classList.remove('pressed'); };
+      card.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') press = setTimeout(() => card.classList.add('pressed'), 80); }, {passive:true});
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave']) card.addEventListener(type, free, {passive:true});
+      const mend = () => card.classList.remove('torn');
+      card.addEventListener('click', e => {
+        if (reduced() || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const {left, width} = card.getBoundingClientRect();
+        card.style.setProperty('--side', e.detail && e.clientX < left + width / 2 ? -1 : 1);
+        card.classList.add('torn');
+        setTimeout(mend, 4000);
+      });
+      addEventListener('pagehide', mend);
+    });
+  }
+
+  // The pinned stages of the home page (home.css).
+  function initHold() {
+    // Enlarged words make a poster higher than the window: --own lets it rest on its foot, so that the link is in view.
+    const posters = '.story-stage, .app-teaser, .app-slab', high = ({ target }) => {
+      const section = target.closest('section');
+      set(section, {'--own':Math.max(...[...section.querySelectorAll(posters)].map(poster => poster.offsetHeight)) + 'px'});
+    };
+    const sizes = new ResizeObserver(entries => entries.forEach(high));
+    doc.querySelectorAll(posters).forEach(poster => sizes.observe(poster));
+    // The toolbar of an iPhone takes the ground of the layer on the lower edge of the window and keeps it as long as that layer stays, even under the
+    // posters that cover it. A strip nobody sees carries the ground of the one on top (.bar, see theme.js).
+    if (typeof navigator.standalone === 'boolean' && hasIO) {
+      const grounds = [...doc.querySelectorAll('.project-story, .app-teaser, .app-slab, .app-teaser-section .baseline')], below = new Set();
+      const strip = Object.assign(doc.createElement('i'), { className: 'bar foot' });
+      const edge = new IntersectionObserver((entries) => {
+        entries.forEach(({ target, isIntersecting: on }) => { below[on ? 'add' : 'delete'](target); });
+        const top = grounds.findLast(el => below.has(el));
+        strip.remove();
+        if (top) { strip.style.background = getComputedStyle(top).backgroundColor; doc.body.append(strip); }
+      }, { rootMargin: '-99% 0px 0px' });
+      grounds.forEach(el => edge.observe(el));
+    }
+    // Wisperpfister answers the scroll while it holds still (--hold). The way through the hold is the finger: the key goes down and clicks, the
+    // silk speaks as loud as the scroll is fast, and both let go before the next stage arrives. Backwards as well.
+    const stage = doc.querySelector('.app-teaser'), next = stage?.nextElementSibling;
+    if (!next || !hasIO) return;
+    let top = 0, then = 0;
+    const press = (down) => { holding = down; stage.classList.toggle('held', down); };
+    const answer = ({ timeStamp: now }) => {
+      const silk = stage.querySelector('.sound-silk').silk, hold = parseFloat(getComputedStyle(stage).getPropertyValue('--hold')) / 100; // none, NaN: nothing is pinned
+      const way = 1 - (next.getBoundingClientRect().top / innerHeight - 1) / hold, down = !reduced() && way > .16 && way < .82;
+      if (down !== holding) { press(down); silk?.breathe(down); }
+      if (now - then < 190) return;
+      if (down) { silk?.breathe(true); silk?.say(Math.min(1, .3 + Math.abs(scrollY - top) / (now - then) / 2)); } // breathe again: the pulse of the arrival may just have run out
+      top = scrollY; then = now;
+    };
+    new IntersectionObserver(([{ isIntersecting: seen }]) => {
+      if (seen) addEventListener('scroll', answer, passive); else { removeEventListener('scroll', answer); if (holding) press(false); }
+    }).observe(stage);
+  }
+
+  // The game tables are a 3D engine of their own. It loads shortly before the first picture comes into view;
+  // with reduced motion or on a data plan the still pictures stay until somebody presses a button.
+  function initTables() {
+    const tables = [...doc.querySelectorAll('[data-table]')], src = tables[0]?.dataset.engine;
+    if (!src || !hasIO || !globalThis.WebGL2RenderingContext) return;
+    const buttons = tables.flatMap((el) => [...el.querySelectorAll('button')]);
+    const onerror = () => buttons.forEach((b) => { b.hidden = true; }); // no engine, no dead buttons
+    const load = (onload = null, fail = onerror) => doc.head.append(Object.assign(doc.createElement('script'), { src, onload, onerror: fail }));
+    if (reduced() || navigator.connection?.saveData) {
+      const ask = ({ currentTarget: button }) => {
+        buttons.forEach((b) => b.removeEventListener('click', ask));
+        load(() => button.click());
+      };
+      buttons.forEach((b) => { b.hidden = false; b.addEventListener('click', ask); });
+      return;
+    }
+    const needed = engine((done) => { doc.addEventListener('tablesopen', done, { once: true }); load(null, () => { onerror(); done(); }); });
+    const near = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      near.disconnect();
+      needed();
+    }, { rootMargin: '1200px 0px' });
+    const watch = () => tables.forEach((el) => near.observe(el));
+    if (doc.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true });
   }
 
   function init() {
     initPrints();
+    initHold();
+    initTables();
     initReveals();
     const magnets = doc.querySelectorAll('[data-magnetic]'), spots = doc.querySelectorAll('[data-spotlight]');
     if (magnets.length || spots.length || doc.querySelector('.kiste-game, .wisper-demo')) {
@@ -189,9 +227,9 @@
       magnets.forEach(bindMagnetic);
       spots.forEach(bindSpotlight);
     }
-    initCounters();
   }
 
-  globalThis.Motion = Object.freeze({ reduced, countUp });
+  addEventListener('scroll', stir, { passive: true, capture: true });
+  globalThis.Motion = Object.freeze({ reduced, engine, settled, stir, rests, early() { early = true; turn(); } });
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init, { once: true }); else init();
 })();

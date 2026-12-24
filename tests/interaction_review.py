@@ -3,6 +3,7 @@ import argparse
 import io
 import json
 import math
+import os
 import re
 import time
 from pathlib import Path
@@ -16,12 +17,16 @@ parser.add_argument('--headed', action='store_true')
 parser.add_argument('--output', type=Path, default=Path('output/playwright/interaction'))
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=True)
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 BASE = args.base_url.rstrip('/') + '/'
 report = {'browser': args.browser, 'touch': [], 'motion': {}, 'hero': {}, 'accessibility': []}
 errors = []
 # Tests wait for a settled engine before counting frames (the software still frame JITs for ~750 ms).
 SETTLED = "['idle','still','fallback'].includes(document.querySelector('.hero-visual')?.dataset.glassState)"
 STATE = "document.querySelector('.hero-visual').dataset.glassState"
+# How far below the first screen the tools start. The flight adds scroll distance, not distance on the page.
+FIRST_CARD = """(() => { const hero = document.querySelector('.hero'), flight = hero.offsetHeight - hero.querySelector('.deck').offsetHeight;
+  return document.querySelector('.tool-card').getBoundingClientRect().top + scrollY - flight - innerHeight; })()"""
 # Cumulative layout shift of the load (spec §10: CLS <= .02); input-driven shifts are excluded by the API.
 CLS = '''(() => { window.__cls = 0; window.__shifts = [];
   try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) { __cls += e.value;
@@ -48,6 +53,14 @@ INIT = '''(() => {
     record(); new MutationObserver(record).observe(visual, {attributes: true, attributeFilter: ['data-glass-state']});
   });
 })();'''
+
+
+def at_rest(page):
+    """The Baseline card and the live landscape at the end may be in view: their finite entrances must come to rest."""
+    for _ in range(24):
+        count = page.evaluate('__frameRequests'); page.wait_for_timeout(300)
+        if page.evaluate('__frameRequests') == count: return True
+    return False
 
 
 def frames_stop(page, within_ms, quiet_ms=300):
@@ -123,12 +136,13 @@ with sync_playwright() as pw:
     p = touch.new_page(); p.on('pageerror', lambda error: errors.append(str(error)))
     for width in [320, 375, 402]:
         p.set_viewport_size({'width': width, 'height': 874}); p.goto(args.base_url)
-        assert p.locator('.scene').is_hidden() and p.locator('.scene-dock').is_visible(), f'Phones use the specimen dock without spatial cards: {width}'
-        assert p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Sample and band keep tool cards within 950px: {width}'
+        tops = p.locator('.lab .hero-grid > *').evaluate_all('els => els.map(el => el.getBoundingClientRect().top)')
+        assert len(tops) == 3 and tops == sorted(tops) and p.locator('.lab-bar').is_visible(), f'Phones show words, object and bar in the order of the document: {width} {tops}'
+        assert 0 < p.evaluate(FIRST_CARD) < 100, f'Tool cards start right below the first screen: {width}'
         band = p.locator('.hero-visual').bounding_box()
-        assert p.locator('.hero-visual').is_visible() and width * .58 <= band['height'] <= width * .66, f'Phone stage leaves room to rotate the specimen next to its dock: {width} {band}'
+        assert p.locator('.hero-visual').is_visible() and abs(band['height'] - min(width * .98, 874 * .52)) < 1 and band['width'] >= width - 1, f'Phone stage leaves room to rotate the specimen from edge to edge: {width} {band}'
         assert p.locator('.glass-stage').is_visible(), f'Glass stage visible on phones: {width}'
-        report['touch'].append(f'{width}px: accessible specimen dock, glass band {band["height"]:.0f}px, sample before tool cards')
+        report['touch'].append(f'{width}px: accessible bar below the glass, band {band["height"]:.0f}px')
     # The dial handles follow a finger; the page must not scroll while a handle is dragged (CDP touch: Chromium only).
     p.set_viewport_size({'width': 402, 'height': 874}); p.goto(BASE + 'sleepcalculator/')
     # The load stagger (load-rise) still slides the panels by up to 16px; the finger path is computed from the settled dial.
@@ -153,70 +167,75 @@ with sync_playwright() as pw:
         touch_size = p.locator('#dialAnchor').bounding_box()
         assert touch_size['width'] >= 48 and touch_size['height'] >= 48, f'Dial handles are 48px on touch: {touch_size}'
         report['touch'].append('402px: dial handle follows a touch drag to 06:00 without scrolling the page')
-    # Touch tablets keep the spatial preview.
+        # A finger that starts sideways keeps its gesture wherever it drifts, one that starts upwards scrolls. iOS asks only once: on the first move.
+        for route, targets in [('?gl=force', ['.card-grade .ticket-stub', '.hero-visual', '.envelope', '.day-switch', '.landscape']), ('sleepcalculator/', ['.arc-grip'])]:
+            p.goto(BASE + route); p.wait_for_timeout(900)
+            if route != 'sleepcalculator/': p.wait_for_function(SETTLED, timeout=45000)
+            for target in targets:
+                p.locator(target).first.evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})"); p.wait_for_timeout(400)
+                x, y = p.evaluate('''target => { const el = document.querySelector(target), box = el.getBoundingClientRect();
+                  for (const down of [.5, .6, .75, .3]) for (let i = 1; i < 24; i++) { const x = box.left + box.width * i / 24, y = box.top + box.height * down;
+                    if (y > 80 && y < innerHeight - 20 && x > 30 && x < innerWidth - 30 && document.elementFromPoint(x, y)?.closest(target)) return [x, y]; }
+                  return [0, 0]; }''', target)
+                assert x, f'{target} is on screen'
+                for way, dx, dy in [('sideways', 5, 3), ('upwards', 3, -5)]:
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': x, 'y': y}]}); p.wait_for_timeout(30)
+                    kept = p.evaluate('''([target, x, y, dx, dy]) => { const el = document.elementFromPoint(x, y), finger = new Touch({identifier: 1, target: el, clientX: x + dx, clientY: y + dy});
+                      return !el.dispatchEvent(new TouchEvent('touchmove', {bubbles: true, cancelable: true, touches: [finger], targetTouches: [finger], changedTouches: [finger]})); }''', [target, x, y, dx, dy])
+                    cdp.send('Input.dispatchTouchEvent', {'type': 'touchCancel', 'touchPoints': []}); p.wait_for_timeout(120)
+                    assert kept is (way == 'sideways'), f'The first move decides whose gesture it is: {target} {way} kept={kept}'
+        report['touch'].append('402px: ticket, lab, balloon, landscape and night keep a slanted pull, upward swipes scroll')
+    # Touch tablets: every switch answers a tap and moves nothing else, the number of the chosen tool stands free behind the glass.
     for width in [768, 1024]:
         p.set_viewport_size({'width': width, 'height': 1024}); p.goto(args.base_url)
-        for name in ['grade', 'sleep', 'code']:
-            p.locator(f'[data-select={name}]').tap(); p.wait_for_timeout(550)
+        p.locator('.lab-bar').evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})"); p.wait_for_timeout(300)
+        place = p.locator('[data-select=grade]').bounding_box()
+        for name in ['sleep', 'code', 'grade']:
+            p.locator(f'[data-select={name}]').tap(); p.wait_for_timeout(900)
             assert p.locator(f'[data-select={name}]').get_attribute('aria-pressed') == 'true'
-            assert p.locator('[data-workbench]').get_attribute('data-selection') == name
-        for name in ['grade', 'sleep', 'code']:
-            # Find an actually exposed part of the spatial card; never force clicks.
-            point = p.locator(f'[data-module={name}]').evaluate('''el => {
-              const r = el.getBoundingClientRect();
-              for (let y = Math.max(0,r.top+8); y < Math.min(innerHeight,r.bottom-8); y+=5)
-                for (let x = Math.max(0,r.left+8); x < Math.min(innerWidth,r.right-8); x+=5)
-                  if ([-12,0,12].every(dx => [-12,0,12].every(dy => el.contains(document.elementFromPoint(x+dx,y+dy))))) return {x,y};
-              return null;
-            }''')
-            if not point:
-                p.screenshot(path=str(args.output/f'touch-unexposed-{width}-{name}.png'))
-                print(p.locator('.scene').evaluate('el=>({box:el.getBoundingClientRect().toJSON(),scroll:scrollY,width:innerWidth,selection:el.parentElement.dataset.selection,modules:[...el.querySelectorAll("[data-module]")].map(e=>({name:e.dataset.module,box:e.getBoundingClientRect().toJSON()}))})'))
-            assert point, f'No exposed touch area: {width} {name}'
-            p.touchscreen.tap(point['x'], point['y']); p.wait_for_timeout(550)
-            actual = p.locator('[data-workbench]').get_attribute('data-selection')
-            if actual != name: p.screenshot(path=str(args.output/f'touch-failure-{width}-{name}.png'))
-            assert actual == name, f'Touch {width}px expected {name}, got {actual} at {point}'
-        # The front card is a real link.
-        p.locator('[data-select=grade]').tap(); p.wait_for_timeout(550)
-        box = p.locator('.module-grade').bounding_box()
-        p.touchscreen.tap(box['x'] + box['width'] * .4, box['y'] + box['height'] * .55)
-        p.wait_for_url('**/sechserrechner/')
-        report['touch'].append(f'{width}px: all spatial cards and selector buttons, front card opens its tool')
+            assert p.locator('[data-workbench]').get_attribute('data-selection') == name and p.locator(f'[data-demo-panel={name}]').is_visible()
+            stage = p.locator('.glass-stage').bounding_box()
+            shown = p.locator('.lab-figure').evaluate_all('''lines => lines.filter(line => line.checkVisibility({visibilityProperty: true, opacityProperty: true}) && line.classList.contains('on'))
+              .map(line => { const r = line.getBoundingClientRect(); return {name: line.dataset.figure, left: r.left, right: r.right}; })''')
+            assert shown and all(line['name'] == name and line['left'] >= stage['x'] and line['right'] <= stage['x'] + stage['width'] for line in shown), f'Only the number of {name} stands behind the glass at {width}px: {shown}'
+        assert p.locator('[data-select=grade]').bounding_box() == place, f'The switch stays where the finger is at {width}px'
+        p.locator('[data-scene-link]').tap(); p.wait_for_url('**/sechserrechner/')
+        report['touch'].append(f'{width}px: the switch changes number and object in place, the link opens the tool')
     # Rotating or resizing while the arrival morph runs must not leak an uncaught promise rejection.
     before = len(errors)
     p.set_viewport_size({'width': 402, 'height': 874}); p.wait_for_timeout(700)
     resize_errors = errors[before:]; del errors[before:]
     report['motion']['resize_during_arrival'] = {'page_errors': resize_errors}
-    # Phone band, live tier: scrolling scrubs gauge -> ring -> cube, captions follow, frames stop after scrolling.
-    # While moving, resolution is capped at 1.25×. A single settled hardware frame can use 2×.
+    # Phone band, live tier: scrolling turns the chosen object and keeps it chosen, frames stop after scrolling.
+    # While moving, resolution is capped at 1.5× and less than half a megapixel. A single settled hardware frame can use 2×.
     band_context = browser.new_context(has_touch=True, is_mobile=True, device_scale_factor=3, viewport={'width': 402, 'height': 874}, locale='de-CH', timezone_id='Europe/Zurich', reduced_motion='no-preference')
     band_context.add_init_script(INIT)
+    # Right below the band the key rack plays once when it comes into view. Its frames are counted in tables_review.py, here only the band's.
+    band_context.route('**/tables.js*', lambda route: route.abort())
     p = band_context.new_page(); p.on('pageerror', lambda error: errors.append(str(error)))
     p.goto(BASE + '?gl=force'); p.wait_for_function(SETTLED, timeout=15000)
     if p.evaluate(STATE) == 'fallback':
         report['hero']['phone_band'] = 'skipped: no WebGL (fallback)'
     else:
-        seen = []
+        seen = set()
         moving_widths = []
+        p.locator('[data-select=sleep]').tap(); p.wait_for_function(SETTLED, timeout=15000)
         band_top = p.locator('.hero-visual').evaluate('el => el.getBoundingClientRect().top + scrollY')
         for y in range(0, int(band_top) + 40, 20):
             p.evaluate(f'scrollTo(0, {y}); window.__lastInputAt = performance.now()'); p.wait_for_timeout(50)
-            moving_width = p.evaluate("HeroGL.state === 'live' ? HeroGL.stats.backing[0] : 0")
+            moving_width, moving_height = p.evaluate("HeroGL.state === 'live' ? HeroGL.stats.backing : [0, 0]")
             if moving_width:
                 moving_widths.append(moving_width)
-            form = p.locator('.hero-visual').get_attribute('data-glass-form')
-            active = p.locator('.orb-captions li[data-active]').evaluate_all('els => els.map(el => el.dataset.form)')
-            assert active == [form], f'Band captions follow the shown form: {form} {active}'
-            if not seen or seen[-1] != form: seen.append(form)
-        assert seen == ['grade', 'sleep', 'code'], f'Band scroll scrubs gauge -> ring -> cube: {seen}'
+                assert moving_width * moving_height <= 5e5, f'Moving phone frames keep a small budget: {moving_width}x{moving_height}'
+            seen.add((p.locator('.hero-visual').get_attribute('data-glass-form'), p.locator('.lab-figure.on').get_attribute('data-figure'), p.locator('[data-workbench]').get_attribute('data-selection')))
+        assert seen == {('sleep',) * 3}, f'Object, number and switch stay on the choice of the visitor while the page scrolls: {seen}'
         stopped, gap = frames_stop(p, 1200)
         assert stopped and p.evaluate(STATE) == 'idle', f'Band frames stop after scrolling ({gap} ms)'
         assert p.evaluate('HeroGL.stats.backing[0] * HeroGL.stats.backing[1]') <= 1.1e6
         band_stats, band_css = p.evaluate('HeroGL.stats'), p.locator('.glass-stage').bounding_box()
         assert band_stats['backing'][0] <= round(band_css['width'] * 2) + 1, 'Settled phone canvas exceeds 2x'
-        assert moving_widths and max(moving_widths) <= round(band_css['width'] * 1.25) + 1, moving_widths
-        report['hero']['phone_band'] = {'forms': seen, 'last_frame_after_input_ms': gap, 'backing': band_stats['backing'], 'css_width': band_css['width']}
+        assert moving_widths and max(moving_widths) <= round(band_css['width'] * 1.5) + 1, moving_widths
+        report['hero']['phone_band'] = {'last_frame_after_input_ms': gap, 'backing': band_stats['backing'], 'css_width': band_css['width']}
     band_context.close(); touch.close()
     context = browser.new_context(viewport={'width': 1440, 'height': 1000}, locale='de-CH', color_scheme='dark', reduced_motion='no-preference', record_video_dir=str(args.output/'video'))
     context.add_init_script(INIT)
@@ -225,28 +244,24 @@ with sync_playwright() as pw:
     p.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
     p.wait_for_function(SETTLED, timeout=15000)
     report['hero']['default_state'] = p.evaluate(STATE)
-    scene = p.locator('.scene').bounding_box()
+    scene = p.locator('.glass-stage').bounding_box()
     p.mouse.move(scene['x']+scene['width']*.85, scene['y']+scene['height']*.4)
-    p.wait_for_timeout(1000)
+    p.wait_for_timeout(1500)  # the object may swing out for up to 1.2 s
     before = p.evaluate('__frameRequests'); p.wait_for_timeout(350)
     assert p.evaluate('__frameRequests') == before, 'Scene schedules frames while idle'
     report['motion']['pointer_settled_requests'] = before
-    p.locator('[data-select=sleep]').click()
-    transforms = []
-    for wait, label in [(80,'early'),(140,'middle'),(380,'settled')]:
-        p.wait_for_timeout(wait)
-        transforms.append(p.locator('.module-sleep').evaluate('(el)=>getComputedStyle(el).transform'))
-        p.screenshot(path=str(args.output/f'scene-{label}.png'))
-    assert len(set(transforms)) == 3, 'Scene selection did not animate through distinct transforms'
-    report['motion']['selection_transforms'] = transforms
+    # Sampled inside the page: a screenshot takes longer than the digits need.
+    places = p.evaluate('''async () => { const glyphs = [...document.querySelectorAll('.lab-figure[data-figure=sleep] i')], seen = new Set();
+      document.querySelector('[data-select=sleep]').click();
+      for (let i = 0; i < 90; i++) { seen.add(glyphs.map(el => getComputedStyle(el).transform).join()); await new Promise(resolve => setTimeout(resolve, 16)); }
+      return seen.size; }''')
+    assert places > 4, f'The digits of a new choice roll in, {places} positions seen'
+    report['motion']['selection_places'] = places; p.screenshot(path=str(args.output/'scene-settled.png'))
     assert p.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', 'Glass object follows the sleep selection'
-    assert p.locator('.scene').evaluate('(el)=>el.getAnimations({subtree:true}).length') == 0, 'Scene animation never settles'
+    assert p.locator('.lab').evaluate('(el)=>el.getAnimations({subtree:true}).filter(a=>a.timeline===document.timeline).length') == 0, 'Scene animation never settles'
     assert p.locator('[data-motion-toggle]').count() == 0, 'No manual motion toggle'
     p.locator('#hintergrund').scroll_into_view_if_needed()
-    # The Baseline card may be in view here: let its finite entrance end first.
-    p.wait_for_timeout(2600)
-    count = p.evaluate('__frameRequests'); p.wait_for_timeout(300)
-    assert p.evaluate('__frameRequests') == count
+    assert at_rest(p), 'Frames never stop outside the scene'
     report['motion']['offscreen_stops_frames'] = True
     p.evaluate('scrollTo(0,0)'); p.wait_for_timeout(450)
     p.mouse.move(scene['x']+45,scene['y']+75)
@@ -270,7 +285,7 @@ with sync_playwright() as pw:
     other.close(); p.bring_to_front()
     p.locator('.hero-actions a').first.click(); p.wait_for_url('**/sechserrechner/')
     p.screenshot(path=str(args.output/'transition-grade.png'))
-    p.wait_for_timeout(550)
+    p.wait_for_function('__transitions.some(t => t.finished || t.error)', timeout=4000)
     report['motion']['cross_document_events'] = p.evaluate('__transitions')
     assert report['motion']['cross_document_events'] and any(t['ready'] and t['finished'] for t in report['motion']['cross_document_events']), 'Cross-document transition was not observed'
     types_supported = p.evaluate("typeof ViewTransition !== 'undefined' && 'types' in ViewTransition.prototype")
@@ -286,7 +301,7 @@ with sync_playwright() as pw:
     if types_supported:
         assert all('back' in (t.get('types') or []) for t in report['motion']['back_transition_events'] if t['ready']) and any(t['ready'] for t in report['motion']['back_transition_events']), f"Tool -> home transition carries the back type: {report['motion']['back_transition_events']}"
     p.emulate_media(reduced_motion='reduce'); p.locator('[data-select=code]').click()
-    assert p.locator('.scene').evaluate('(el)=>el.getAnimations({subtree:true}).length') == 0
+    assert p.locator('.lab').evaluate('(el)=>el.getAnimations({subtree:true}).filter(a=>a.timeline===document.timeline).length') == 0
     report['motion']['reduced_motion_no_scene_animation'] = True
     # Reduced motion: navigation is instant, without a view transition or the arrival class.
     p.locator('[data-select=grade]').click(); p.locator('.hero-actions a').first.click(); p.wait_for_url('**/sechserrechner/'); p.wait_for_timeout(300)
@@ -297,7 +312,7 @@ with sync_playwright() as pw:
 
     # Reduced motion from the first frame: a still frame or the fallback, then no frame requests at all.
     g = context.new_page(); g.on('pageerror', lambda error: errors.append(str(error)))
-    g.emulate_media(reduced_motion='reduce'); g.goto(BASE); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000)
+    g.emulate_media(reduced_motion='reduce'); g.goto(BASE); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000 * PATIENCE)
     reduced_state = g.evaluate(STATE)
     assert reduced_state in ('still', 'fallback'), f'Reduced motion renders a still frame or the fallback: {reduced_state}'
     count = g.evaluate('__frameRequests'); g.wait_for_timeout(500)
@@ -311,23 +326,24 @@ with sync_playwright() as pw:
 
     # ?gl=off: the CSS/SVG specimen, no page errors, selection still works.
     g = context.new_page(); g.on('pageerror', lambda error: errors.append(str(error)))
-    g.goto(BASE + '?gl=off'); g.wait_for_function(SETTLED, timeout=15000)
+    g.goto(BASE + '?gl=off'); g.wait_for_function(SETTLED, timeout=15000 * PATIENCE)
     assert g.evaluate(STATE) == 'fallback' and g.locator('.hero-visual').get_attribute('data-glass-tier') == 'fallback', '?gl=off selects the fallback tier'
     assert g.locator('.glass-fallback svg[data-form=grade]').is_visible(), 'Fallback shows the grade specimen'
     g.locator('[data-select=code]').click(); g.wait_for_timeout(400)
     assert g.locator('.hero-visual').get_attribute('data-glass-form') == 'code' and g.locator('.glass-fallback svg[data-form=code]').evaluate('el => getComputedStyle(el).opacity') == '1', 'Fallback specimen follows the selection'
-    box = g.locator('.scene').bounding_box(); g.mouse.move(box['x'] + box['width'] * .8, box['y'] + box['height'] * .3); g.wait_for_timeout(1000)
+    box = g.locator('.glass-stage').bounding_box(); g.mouse.move(box['x'] + box['width'] * .8, box['y'] + box['height'] * .3); g.wait_for_timeout(1000)
     count = g.evaluate('__frameRequests'); g.wait_for_timeout(350)
     assert g.evaluate('__frameRequests') == count, 'Fallback tilt loop settles'
     report['hero']['gl_off'] = 'fallback specimen, selection crossfade, tilt settles'
     g.close()
 
     # ?gl=force: the live tier on a software renderer (skipped when there is no WebGL at all).
-    # Rendered on a 3x screen so the desk DPR cap of 1.5 is observable.
+    # Rendered on a 3x screen so the pixel caps are observable: a resting GPU picture may use 2x and 2.4 MP,
+    # software and every moving frame stay at 1.5x and 1.1 MP.
     dense = browser.new_context(viewport={'width': 1440, 'height': 1000}, device_scale_factor=3, locale='de-CH', color_scheme='dark', reduced_motion='no-preference')
     dense.add_init_script(INIT)
     g = dense.new_page(); g.on('pageerror', lambda error: errors.append(str(error)))
-    g.goto(BASE + '?gl=force'); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000)
+    g.goto(BASE + '?gl=force'); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(SETTLED, timeout=15000 * PATIENCE)
     if g.evaluate(STATE) == 'fallback':
         report['hero']['gl_force'] = 'skipped: no WebGL (fallback)'
     else:
@@ -335,16 +351,19 @@ with sync_playwright() as pw:
         states = g.evaluate('__glassStates')
         assert 'live' in states and states[-1] == 'idle' and g.evaluate('HeroGL.tier') == 'live', f'?gl=force reaches live, then idle: {states}'
         stats = g.evaluate('HeroGL.stats')
-        assert stats['backing'][0] * stats['backing'][1] <= 1.1e6, f'Backing store at most 1.1 MP: {stats}'
+        budget, ratio = (1.1e6, 1.5) if re.search('SwiftShader|llvmpipe', stats['renderer']) else (2.4e6, 2)
+        assert stats['backing'][0] * stats['backing'][1] <= budget, f'Resting backing store at most {budget / 1e6} MP: {stats}'
         css = g.locator('.glass-stage').bounding_box()
-        assert stats['backing'][0] <= round(css['width'] * 1.5) + 1, f'Device pixel ratio capped at 1.5 on a 3x screen: {stats} {css}'
+        assert stats['backing'][0] <= round(css['width'] * ratio) + 1, f'Resting pixel ratio capped at {ratio} on a 3x screen: {stats} {css}'
         live['backing'] = stats['backing']; live['css_width'] = css['width']
         count = g.evaluate('__frameRequests'); g.wait_for_timeout(300)
         assert g.evaluate('__frameRequests') == count, 'Live tier requests no frames when idle'
         # Pointer burst: the object follows, then rendering stops within 1.2 s.
-        stage = g.locator('.hero-visual').bounding_box(); drawn = g.evaluate('HeroGL.stats.frames')
+        stage = g.locator('.hero-visual').bounding_box(); drawn = g.evaluate('HeroGL.stats.frames'); moving = []
         for i in range(14):
             g.mouse.move(stage['x'] + stage['width'] * (.3 + i * .03), stage['y'] + stage['height'] * (.35 + (i % 3) * .05)); g.wait_for_timeout(30)
+            if g.evaluate(STATE) == 'live': moving.append(g.evaluate('HeroGL.stats.backing'))
+        assert moving and all(w * h <= 1.1e6 and w <= round(css['width'] * 1.5) + 1 for w, h in moving), f'Moving frames keep 1.1 MP and 1.5x: {moving}'
         stopped, gap = frames_stop(g, 1200)
         assert g.evaluate('HeroGL.stats.frames') > drawn and stopped and g.evaluate(STATE) == 'idle', f'Frames stop within 1.2 s after a pointer burst ({gap} ms)'
         live['pointer_burst_last_frame_ms'] = gap
@@ -385,9 +404,8 @@ with sync_playwright() as pw:
         g.locator('[data-theme-toggle]').click(); g.wait_for_function("document.documentElement.dataset.theme === 'dark'")
         frames_stop(g, 1200)
         # Offscreen and hidden: no frames.
-        g.locator('#hintergrund').scroll_into_view_if_needed(); g.wait_for_timeout(2600)  # Baseline entrance, see above
-        count = g.evaluate('__frameRequests'); g.wait_for_timeout(300)
-        assert g.evaluate('__frameRequests') == count, 'Live tier stops at once when the hero scrolls away'
+        g.locator('#hintergrund').scroll_into_view_if_needed()
+        assert at_rest(g), 'Live tier keeps running when the hero scrolls away'
         g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_timeout(200)
         other = context.new_page(); other.goto('about:blank'); other.bring_to_front(); g.wait_for_timeout(200)
         if g.evaluate('document.hidden'):
@@ -426,7 +444,7 @@ with sync_playwright() as pw:
                             assert p.locator('#overviewPanel').is_visible(), 'The overview is scanned with two subjects'
                         if state == 'preset-form': p.locator('#showPresetForm').click()
                         p.wait_for_timeout(250)
-                        p.add_script_tag(path=str(args.axe))
+                        p.evaluate(args.axe.read_text())  # no script tag, the pages refuse inline scripts
                         result = p.evaluate("async()=>{const r=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21aa','wcag22aa','best-practice']}});return {violations:r.violations,incomplete:r.incomplete.map(i=>({id:i.id,nodes:i.nodes.map(n=>n.target)}))}}")
                         report['accessibility'].append({'route':route,'state':state,'theme':theme,'width':width,**result})
     context.close(); browser.close()

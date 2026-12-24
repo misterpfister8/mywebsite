@@ -50,6 +50,7 @@
     precision highp float;
     uniform vec4 pose;
     uniform float night;
+    uniform float dusk;
     varying vec3 normal;
     varying vec3 uv;
     // Filter the woven detail when a panel turns edge-on or shrinks on phones.
@@ -117,6 +118,8 @@
         col = mix(vec3(1.,.42,.055),vec3(1.,.99,.79),smoothstep(211.,229.,y));
         if (y > 231.) col = vec3(.14,.09,.12)+light*.29;
       }
+      // Evening sun: warm on the lit side, violet in the shade.
+      col = mix(col,col*mix(vec3(.66,.5,.86),vec3(1.1,.82,.72),light)+vec3(.12,.03,.05)*rim,dusk);
       gl_FragColor = vec4(col,1.);
     }`;
 
@@ -155,7 +158,7 @@
     return [new Float32Array(data),new Uint16Array(indices)];
   }
 
-  function setup() {
+  async function setup() {
     const program = gl.createProgram();
     const filter = gl.getExtension('OES_standard_derivatives')
       ? '#extension GL_OES_standard_derivatives : enable\n#define HAS_DERIVATIVES\n' : '';
@@ -167,7 +170,10 @@
       gl.deleteShader(shader);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
+    // The SVG balloon is on screen meanwhile. Asking for the result too early would block the page.
+    const parallel = gl.getExtension('KHR_parallel_shader_compile');
+    while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR)) await new Promise(done=>setTimeout(done,16));
+    if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return null;
     gl.useProgram(program);
     const [data,indices] = mesh();
     for (const [target,array] of [[gl.ARRAY_BUFFER,data],[gl.ELEMENT_ARRAY_BUFFER,indices]]) {
@@ -182,34 +188,38 @@
     gl.enable(gl.DEPTH_TEST);
     const pose = gl.getUniformLocation(program,'pose');
     const night = gl.getUniformLocation(program,'night');
+    const dusk = gl.getUniformLocation(program,'dusk');
     return (yaw,pitch,swing,heat) => {
       gl.viewport(0,0,canvas.width,canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.uniform4f(pose,yaw,pitch,swing,heat);
-      gl.uniform1f(night,document.documentElement.dataset.theme==='dark' ? 1 : 0);
+      gl.uniform1f(night,sky);
+      gl.uniform1f(dusk,Math.max(0,1-Math.abs(1-2*sky)*1.15));
       gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
     };
   }
 
-  let render = setup();
-  if (!render) return;
+  const themed = () => document.documentElement.dataset.theme==='dark' ? 1 : 0;
+  let render = null, sky = themed(); // 0 day, 1 night
   let filmTime=0, frame=0, inside=false, last=0, start=0, pulse=-1e5, scene, drag;
-  let yaw=0, speed=0, target=0, lean=0, pitch=0, roll=0, rest=0;
+  let yaw=0, speed=0, target=0, lean=0, pitch=0, roll=0, rest=0, shown=0;
   const clamp = (v,m=1) => Math.max(-m,Math.min(m,v));
   const playing = () => cinema.open && cinema.classList.contains('playing');
   function wake() {
-    if (!frame && render && scene && !document.hidden && !focus.open && (cinema.open || inside)) {
+    if (!frame && render && scene && !document.hidden && (focus.open || cinema.open || inside)) {
       frame = requestAnimationFrame(draw);
     }
   }
   function draw(now) {
     frame=0;
-    if (!render || !scene || document.hidden || focus.open || (!cinema.open && !inside)) return;
+    if (!render || !scene || document.hidden || (!focus.open && !cinema.open && !inside)) return;
     const dt=Math.max(.001,Math.min(.04,(now-last)/1000));
     last=now;
-    const animated=motion.matches && (!cinema.open || playing());
+    const animated=motion.matches && !focus.open && (!cinema.open || playing());
     const t=Math.max(0,(now-start)/1000);
     const intro=animated && !cinema.open ? Math.max(0,1-t/3.6) : 0;
+    // It takes over in the pose of the drawing: a gust turns it away, then it comes back to the front.
+    const g=Math.min(1,t/1.1), gust=g*g*(3-2*g);
     const burn=animated ? Math.max(0,1-Math.max(0,now-pulse)/1e3) : 0;
     if (animated && cinema.open) filmTime+=dt;
     const wind=cinema.open ? Math.sin(filmTime*.72)*.55 : 0;
@@ -226,66 +236,87 @@
     const fireTime=cinema.open ? filmTime : t;
     const flare=cinema.open ? Math.pow(.5+.5*Math.sin(fireTime*1.7),5) : Math.min(1,burn+intro*(.58+.42*Math.cos(t*5)));
     const fire=.32+flare*(.64+.04*Math.sin(fireTime*35));
-    render(.13+yaw+wind-1.6*intro**3, -.085+pitch+.13*intro,roll,fire);
+    shown=yaw+wind-1.6*gust*intro**3;
+    render(.13+shown, -.085+pitch+.13*gust*intro,roll,fire);
     canvas.style.transform='translateY('+(-lift*6)+'%) rotate('+(roll*17+wind*4)+'deg)';
-    if (animated && (intro || burn || playing() || Math.abs(target-yaw)+Math.abs(speed)+Math.abs(lean-pitch)+Math.abs(roll)>.002)) wake();
+    if (animated && (intro || burn || playing() || Math.abs(target-yaw)+Math.abs(speed)+Math.abs(lean-pitch)+Math.abs(roll)>.002)) {Motion.stir(); wake();}
   }
   function resize() {
     if (!scene) return;
-    const w=Math.max(100,Math.min(840,Math.ceil(scene.offsetWidth*Math.min(devicePixelRatio,3))));
+    // Fine enough for the moment the camera flies past it.
+    const w=Math.max(100,Math.min(900,Math.ceil(scene.offsetWidth*Math.min(devicePixelRatio,3)*1.7)));
     if (canvas.width!==w) {canvas.width=w; canvas.height=Math.round(w*1.35);}
     wake();
   }
   const observer = new ResizeObserver(resize);
   function mount() {
-    const next = (cinema.open ? cinema : hero).querySelector('.scenery:last-child[data-view=flight] .vehicle');
+    const next = (cinema.open ? cinema : focus.open ? focus : hero).querySelector('.scenery:last-child[data-view=flight] .vehicle');
     // Freeze the outgoing mesh in the crossfade instead of flashing the SVG.
     if (!canvas.isConnected) canvas.remove();
     if (scene===next) return wake();
     observer.disconnect();
+    // The same balloon in another frame: it keeps its pose and turns back to the front from there.
+    const moved=scene && next;
     scene=next;
     drag=null;
-    target=lean=speed=yaw=rest=pitch=roll=0;
+    yaw=moved ? shown : 0;
+    // Both sides carry the cross.
+    target=rest=Math.round(yaw/Math.PI)*Math.PI;
+    filmTime=lean=speed=pitch=roll=0;
     pulse=-1e5;
     if (!scene) return;
     scene.append(canvas);
+    // The mesh fades in over the drawing, which goes when it is covered: a new canvas may take some frames to show anything.
+    if (!moved) {
+      canvas.classList.remove('seen');
+      canvas.animate({opacity:[0,1]},{duration:280,delay:70,fill:'backwards'}).onfinish=()=>canvas.classList.add('seen');
+    }
     observer.observe(scene);
-    start=performance.now();
+    start=moved || document.documentElement.classList.contains('vt-twin') ? -1e5 : performance.now(); // the other language shows the same balloon
     resize();
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); render=null; canvas.hidden=true;});
-  canvas.addEventListener('webglcontextrestored',()=>{render=setup(); canvas.hidden=!render; wake();});
+  canvas.addEventListener('webglcontextrestored',begin);
   new IntersectionObserver(([e])=>{inside=e.isIntersecting; wake();}).observe(hero);
   const changes=new MutationObserver(mount);
-  for (const el of [hero.querySelector('.landscape'),cinema.querySelector('.screen')]) changes.observe(el,{childList:true});
+  for (const el of [hero.querySelector('.landscape'),cinema.querySelector('.screen'),focus.querySelector('.focus-image')]) changes.observe(el,{childList:true});
   for (const dialog of [focus,cinema]) changes.observe(dialog,{attributes:true,attributeFilter:['open']});
   cinema.querySelector('[data-play]').addEventListener('click',wake);
-  document.addEventListener('themechange',wake);
+  document.addEventListener('themechange',()=>{ if (!document.documentElement.classList.contains('live-alps')) sky=themed(); wake(); });
+  document.addEventListener('skylight',({detail})=>{ sky=detail; wake(); });
   document.addEventListener('visibilitychange',wake);
   motion.addEventListener('change',wake);
   canvas.addEventListener('pointerdown',e=>{
-    if (!e.isPrimary || e.button || !scene || !motion.matches || cinema.open) return;
+    if (!e.isPrimary || e.button || !scene || !motion.matches || focus.open) return;
     const r=canvas.getBoundingClientRect();
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,w:r.width,yaw,at:e.timeStamp};
     target=yaw;
-    hero.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+    (cinema.open ? cinema : hero).setPointerCapture(e.pointerId);
     pulse=performance.now();
     wake();
   });
-  hero.addEventListener('pointermove',e=>{
+  // Sideways the finger turns the balloon, any other swipe scrolls the page. Browsers ask only once, on the first move.
+  canvas.addEventListener('touchmove',e=>{
+    if (!drag || !e.cancelable) return;
+    const {clientX,clientY}=e.touches[0];
+    drag.own??=e.touches.length===1 && Math.abs(clientX-drag.x)>Math.abs(clientY-drag.y);
+    if (drag.own) e.preventDefault();
+  },{passive:false});
+  function move(e) {
     if (!scene || !motion.matches || !e.isPrimary) return;
     if (drag?.id===e.pointerId) {
       target=drag.yaw+(e.clientX-drag.x)/drag.w*3.3;
       lean=clamp((e.clientY-drag.y)/drag.w*.55,.24);
       drag.at=e.timeStamp;
     }
-    else if (e.pointerType==='mouse') {
+    else if (e.pointerType==='mouse' && !cinema.open) {
       const r=hero.getBoundingClientRect();
       target=rest+clamp((e.clientX-r.left)/r.width-.72)*.84;
       lean=clamp((e.clientY-r.top)/r.height-.37)*.37;
     } else return;
     wake();
-  });
+  }
   function release(e) {
     if (drag && drag.id!==e.pointerId) return;
     if (drag) {
@@ -299,8 +330,21 @@
     lean=0;
     wake();
   }
-  hero.addEventListener('pointerup',e=>{if (drag) release(e);});
-  hero.addEventListener('lostpointercapture',e=>{if (drag) release(e);});
+  for (const area of [hero,cinema]) {
+    area.addEventListener('pointermove',move);
+    for (const type of ['pointerup','lostpointercapture']) area.addEventListener(type,e=>{if (drag) release(e);});
+  }
   hero.addEventListener('pointerleave',release);
-  mount();
+
+  // The mesh replaces the drawing with its first frame, so the balloon never disappears.
+  async function begin() {
+    canvas.hidden=true;
+    render=await setup();
+    if (!render) return;
+    canvas.hidden=false;
+    start=performance.now();
+    if (scene) resize(); else mount();
+  }
+  const quiet=()=>setTimeout(()=>globalThis.requestIdleCallback?requestIdleCallback(begin,{timeout:700}):begin(),Math.max(0,1500-performance.now())); // after the name has been drawn
+  if (document.readyState==='complete') quiet(); else requestAnimationFrame(()=>setTimeout(quiet));
 })();

@@ -38,6 +38,8 @@ def check_routes(page, routes, mobile):
             page.set_viewport_size(dict(width=width, height=844 if mobile else 900))
             issues = page.evaluate("""async () => {
               await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+              // Reduced motion turns every change into a transition of one frame, that of the type after a resize as well.
+              await Promise.allSettled(document.getAnimations().filter(a=>a instanceof CSSTransition).map(a=>a.finished));
               const controls = [...document.querySelectorAll('.nav-shell a,.nav-shell button,.hero-actions a')]
                  .filter(el=>el.offsetWidth);
               const issues = controls.filter(el=>{
@@ -76,7 +78,8 @@ def check_actions(page, mobile):
     for form in ('sleep', 'code', 'grade'):
         press('[data-select="' + form + '"]')
         expect(find('.hero-visual')).to_have_attribute('data-glass-form', form)
-    assert find('.app-art [data-pips]').count() == 12
+    find('.app-slab').scroll_into_view_if_needed()
+    expect(find('.app-art img')).to_have_js_property('naturalWidth', 1080 if mobile else 2000)
     page.goto(base + 'sechserrechner/')
     find('.grade-grade').first.fill('4.5')
     find('.grade-grade').nth(1).fill('6')

@@ -1,9 +1,10 @@
 """Check gradient-endpoint text contrasts that automated axe reports as incomplete.
 
 Every text colour is compared with every opaque gradient stop behind it (and with solid
-backgrounds where the gradient sits on one). Runs on all pages in both themes.
+backgrounds where the gradient sits on one). Runs on the seven German pages in both themes; the English ones share their styles.
 """
 import argparse
+import base64
 import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -34,19 +35,14 @@ PAIRS = '''()=>{
     }
     return [page];
   };
-  const componentText = (root, selector, label) => {
+  const componentText = (root, selector, label, ground = root) => {
     for (const el of texts(root, selector))
-      if (el.checkVisibility({visibilityProperty: true})) add(label, style(el).color, backdrops(el, root));
+      if (el.checkVisibility({visibilityProperty: true})) add(label, style(el).color, backdrops(el, ground));
   };
-  for(const module of document.querySelectorAll('.module')) {
-    const backgrounds=rgb(style(module).backgroundImage);
-    for(const foreground of [style(module).color,...[...module.querySelectorAll('.mini-clock')].map(el=>style(el).color)])
-      for(const background of backgrounds) pairs.push({label:module.dataset.module,foreground,background,page});
-    for (const el of texts(module, 'span, b, strong, small')) add(`${module.dataset.module} ${name(el)}`, style(el).color, backgrounds);
-  }
   const clock=document.querySelector('.sleep-visual');
-  if(clock) for(const el of clock.querySelectorAll('h2,span,output,b,small'))
-    for(const background of rgb(style(clock).backgroundImage)) pairs.push({label:name(el),foreground:style(el).color,background,page});
+  // The answer stands on the sky under the glass, a tip on its own ground, all other words on the night (sleep_review.py measures those against the picture itself).
+  if(clock) for(const el of clock.querySelectorAll('h2,span,output,b,small')) add(name(el), style(el).color,
+    el.closest('.clock-readout') ? rgb(getComputedStyle(clock.querySelector('.dial-groove'), '::after').backgroundImage) : el.closest('.dial-tip') ? backdrops(el, clock) : [style(clock).backgroundColor]);
   const brand=document.querySelector('.brand-mark');
   pairs.push({label:'brand',foreground:style(brand).color,background:style(brand).backgroundColor,page});
   const heading=document.querySelector('#hero-title');
@@ -55,27 +51,34 @@ PAIRS = '''()=>{
     add('lettering', heading.closest('.lettered') ? style(line).backgroundColor : style(heading).color, [page]);
   }
   const preview=document.querySelector('.sleep-preview .mini-clock');
-  if(preview) pairs.push({label:'mini clock',foreground:style(preview).color,background:style(document.querySelector('.card-sleep')).backgroundColor,page});
+  if(preview) pairs.push({label:'mini clock',foreground:style(preview).color,background:style(document.querySelector('.card-sleep .ticket')).backgroundColor,page});
   // Tool cards: solid background colour plus both gradient stops behind the heading, copy and CTA.
-  for (const card of document.querySelectorAll('.tool-card'))
-    for (const el of card.querySelectorAll('h3, p, .text-cta'))
-      add(`${card.dataset.transitionCard} card ${el.tagName === 'SPAN' ? 'cta' : el.tagName.toLowerCase()}`, style(el).color, [style(card).backgroundColor, ...rgb(style(card).backgroundImage)]);
-  // Result instrument: gradient stops against the numeral, heading and detail line.
+  for (const paper of document.querySelectorAll('.ticket, .ticket-stub'))
+    for (const el of paper.matches('.ticket') ? paper.querySelectorAll('h3, p') : [paper])
+      add(`${paper.closest('.card-grade') ? 'grade' : 'sleep'} card ${el === paper ? 'cta' : el.tagName.toLowerCase()}`, style(el).color, [style(paper).backgroundColor, ...rgb(style(paper).backgroundImage)]);
+  // Result panel: its ground against the detail line and the chart caption. The print above them is measured in PRINT.
   const result = document.querySelector('.result-panel');
-  if (result) for (const el of result.querySelectorAll('#average, h2, #averageDetail, #averageExact, #gradeCount, #resultSubject'))
-    add(`result ${name(el)}`, style(el).color, rgb(style(result).backgroundImage));
+  if (result) for (const el of texts(result, '#averageDetail, #averageRounding, #averageExact, .chart-caption > span'))
+    if (el.checkVisibility()) add(`result ${name(el)}`, style(el).color, backdrops(el, result));
   // Film text: every gradient stop must read as text on the page background.
   for (const el of document.querySelectorAll('.film-text')) {
     const stops = rgb(style(el).backgroundImage);
     for (const stop of stops.length ? stops : [style(el).color]) pairs.push({label: 'film-text stop', foreground: stop, background: page, page});
   }
-  // HUD lines around the hero stage sit directly on the page background.
-  for (const el of document.querySelectorAll('.scene-hud [data-hud-channel], .scene-hud [data-hud-data]'))
-    pairs.push({label: `hud ${el.hasAttribute('data-hud-channel') ? 'channel' : 'data'}`, foreground: style(el).color, background: page, page});
   const demo = document.querySelector('[data-hero-demo]');
+  if (demo) {
+    // The chosen switch lies on the gliding plate, the number of the laboratory directly on the page.
+    const plate = getComputedStyle(demo.querySelector('.scene-switches'), '::before').backgroundColor;
+    for (const button of demo.querySelectorAll('[data-select]')) {
+      const chosen = button.matches('[aria-pressed=true]');
+      add(`hero switch ${chosen ? 'on' : 'off'}`, style(button).color, chosen ? [plate] : backdrops(button, demo));
+    }
+    for (const line of document.querySelectorAll('.lab-figure.on')) add('hero result', style(line).color, [page]);
+  }
   if (demo) for (const [selector, label] of [
-    ['.hero-demo-heading > span', 'hero sample heading'],
     ['.demo-control-label label', 'hero sample label'],
+    ['.demo-ticks', 'hero sample scale'],
+    ['[data-scene-link]', 'hero open link'],
     ['.demo-control-label output', 'hero sample value'],
     ['.demo-answer', 'hero sample answer'],
     ['.demo-answer output', 'hero sample result'],
@@ -87,55 +90,83 @@ PAIRS = '''()=>{
     ['.hero-look-controls select', 'hero look select'],
     ['[data-look-reset]', 'hero look reset'],
   ]) componentText(demo, selector, label);
-  const conversion = document.querySelector('[data-conversion-demo]');
-  if (conversion) {
-    for (const [selector, label] of [
-      ['.demo-title', 'conversion title'],
-      ['.demo-tag', 'conversion tag'],
-      ['.conversion-file', 'conversion file'],
-      ['.conversion-file small', 'conversion file detail'],
-      ['.conversion-bay > span', 'conversion bay label'],
-      ['.conversion-field-key > span:first-child', 'conversion source key'],
-      ['[data-conversion-key]', 'conversion target key'],
-      ['.conversion-field-value', 'conversion field value'],
-      ['[data-format]', 'conversion format button'],
-      ['[data-conversion-run]', 'conversion play button'],
-      ['[data-conversion-status]', 'conversion status'],
-      ['[data-conversion-example]', 'conversion output'],
-      ['[data-conversion-pending]', 'conversion pending'],
-      ['.fineprint', 'conversion note'],
-    ]) componentText(conversion, selector, label);
-    // Source/target keys and pending text fade between phases. Their full text
-    // colours are checked on their actual backplates, including when opacity is 0.
-    // CSS state snapshots cover all chip colours; showcase_review tests playback.
-    for (const step of conversion.querySelectorAll('[data-conversion-step]')) {
-      const original = step.dataset.state;
-      for (const state of ['waiting', 'current', 'done']) {
-        step.dataset.state = state;
-        add(`conversion step ${state} label`, style(step).color, backdrops(step, conversion));
-        componentText(step, 'span', `conversion step ${state} number`);
-      }
-      step.dataset.state = original;
-    }
-  }
-  // Wisperpfister: teaser on home, panels on its page, each against the gradient stops behind it.
-  const teaser = document.querySelector('.app-teaser');
-  if (teaser) componentText(teaser, '.tool-number, h3, p, .text-cta', 'wisper teaser');
+  // Wisperpfister: the panels on its page, each against the gradient stops behind it: its own or those of the ground they share.
   for (const [selector, label] of [['.wisper-demo', 'wisper demo'], ['.wisper-facts', 'wisper facts'], ['.platform-card', 'wisper platform'], ['.wisper-privacy', 'wisper privacy'], ['.wisper-soon', 'wisper availability']])
     for (const panel of document.querySelectorAll(selector))
-      componentText(panel, 'h2, h3, p, li span, li b, .tag, .wisper-label, .wisper-step-num, kbd, del, .wisper-chips li, .button', label);
-  // Spielchischte pages: every text on its nearest opaque surface; the home teaser on its panel gradient.
+      componentText(panel, 'h2, h3, p, li span, li b, .tag, .wisper-label, .wisper-step-num, kbd, del, .wisper-chips li, .button', label, document.querySelector('.tool-main'));
+  // Spielchischte pages: every text on its nearest opaque surface.
   const kiste = document.querySelector('.kiste-page main');
-  if (kiste) componentText(kiste, ':is(h1, h2, h3, p, li, span, strong, a, dt, dd, button):not([aria-hidden="true"], [aria-hidden="true"] *, .film-text)', 'kiste text');
-  const appSlab = document.querySelector('.app-slab');
-  if (appSlab) componentText(appSlab, 'p, h3, span', 'app teaser');
+  if (kiste) componentText(kiste, ':is(h1, h2, h3, p, li, span, strong, a, dt, dd, button):not([aria-hidden="true"], [aria-hidden="true"] *, .film-text, .board-looks [aria-checked=true])', 'kiste text');
+  // The label of the look in use lies on the stone in the tray, not on the tray.
+  const inUse = document.querySelector('.board-looks [aria-checked=true]');
+  if (inUse) add('kiste look in use', style(inUse).color, backdrops(document.querySelector('.look-handle'), kiste));
   return pairs;
 }'''
 
+# Texts over a painting, a photograph, threads or masked paper: the darkest and the lightest pixel behind each line of them, from a picture of the box without its texts.
+PAINTED = '''async ([picture, root, selector, label, spot]) => {
+  const box = document.querySelector(root).getBoundingClientRect(), image = new Image();
+  image.src = `data:image/png;base64,${picture}`; await image.decode();
+  const k = image.naturalWidth / box.width / spot, canvas = Object.assign(document.createElement('canvas'), {width: image.naturalWidth / spot, height: image.naturalHeight / spot}), ink = canvas.getContext('2d', {willReadFrequently: true});
+  ink.imageSmoothingQuality = 'high'; ink.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return [...document.querySelectorAll(selector.split(', ').map(part => `${root} ${part}`).join())].filter(el => el.checkVisibility({visibilityProperty: true})).flatMap(el => [...el.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && node.data.trim()).map(node => [el, node])).flatMap(([el, node]) => {
+    const css = getComputedStyle(el), foreground = el instanceof SVGElement ? css.fill : css.color;
+    const range = document.createRange(); range.selectNodeContents(node);
+    // Only the height of the characters counts: line boxes reach into ticks, rules and frames.
+    return [...range.getClientRects()].filter(r => r.width > 1).flatMap(r => {
+      const px = ink.getImageData((r.x - box.x) * k, (r.y - box.y + r.height * .2) * k, Math.max(1, r.width * k), Math.max(1, r.height * .6 * k)).data;
+      const light = i => .2126 * px[i] ** 2.2 + .7152 * px[i + 1] ** 2.2 + .0722 * px[i + 2] ** 2.2;
+      let low = 0, high = 0; for (let i = 0; i < px.length; i += 4) { if (light(i) < light(low)) low = i; if (light(i) > light(high)) high = i; }
+      return [low, high].map(i => ({label: label || `print ${el.id || el.textContent}`, text: node.data.trim().slice(0, 24), foreground, background: `rgb(${px[i]}, ${px[i + 1]}, ${px[i + 2]})`, page: 'rgb(0, 0, 0)'}));
+    });
+  }); }'''
+PRINT_TEXTS = '#result-title, #resultSubject, #gradeCount, #average, .reading, .reading b span, .gauge-labels text'
+# The four stages of the home page: SpasstoCSV, Wisperpfister, Spielchischte, Baseline
+STAGES = {'.story-stage': ('spasstocsv stage', '.eyebrow, h2, h2 *, p, .button'), '.app-teaser': ('wisper teaser', '.tool-number, p, .text-cta'),
+          '.app-slab': ('app teaser', '.tool-number, h3, p, .text-cta'), '.baseline': ('baseline teaser', '.tool-number, h3, p, a')}
+FORM = {'.demo-title': 'title', '.demo-tag': 'tag', '.conversion-file': 'file', '.conversion-file small': 'file detail', '.conversion-source span': 'source key', '[data-conversion-key]': 'target key',
+        '.conversion-source b, .conversion-field-value': 'field value', '[data-format]': 'format button', '[data-conversion-run]': 'play button', '[data-conversion-status]': 'status',
+        '.code-line': 'output', '.fineprint': 'note', '.story-details summary': 'details'}
+STEP = "value => document.querySelectorAll('[data-conversion-step]').forEach(step => { step.dataset.was ??= step.dataset.state; step.dataset.state = value || step.dataset.was; if (!value) delete step.dataset.was; })"
+
+
+def painted(page, root, *texts, spot=1, hidden=''):
+    """texts: (label, selector) each; spot: width of what counts as one pixel; hidden: whatever else lies in the way of the ground"""
+    every = ', '.join(selector for _, selector in texts)
+    hide = page.add_style_tag(content=f'{root} :is({every}) {{ color: transparent !important; fill: transparent !important; text-shadow: none !important; text-decoration-color: transparent !important; }} .site-header {{ visibility: hidden !important; }}{hidden}')
+    picture = base64.b64encode(page.locator(root).first.screenshot()).decode()
+    hide.evaluate("el => { el.textContent = '* { transition: none !important; }'; }") # or the texts would still be fading in
+    pairs = [pair for label, selector in texts for pair in page.evaluate(PAINTED, [picture, root, selector, label, spot])]
+    hide.evaluate('el => el.remove()')
+    return pairs
+
+
+def print_pairs(page):
+    return painted(page, '.summit-print', ('', PRINT_TEXTS), hidden='.summit-print :is(.gauge-ticks, .scale-reference) { opacity: 0 !important; }')
+
+
+def home_pairs(page):
+    """The form, in every state of its steps and while it waits, and the stages over their photographs, threads and court"""
+    pairs = []
+    for root, (label, selector) in STAGES.items():
+        page.locator(root).scroll_into_view_if_needed()
+        page.wait_for_function("root => [...document.querySelectorAll(`${root} img`)].every(image => image.complete && image.naturalWidth)", arg=root)
+        pairs += painted(page, root, (label, selector))
+    pairs += painted(page, '.app-teaser', ('wisper name', 'h3'), spot=10) # threads thinner than its strokes run behind it
+    pairs += painted(page, '.story-form', *[(f'conversion {label}', selector) for selector, label in FORM.items()])
+    for state in ('waiting', 'current', 'done', None):
+        page.evaluate(STEP, state)
+        if state: pairs += painted(page, '.story-form', (f'conversion step {state} label', '[data-conversion-step]'), (f'conversion step {state} number', '[data-conversion-step] span'))
+    stage = page.evaluate("() => { const demo = document.querySelector('[data-conversion-demo]'), was = demo.dataset.conversionStage; demo.dataset.conversionStage = 'export'; return was; }")
+    pairs += painted(page, '.story-form', ('conversion pending', '[data-conversion-pending]'))
+    page.evaluate("stage => { document.querySelector('[data-conversion-demo]').dataset.conversionStage = stage; }", stage)
+    return pairs
+
 
 def parse(color):
-    values = [float(x) for x in color.split('(')[1].split(')')[0].replace('/', ',').replace(' ', ',').split(',') if x.strip()]
-    return values[:3], (values[3] if len(values) > 3 else 1.0)
+    mixed = 'srgb' in color  # color-mix() computes to color(srgb 0..1)
+    values = [float(x) for x in color.replace('srgb', '').split('(')[1].split(')')[0].replace('/', ',').replace(' ', ',').split(',') if x.strip()]
+    return [v * 255 for v in values[:3]] if mixed else values[:3], (values[3] if len(values) > 3 else 1.0)
 
 
 def over(color, base):
@@ -156,7 +187,7 @@ with sync_playwright() as w:
     p = b.new_page(viewport={'width': 1440, 'height': 1000}, reduced_motion='reduce')
     for route in ['', 'sechserrechner/', 'sleepcalculator/', 'wisperpfister/', 'spielchischte/', 'spielchischte/datenschutz/', 'wisperpfister/datenschutz/']:
         p.goto(BASE + route)
-        states = ['grade', 'sleep', 'code-csv', 'code-json'] if route == '' else ['empty', 'example'] if route == 'sechserrechner/' else ['default']
+        states = ['grade', 'sleep', 'code-csv', 'code-json'] if route == '' else ['empty', 'example'] if route == 'sechserrechner/' else ['classic', 'acrylic', 'minimal'] if route == 'spielchischte/' else ['default']
         for state in states:
             if route == '':
                 p.locator(f'[data-select="{state.split("-")[0]}"]').click()
@@ -165,28 +196,37 @@ with sync_playwright() as w:
                 look = p.locator('[data-look-panel]')
                 if look.is_visible() and not look.evaluate('el => el.open'):
                     look.locator('summary').click()
+            if route == 'spielchischte/':
+                p.locator(f'.board-looks [data-look="{state}"]').click()
             if state == 'example':
                 p.locator('#loadExample').click(); p.locator('#closeToast').click()
             for theme in ['dark', 'light']:
                 if p.locator('html').get_attribute('data-theme') != theme: p.locator('[data-theme-toggle]').click()
                 p.wait_for_function(f"document.documentElement.dataset.theme === '{theme}'")
-                p.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                p.evaluate("() => { scrollTo({top: 0, behavior: 'instant'}); return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); }")
                 p.wait_for_timeout(100)
                 pairs = p.evaluate(PAIRS)
+                if route == 'sechserrechner/':
+                    for width in (320, 393, 768, 1440): # other corners of the painting lie behind the readings
+                        p.set_viewport_size({'width': width, 'height': 1000}); p.wait_for_timeout(60); pairs += print_pairs(p)
+                if route == '' and state.startswith('code-'):
+                    for width in (393, 1024, 1440, 1920):
+                        p.set_viewport_size({'width': width, 'height': 1000}); p.wait_for_timeout(80); pairs += home_pairs(p)
                 labels = {pair['label'] for pair in pairs}
-                expected = {'brand'} | ({'film-text stop'} if route not in ('', 'spielchischte/datenschutz/', 'wisperpfister/datenschutz/') else set()) | ({'mini clock', 'grade card h3', 'sleep card cta', 'hud channel', 'hud data', 'grade', 'sleep', 'code', 'wisper teaser'} if route == '' else set())
-                expected |= {'result average', 'result averageDetail', 'result result-title'} if route == 'sechserrechner/' else set()
+                expected = {'brand'} | ({'film-text stop'} if route not in ('', 'spielchischte/datenschutz/', 'wisperpfister/datenschutz/') else set()) | ({'mini clock', 'grade card h3', 'sleep card cta', 'hero switch on', 'hero switch off', 'hero result', 'hero open link'} if route == '' else set())
+                expected |= {'result averageDetail', 'print result-title', 'print resultSubject', 'print average', 'print readingTarget', 'print keyTarget', 'print 1', 'print 3', 'print 5', 'print 6'} if route == 'sechserrechner/' else set()
+                expected |= {'result averageRounding', 'result averageExact', 'print readingSim', 'print keySim', 'print gradeCount'} if state == 'example' else set()
                 expected |= {'dial-tip', 'midnight', 'sleepResultTime'} if route == 'sleepcalculator/' else set()
                 expected |= {'wisper demo', 'wisper facts', 'wisper platform', 'wisper privacy', 'wisper availability'} if route == 'wisperpfister/' else set()
                 expected |= {'kiste text'} if route.startswith('spielchischte/') else set()
-                expected |= {'app teaser'} if route == '' else set()
+                expected |= {'kiste look in use'} if route == 'spielchischte/' else set()
                 if route == '':
                     expected |= {'lettering'}
-                    expected |= {'hero sample heading', 'conversion title', 'conversion tag', 'conversion file', 'conversion file detail', 'conversion bay label', 'conversion source key', 'conversion target key', 'conversion field value', 'conversion format button', 'conversion play button', 'conversion status', 'conversion output', 'conversion pending', 'conversion note'}
-                    expected |= {'hero data description', 'hero data link'} if state.startswith('code-') else {'hero sample label', 'hero sample value', 'hero sample answer', 'hero sample result', 'hero sample detail'}
+                    expected |= {'hero data description', 'hero data link'} if state.startswith('code-') else {'hero sample label', 'hero sample value', 'hero sample scale', 'hero sample answer', 'hero sample result', 'hero sample detail'}
                     if p.locator('[data-look-panel]').is_visible():
                         expected |= {'hero look summary', 'hero look label', 'hero look select', 'hero look reset'}
-                    expected |= {f'conversion step {step} {text}' for step in ['waiting', 'current', 'done'] for text in ['label', 'number']}
+                    if state.startswith('code-'):
+                        expected |= {'wisper name'} | {label for label, _ in STAGES.values()} | {f'conversion {label}' for label in FORM.values()} | {'conversion pending'} | {f'conversion step {step} {text}' for step in ['waiting', 'current', 'done'] for text in ['label', 'number']}
                 missing = expected - labels
                 assert not missing, (route, theme, 'pairs not found', missing)
                 for pair in pairs:

@@ -67,7 +67,9 @@ with sync_playwright() as pw:
     find('#closeToast').click()
     assert page.evaluate("JSON.parse(localStorage.getItem('misterpfister-grades-v2')).subjects[0].entries[0].name") == 'Mathematik'
     assert find('.compare-options strong').last.inner_text() == '5.40'
-    assert find('.summit.marked').evaluate("el => +el.style.getPropertyValue('--ascent')") == .85
+    # 5.25 of 6 is 85 % of the way: on the scale and, as a height, on the route up the mountain.
+    page.wait_for_function("document.querySelector('#gradeScale').style.getPropertyValue('--avg') === '0.8500'")
+    assert find('#climber').is_visible() and find('#climber').get_attribute('transform').endswith(' -43.60)')
     find('#nextWeight').fill('2')
     assert find('.compare-options strong').last.inner_text() == '5.50'
     find('.compare-options button').last.click()
@@ -77,22 +79,23 @@ with sync_playwright() as pw:
     assert find('.compare-options button:visible').count() == 4
     find('#gradeComparison').screenshot(path=args.output/'grades.png')
     find('#nextWeight').fill('0')
+    find('#nextWeight').press('Tab')
     assert find('#gradeComparison').is_hidden()
     page.goto(base+'sleepcalculator/')
-    assert find('[data-duration] strong').all_inner_texts() == ['23:50','23:20','22:50','21:50']
+    assert find('[data-duration]:visible strong').all_inner_texts() == ['23:50','23:20','22:50','21:50']
     find('#sleepForm label').filter(has_text='Ins Bett um').first.click()
     find('#anchorTime').fill('23:30')
     assert find('[data-duration="480"] strong').inner_text() == '07:40'
-    assert find('.shore').evaluate("el => Math.round(el.style.getPropertyValue('--rise') * 1440)") == 460
+    assert find('.shore').evaluate("el => Math.round(getComputedStyle(el).getPropertyValue('--rise') * 1440)") == 460
     find('.sleep-tuning').screenshot(path=args.output/'sleep.png')
     find('#sleepLatency').fill('181')
     assert find('[data-duration="480"] strong').inner_text() == '–'
     for path in ['spielchischte/', 'en/spielchischte/']:
         page.goto(base+path)
         for look in ['acrylic', 'minimal', 'classic']:
-            find(f'[data-look="{look}"]').click()
-            assert find('[data-kiste-puzzle]').get_attribute('data-style') == look
-            assert find('[data-look][aria-pressed=true]').count() == 1
+            find(f'.board-looks [data-look="{look}"]').click()
+            assert find('body').get_attribute('data-look') == look
+            assert find('[data-look][aria-checked=true]').evaluate_all('pressed => pressed.map(b => b.dataset.look)') == [look, look]
             if not path.startswith('en/'):
                 find('.kiste-play').screenshot(path=args.output/f'{look}.png')
         find('[data-tile="8"]').click()

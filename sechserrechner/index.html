@@ -2,34 +2,40 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101E31">
-  <title>Notenrechner Schweiz — Notenschnitt und Zielnote berechnen · misterpfister.net</title>
+  <title>Notenrechner Schweiz — Notenschnitt und Zielnote berechnen</title>
   <meta name="description" content="Gewichtete Noten, Zielnoten und Was-wäre-wenn-Szenarien. Fächer lokal speichern, Daten exportieren und Punkte in Noten umrechnen.">
   <link rel="canonical" href="https://misterpfister.net/sechserrechner/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta property="og:title" content="Notenrechner Schweiz — Notenschnitt und Zielnote berechnen · misterpfister.net">
+  <link rel="manifest" href="./app.webmanifest">
+  <meta property="og:title" content="Notenrechner Schweiz — Notenschnitt und Zielnote berechnen">
   <meta property="og:description" content="Gewichtete Noten, Zielnoten und Was-wäre-wenn-Szenarien. Fächer lokal speichern, Daten exportieren und Punkte in Noten umrechnen.">
+  <meta property="og:site_name" content="misterpfister.net">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:url" content="https://misterpfister.net/sechserrechner/">
-  <meta property="og:image" content="https://misterpfister.net/assets/og-noten.jpg">
+  <meta property="og:image" content="https://misterpfister.net/assets/og-notenrechner.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Notenrechner: Die nächste Note? Kein Ratespiel.">
+  <meta property="og:image:alt" content="Notenrechner: Notenschnitt und Zielnote berechnen. Um einen Berg liegt die Skala von 1 bis 6, der Schnitt ist 5.25.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=flug-2"></script>
-  <script src="../assets/theme.js?v=flug-2"></script>
-  <script src="../assets/finder.js?v=flug-5" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Notenrechner","url":"https://misterpfister.net/sechserrechner/","applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"de-CH","author":{"@id":"https://misterpfister.net/#kilian"}}</script>
+  <script src="../assets/transitions.js?v=flug-8"></script>
+  <script src="../assets/theme.js?v=flug-8"></script>
+  <script src="../assets/finder.js?v=flug-8" defer></script>
   <script>/* Reserve the saved layout before the deferred grades.js builds it (no layout shift). */try{if(localStorage.getItem('misterpfister-grades-saving')!=='false'){const d=JSON.parse(localStorage.getItem('misterpfister-grades-v2')),s=d&&Array.isArray(d.subjects)&&d.subjects[d.active|0],r=document.documentElement;if(s&&Array.isArray(s.entries)){r.style.setProperty('--grade-rows',Math.min(s.entries.length,100)||2);if(s.entries.some(e=>e&&typeof e.grade==='string'&&e.grade.trim()))r.dataset.gradeFilled=''}if(d.subjects.length>1)r.dataset.gradeMulti=''}}catch{}</script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-7">
-  <link rel="stylesheet" href="../assets/grades.css?v=flug-7">
+  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/grades.css?v=flug-8">
   <noscript><style>.calculator-layout, .points-cards { display: none; }</style></noscript>
-  <script src="../assets/motion.js?v=flug-7" defer></script>
-  <script src="../assets/tool-storage.js?v=flug-2" defer></script>
-  <script src="../assets/tool-math.js?v=flug-2" defer></script>
-  <script src="../assets/grades.js?v=flug-7" defer></script>
+  <style>@page report { size: A4; margin: 0; }</style>
+  <script src="../assets/motion.js?v=flug-8" defer></script>
+  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/tool-storage.js?v=flug-8" defer></script>
+  <script src="../assets/tool-math.js?v=flug-8" defer></script>
+  <script src="../assets/grades.js?v=flug-8" defer></script>
 </head>
 <body class="tool-page grade-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -45,78 +51,90 @@
     </div>
   </header>
   <noscript><div class="noscript wrap">Für die Berechnung bitte JavaScript aktivieren. Alle Berechnungen laufen lokal in deinem Browser.</div></noscript>
+  <div class="wrap" id="loadError" role="alert" hidden>Der Rechner konnte nicht geladen werden. Bitte lade die Seite neu.</div>
+  <script>/* A script that is missing or broken must not leave a dead form behind. */addEventListener('load',()=>{if(!document.documentElement.dataset.ready){document.getElementById('loadError').hidden=false;document.querySelectorAll('.calculator-layout, .points-panel').forEach(el=>{el.inert=true})}})</script>
   <main id="main" class="tool-main">
     <div class="wrap">
-      <div class="tool-intro load-rise" style="--i:0">
-        <span class="tool-glyph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round"><defs><linearGradient id="gradeFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient></defs><path d="M12.69 35.31A16 16 0 1 1 35.31 35.31" stroke="var(--rule-strong)" stroke-width="2"/><path d="M12.69 35.31A16 16 0 1 1 39.95 25.26" stroke="url(#gradeFilm)" stroke-width="5"/><path d="M24 24 33.97 24.78" stroke="var(--ink)" stroke-width="2"/><circle cx="39.95" cy="25.26" r="3.2" fill="url(#gradeFilm)"/><circle cx="24" cy="24" r="2.4" fill="var(--ink)"/></svg></span>
+      <div class="opening load-rise" style="--i:0">
         <div>
           <p class="eyebrow">01 / Schule<span class="eyebrow-extra"> · Schweizer Noten</span></p>
           <h1>Noten<span class="film-text">rechner</span></h1>
-          <p class="tool-lead">Trage deine Noten ein und sieh, was dir zur Zielnote fehlt.</p>
         </div>
+        <p class="tool-lead">Trage deine Noten ein und sieh, was dir zur Zielnote fehlt.</p>
         <span class="local-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Nur in deinem Browser</span>
       </div>
 
-      <div class="calculator-layout" data-grade-app>
+      <div class="calculator-layout starts-empty" data-grade-app>
         <div class="subject-bar load-rise" style="--i:1">
           <label class="field subject-field grow"><span class="field-label eyebrow">Fach</span><select id="subjectSelect" aria-label="Fach auswählen"></select></label>
           <button type="button" class="icon-button bar-button" id="addSubject" aria-label="Fach hinzufügen" title="Fach hinzufügen"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
           <button type="button" class="icon-button bar-button" id="openSubjectSettings" aria-controls="subjectSettings" aria-label="Fach und Datensicherung öffnen" title="Fach und Datensicherung"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-          <a class="subject-summary text-button" id="subjectSummary" href="#overviewPanel" hidden></a>
+          <a class="subject-summary text-button" id="subjectSummary" href="#overviewPanel" hidden><span class="on-wide" id="summaryCount"></span><span id="summaryTotal"></span></a>
           <form id="subjectForm" class="inline-form" hidden>
-            <label class="field grow">Neues Fach<input id="subjectName" maxlength="60" placeholder="Zum Beispiel Mathematik" autocomplete="off"></label>
+            <label class="field grow">Neues Fach<input id="subjectName" maxlength="60" placeholder="z. B. Mathematik" autocomplete="off"></label>
             <button class="button secondary" type="submit">Anlegen</button>
             <button class="icon-button" type="button" id="cancelSubject" aria-label="Abbrechen"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+            <p id="subjectError" class="form-message" role="status"></p>
           </form>
         </div>
 
         <section class="panel tint-grade result-panel load-rise" style="--i:2" data-transition-target="grade" aria-labelledby="result-title">
-          <div class="panel-heading">
-            <div><h2 id="result-title">Dein Schnitt</h2><p class="result-subject eyebrow" id="resultSubject">Allgemein</p></div>
-            <span class="tag" id="gradeCount" data-state="empty">Noch keine Noten</span>
-          </div>
-          <div class="instrument-print summit" aria-hidden="true"><i class="altitude"></i></div>
-          <div class="gauge-wrap is-empty" data-intro>
-            <div class="grade-scale" role="img" id="gradeScale" aria-label="Notenskala von 1 bis 6">
-              <svg class="gauge" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="gaugeFill" gradientUnits="userSpaceOnUse" x1="28" y1="0" x2="212" y2="0"><stop offset="0" class="gauge-stop-a"/><stop offset="1" class="gauge-stop-b"/></linearGradient>
-                  <mask id="gaugeNotch" maskUnits="userSpaceOnUse" x="0" y="0" width="240" height="240"><rect width="240" height="240" fill="#fff"/><path d="M158.14 45.16 165.4 30.9" stroke="#000" stroke-width="4" stroke-linecap="butt"/></mask>
-                </defs>
-                <g class="gauge-ticks"><line class="is-int" x1="44.34" y1="195.66" x2="37.27" y2="202.73"/><line x1="16.33" y1="153.68" x2="11.58" y2="155.23"/><line class="is-int" x1="14.32" y1="103.26" x2="4.44" y2="101.7"/><line x1="31.82" y1="55.93" x2="27.77" y2="52.99"/><line class="is-int" x1="71.42" y1="24.66" x2="66.88" y2="15.75"/><line x1="120" y1="11" x2="120" y2="6"/><line class="is-int" x1="168.58" y1="24.66" x2="173.12" y2="15.75"/><line x1="208.18" y1="55.93" x2="212.23" y2="52.99"/><line class="is-int" x1="225.68" y1="103.26" x2="235.56" y2="101.7"/><line x1="223.67" y1="153.68" x2="228.42" y2="155.23"/><line class="is-int" x1="195.66" y1="195.66" x2="202.73" y2="202.73"/></g>
-                <path class="gauge-zone" d="M63.43 176.57A80 80 0 0 1 156.32 48.72"/>
-                <g mask="url(#gaugeNotch)">
-                  <circle class="gauge-track" cx="120" cy="120" r="92" pathLength="100" transform="rotate(135 120 120)"/>
-                  <circle class="gauge-fill" id="scaleFill" cx="120" cy="120" r="92" pathLength="100" transform="rotate(135 120 120)"/>
-                </g>
-                <line class="scale-reference" x1="154.5" y1="52.28" x2="169.94" y2="21.99"/>
-                <circle class="gauge-sim-arc" id="scenarioArc" cx="120" cy="120" r="103" pathLength="100" transform="rotate(135 120 120)"/>
-                <g class="gauge-labels"><text x="71.92" y="168.08">1</text><text x="52.84" y="109.36">2</text><text x="89.13" y="59.41">3</text><text x="150.87" y="59.41">4</text><text x="187.16" y="109.36">5</text><text x="168.08" y="168.08">6</text></g>
-              </svg>
-              <span class="gauge-pointer" id="scalePointer" hidden><i></i></span>
-              <span class="gauge-pointer is-sim" id="scenarioPointer" hidden><i></i></span>
-              <span class="gauge-pointer is-target" id="targetPointer" hidden><i></i></span>
+          <div class="summit-print">
+            <div class="panel-heading">
+              <div><h2 id="result-title">Dein Schnitt</h2><p class="result-subject" id="resultSubject">Allgemein</p></div>
+              <span class="tag" id="gradeCount" data-state="empty">Noch keine Noten</span>
             </div>
-            <div class="grade-metric" aria-live="polite" aria-atomic="true">
-              <output id="average" aria-label="Gerundeter Notendurchschnitt" data-state="empty">-.--</output>
+            <div class="gauge-wrap is-empty">
+              <div class="grade-scale" role="img" id="gradeScale" aria-label="Notenskala von 1 bis 6">
+                <svg class="gauge" viewBox="-120 -120 240 240" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="skyInk" gradientUnits="userSpaceOnUse" x1="0" y1="24" x2="0" y2="38"><stop/><stop offset="1"/></linearGradient>
+                    <linearGradient id="lacquer" gradientUnits="userSpaceOnUse" x1="0" y1="-101" x2="0" y2="76"><stop/><stop offset="1"/></linearGradient>
+                    <path id="route" d="M-38 38C-40.8 36.8-49.8 33.2-54.5 30.5C-59.2 27.8-63.9 24.4-66 21.5C-68.1 18.6-67.6 15.5-67 13C-66.4 10.5-64.8 8.5-62.5 6.5C-60.2 4.5-55.7 3.2-53 1C-50.3-1.2-48.4-4.7-46.5-7C-44.6-9.3-43.8-11-41.5-13C-39.2-15-35.3-17-33-19C-30.7-21-29.7-22.9-27.5-25C-25.3-27.1-22-29.5-20-31.5C-18-33.5-16.7-34.9-15.5-37C-14.3-39.1-14.2-41.7-13-44C-11.8-46.3-10.7-48.7-8.5-51C-6.3-53.3-1.1-56.8.4-58"/>
+                    <clipPath id="routeDone"><rect id="routeWalked" x="-120" y="44" width="240" height="120"/></clipPath>
+                  </defs>
+                  <g class="gauge-ticks"><path d="M-58.27 58.27A82.4 82.4 0 1 1 58.27 58.27" pathLength="150" stroke-width="2.4" stroke-dasharray=".25 2.75" stroke-dashoffset=".125"/><path d="M-57.70 57.70A81.6 81.6 0 1 1 57.70 57.70" pathLength="150" stroke-width="4" stroke-dasharray=".35 14.65" stroke-dashoffset=".175"/><path d="M-56.99 56.99A80.6 80.6 0 1 1 56.99 56.99" pathLength="150" stroke-width="6" stroke-dasharray=".5 29.5" stroke-dashoffset=".25"/></g>
+                  <circle class="gauge-fall" cy="3" r="94" pathLength="100" transform="rotate(135)"/><circle class="gauge-fall" cy="4.5" r="94" pathLength="100" transform="rotate(135)"/><circle class="gauge-rim" r="94" pathLength="100" transform="rotate(135)"/>
+                  <circle class="gauge-track" r="94" pathLength="100" transform="rotate(135)"/><circle class="gauge-pit" r="100" pathLength="100" transform="rotate(135)"/>
+                  <g class="gauge-fill" id="scaleFill"><circle r="94" pathLength="100" transform="rotate(135)"/><circle class="gauge-sheen" r="97" pathLength="100" transform="rotate(135)"/></g>
+                  <g class="gauge-sim-arc" id="scenarioArc"><circle r="106" pathLength="100" transform="rotate(135)"/><circle r="106" pathLength="100" transform="rotate(135)"/></g>
+                  <path class="scale-reference" d="M34.05-66.83 39.5-77.52"/><path class="scale-notch" d="M39.5-77.52 45.85-89.99"/>
+                  <g class="gauge-labels"><text x="-60" y="86.5">1</text><text x="-68.64" y="-10.87">2</text><text x="-31.55" y="-61.92">3</text><text x="31.55" y="-61.92">4</text><text x="68.64" y="-10.87">5</text><text x="60" y="86.5">6</text></g>
+                  <use class="route-edge is-ahead" href="#route"/><use class="route-ahead" href="#route"/>
+                  <g clip-path="url(#routeDone)"><use class="route-edge" href="#route"/><use class="route-done" href="#route"/></g>
+                  <path class="flag-pole" d="M.4-57V-75.4"/>
+                  <g id="summitFlag" class="summit-flag"><path/><path/></g>
+                  <g id="routeTarget" class="route-target" hidden><path d="M0-3-5-11H5Z"/></g>
+                  <circle id="simClimber" class="climber-sim" r="5.2" hidden/>
+                  <circle id="climber" class="climber" r="4.6" hidden/>
+                </svg>
+                <span class="gauge-pointer" id="scalePointer" hidden><i></i></span>
+                <span class="gauge-pointer is-target" id="targetPointer" hidden><i></i></span>
+                <span class="gauge-pointer is-sim" id="scenarioPointer" hidden><i></i></span>
+              </div>
+              <div class="grade-metric">
+                <output id="average" aria-label="Gerundeter Notendurchschnitt" aria-live="off" data-state="empty">–</output>
+              </div>
             </div>
+            <p class="reading is-sim" id="readingSim" hidden>Simulation <b><i></i><span id="keySim"></span></b></p>
+            <p class="reading is-target" id="readingTarget" hidden>Ziel <b><i></i><span id="keyTarget"></span></b></p>
           </div>
-          <div class="result-meta"><span id="averageDetail">Trage deine erste Note ein.</span><span id="averageExact" class="mono-data"></span><button class="text-button empty-result-example" type="button" id="resultExample" data-result-example>Mit Beispiel ausprobieren&nbsp;<span aria-hidden="true">→</span></button></div>
-          <p class="result-explanation"><span class="scale-key"><i class="key-current"></i>Aktuell</span><span class="scale-key"><i class="key-scenario"></i>Simulation</span><span class="scale-key"><i class="key-target"></i>Ziel</span><span class="scale-key"><i class="key-reference"></i>4.0: Orientierung, keine Bestehensgarantie</span></p>
+          <div class="result-meta"><span><span id="averageDetail">Trage deine erste Note ein.</span><span id="averageRounding" class="on-wide"></span></span><span id="averageExact" class="mono-data"></span><button class="text-button empty-result-example" type="button" id="resultExample" data-result-example>Mit Beispiel ausprobieren&nbsp;<span aria-hidden="true">→</span></button></div>
           <div class="entry-chart" id="entryChart" aria-hidden="true" data-empty="true">
             <div class="chart-plot"><div class="chart-bars"></div><b class="chart-line is-ref"></b><b class="chart-line is-need" hidden></b><b class="chart-line is-avg" hidden></b></div>
-            <p class="chart-caption"><span>Balkenbreite = Gewicht</span><span>Höhe = Note</span></p>
+            <p class="chart-caption"><span class="on-wide">Breite = Gewicht</span><span class="on-wide">Höhe = Note</span><span><i class="key-ref"></i>4.0</span><span id="captionNext" hidden><i class="key-ghost"></i>nächste Note<span class="on-wide">, ziehbar</span></span><span id="captionNeed" hidden><i class="key-need"></i>nötige Note</span></p>
             <p class="chart-empty">Noch keine Noten. Tipp: «Beispiel laden».</p>
           </div>
         </section>
 
         <section class="panel input-panel load-rise" style="--i:3" id="noten" aria-labelledby="entries-title">
           <div class="panel-heading">
-            <h2 id="entries-title">Deine Noten</h2>
+            <h2 id="entries-title">Deine Noten</h2><p class="live-average" id="liveAverage" aria-hidden="true"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke-linecap="round"><path d="M11 37a18 18 0 1 1 26 0" stroke="currentColor" stroke-opacity=".2" stroke-width="5"/><path class="fill" d="M11 37a18 18 0 1 1 26 0" pathLength="100" stroke="var(--grade-gfx)" stroke-width="5"/><path class="hand" d="M24 24V11" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="3.4" fill="currentColor"/></svg><b id="liveValue"></b></p>
+            <button type="button" class="icon-button" id="undoLast" aria-label="Letzten Schritt rückgängig machen" title="Rückgängig" hidden><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6 4 11l5 5M4 11h9.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
             <button type="button" class="text-button" id="loadExample">Beispiel laden</button>
           </div>
           <div class="grade-columns eyebrow" aria-hidden="true"><span>#</span><span>Prüfung<span class="col-optional"> (optional)</span></span><span>Note</span><span>Gewicht</span><span></span></div>
-          <div class="compact-result compact-bar" id="compactResult" hidden><span id="compactAverage"></span><a class="text-button" href="#result-title">Zum Ergebnis ↑</a></div>
+          <a class="compact-result compact-bar" id="compactResult" href="#result-title" hidden><span><span class="bar-extra" id="compactAverage"></span><span class="bar-short" id="compactShort" aria-hidden="true"></span></span><span class="compact-go"><span class="bar-extra">Zum Ergebnis </span><span id="compactArrow" aria-hidden="true">↑</span></span></a>
           <form id="gradeForm" novalidate><div id="gradeEntries" class="grade-entries"></div><button class="button ghost add-row" type="button" id="addEntry"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Note hinzufügen <kbd class="enter-hint" aria-hidden="true">⏎ Enter</kbd></button><button type="submit" class="sr-only" tabindex="-1">Noten berechnen</button></form>
           <div class="toast" id="gradeToast" role="status" hidden>
             <span id="toastMessage"></span>
@@ -124,7 +142,9 @@
             <button class="icon-button" type="button" id="closeToast" aria-label="Hinweis schliessen"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
           </div>
           <p class="fineprint input-limits">Noten 1–6 · Gewicht 0.01–100 · höchstens 2 Dezimalstellen.</p>
-          <p id="gradeError" class="form-message" role="status"></p>
+          <p id="saveFault" class="form-message save-fault" role="status"></p>
+          <p id="gradeSummary" class="sr-only" role="status"></p>
+          <p id="gradeError" class="form-message"></p>
         </section>
 
         <section class="panel next-panel load-rise" style="--i:4" aria-labelledby="next-title">
@@ -133,7 +153,7 @@
             <span class="tag">Planung</span>
           </div>
           <div class="next-weight">
-            <label class="field">Gewicht der nächsten Note<input type="text" inputmode="decimal" id="nextWeight" value="1" maxlength="20"></label>
+            <label class="field">Gewicht der nächsten Note<input type="text" inputmode="decimal" id="nextWeight" value="1" maxlength="20" placeholder="1"></label>
             <div class="chips" role="group" aria-label="Gewicht schnell wählen"><button type="button" class="chip" data-next-weight="0.5" aria-pressed="false">0.5</button><button type="button" class="chip" data-next-weight="1" aria-pressed="true">1</button><button type="button" class="chip" data-next-weight="2" aria-pressed="false">2</button></div>
           </div>
           <div id="gradeComparison" class="comparison" role="group" aria-labelledby="compareTitle" hidden>
@@ -146,12 +166,12 @@
               <p class="next-lead">… deine nächste Note so ausfällt?</p>
               <div class="scenario-row">
                 <input type="range" class="range" id="scenarioSlider" min="1" max="6" step="0.01" value="5" aria-label="Nächste Note simulieren" style="--p:.8">
-                <label class="field small-field"><span class="sr-only">Simulierte nächste Note</span><input type="text" inputmode="decimal" id="scenarioGrade" value="5.00" aria-label="Simulierte nächste Note"></label>
+                <label class="field small-field"><span class="sr-only">Simulierte nächste Note</span><input type="text" inputmode="decimal" id="scenarioGrade" value="5.00" maxlength="20" aria-label="Simulierte nächste Note"></label>
               </div>
               <div class="range-scale" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
-              <div class="scenario-answer" aria-live="polite" aria-atomic="true">
+              <div class="scenario-answer">
                 <span>Neuer Schnitt<small id="scenarioWeightLabel">mit Gewicht 1</small></span>
-                <output id="scenarioResult" data-state="empty">-.--</output>
+                <output id="scenarioResult" aria-live="off" data-state="empty">–</output>
               </div>
               <span class="delta-chip" id="scenarioDelta" aria-hidden="true" data-dir="none"></span>
               <p class="fineprint" id="scenarioHint">Mindestens eine aktuelle Note eingeben.</p>
@@ -159,11 +179,13 @@
             <div class="next-block is-target" role="group" aria-labelledby="target-title">
               <h3 id="target-title"><i class="block-key" aria-hidden="true"></i>Deine Zielnote</h3>
               <div class="target-grid">
-                <label class="field">Zielschnitt<input type="text" inputmode="decimal" id="targetAverage" value="4.00"></label>
+                <label class="field">Zielschnitt<input type="text" inputmode="decimal" id="targetAverage" value="4.00" maxlength="20"></label>
                 <label class="field">Ziel gilt für<select id="targetBasis"><option value="exact">Ungerundeten Schnitt</option><option value="display">Gerundete Anzeige</option></select></label>
               </div>
-              <div class="target-answer" id="targetResult" role="status">Zuerst eine aktuelle Note eingeben.</div>
+              <div class="target-answer" id="targetResult">Zuerst eine aktuelle Note eingeben.</div>
               <p class="fineprint" id="targetDetail">Der Planer berücksichtigt deine gewählten Notenschritte.</p>
+              <div class="series" id="targetSeries" hidden><p id="seriesTitle"></p><ul id="seriesList"></ul></div>
+              <p class="fineprint">4.0 ist eine Orientierung, keine Bestehensgarantie.</p>
             </div>
           </div>
         </section>
@@ -191,6 +213,7 @@
                 <div class="utility-actions">
                   <button class="button secondary small" id="exportGrades" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg> Export</button>
                   <button class="button secondary small" id="importGrades" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9m-5 5 5-5 5 5M4 8V3h16v5"/></svg> Import</button>
+                  <button class="button secondary small" id="printGrades" type="button"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H3V8h18v9h-4M7 14h10v7H7z"/></svg> Drucken</button>
                   <button class="text-button danger-text" id="deleteSubject" type="button">Fach löschen</button>
                 </div>
                 <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -209,15 +232,16 @@
         <div class="table-scroll">
           <table class="overview-table data-table">
             <thead>
-              <tr><th scope="col">Fach</th><th scope="col">Noten</th><th scope="col">Schnitt</th></tr>
+              <tr><th scope="col">Fach</th><th scope="col">Noten</th><th scope="col">zu 4.0</th><th scope="col">Schnitt</th></tr>
             </thead>
             <tbody id="overviewRows"></tbody>
             <tfoot>
-              <tr><th scope="row" colspan="2">Gesamtschnitt</th><td id="overviewAverage">–</td></tr>
+              <tr><th scope="row" colspan="3">Gesamtschnitt</th><td id="overviewAverage">–</td></tr>
+              <tr><td colspan="4" id="overviewBalance"></td></tr>
             </tfoot>
           </table>
         </div>
-        <p class="fineprint">Mittel der gerundeten Fachschnitte, jeweils mit der Rundung des Fachs. Massgebend sind die Regeln deiner Schule.</p>
+        <p class="fineprint">Mittel der gerundeten Fachschnitte, jeweils mit der Rundung des Fachs. Nur zur Orientierung: Ob und wie Minuspunkte doppelt zählen, regelt deine Schule.</p>
       </section>
 
       <section class="panel points-panel" aria-labelledby="points-title">
@@ -228,7 +252,7 @@
         </div>
         <div class="points-cards">
           <div class="points-card" role="group" aria-labelledby="points-a-title">
-            <h3 id="points-a-title">Punkte → Note</h3>
+            <h3 id="points-a-title">Punkte&nbsp;→ Note</h3>
             <div class="points-form">
               <label class="field">Erreichte Punkte<input type="text" inputmode="decimal" id="pointsEarned" value="45"></label>
               <label class="field">Maximale Punkte<input type="text" inputmode="decimal" id="pointsMax" value="60"></label>
@@ -242,6 +266,7 @@
                 <span>Rechnerische Note</span>
                 <output id="pointsResult">4.75</output>
               </div>
+              <button class="button secondary small" id="pointsToGrade" type="button">Als Note übernehmen</button>
             </div>
             <p id="pointsError" class="form-message" role="status"></p>
           </div>
@@ -265,7 +290,7 @@
     </div>
   </main>
   <footer class="site-footer">
-    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
+    <div class="terminus" data-view="pass" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>
@@ -274,5 +299,48 @@
     </div>
     <div class="wrap"><svg class="footer-mark" data-spotlight viewBox="0 0 1000 160" aria-hidden="true" focusable="false"><text class="mark-base" x="0" y="132" textLength="1000" lengthAdjust="spacingAndGlyphs">misterpfister</text><text class="mark-lit" x="0" y="132" textLength="1000" lengthAdjust="spacingAndGlyphs">misterpfister</text></svg></div>
   </footer>
+  <!-- Print: one A4 sheet instead of the page. grades.js fills a copy on beforeprint. Strokes and borders only, so it needs no printed backgrounds. -->
+  <template id="reportTemplate">
+    <article class="report">
+      <p class="report-head"><span>Notenrechner</span><time data-r="date"></time></p>
+      <h1>Mein <em>Zwischenstand</em></h1>
+      <section class="report-subject">
+        <div>
+          <svg class="report-gauge" viewBox="-140 -138 280 236" aria-hidden="true">
+            <path class="r-hair" d="M-79.2 79.2A112 112 0 1 1 79.2 79.2"/>
+            <path d="M-77.78 77.78A110 110 0 1 1 77.78 77.78" pathLength="150" stroke-width="4" stroke-dasharray=".25 2.75" stroke-dashoffset=".125"/>
+            <path d="M-76.72 76.72A108.5 108.5 0 1 1 76.72 76.72" pathLength="150" stroke-width="7" stroke-dasharray=".35 14.65" stroke-dashoffset=".175"/>
+            <path d="M-74.25 74.25A105 105 0 1 1 74.25 74.25" pathLength="150" stroke-width="14" stroke-dasharray=".55 29.45" stroke-dashoffset=".275"/>
+            <path class="r-hair" d="M-65.76 65.76A93 93 0 1 1 65.76 65.76L58.69 58.69A83 83 0 1 0 -58.69 58.69Z"/>
+            <path class="r-fill" data-r="arc" d="M-62.23 62.23A88 88 0 1 1 62.23 62.23" pathLength="150" stroke-width="10"/>
+            <g data-r="needle"><path d="M0 -74V-116" stroke-width="1.4"/><circle cy="-88" r="7.5" fill="#fff" stroke-width="2"/></g>
+            <path data-r="target" d="M-5.5 -66.5H5.5L0 -76.5Z" stroke-width="1.4" stroke-linejoin="round"/>
+            <g class="r-numerals"><text x="-88.4" y="88.4">1</text><text x="-118.9" y="-38.6">2</text><text x="-56.7" y="-111.4">3</text><text x="56.7" y="-111.4">4</text><text x="118.9" y="-38.6">5</text><text x="88.4" y="88.4">6</text></g>
+            <text class="r-average" y="4" data-r="average"></text>
+            <text class="r-count" y="44" data-r="count"></text>
+          </svg>
+          <p class="report-key" data-r="exact"></p>
+        </div>
+        <h2 data-r="name"></h2>
+        <div class="report-grades" data-r="grades">
+          <table>
+            <thead><tr><th>Prüfung</th><th>Gewicht</th><th>Note</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="report-target">
+          <p class="r-label"><svg viewBox="-7 -78 14 13" aria-hidden="true"><path d="M-5.5 -66.5H5.5L0 -76.5Z" stroke-width="1.6" stroke-linejoin="round"/></svg><span data-r="goal"></span><br><span data-r="weight"></span></p>
+          <div><p class="r-answer" data-r="answer"></p><p data-r="detail"></p></div>
+        </div>
+      </section>
+      <section class="report-all" data-r="all">
+        <h2>Alle Fächer</h2>
+        <div class="r-axis"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+        <div class="r-rows" data-r="subjects"><svg viewBox="0 0 5 1" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0V1M1 0V1M2 0V1M4 0V1M5 0V1"/><path class="r-four" d="M3 0V1"/></svg></div>
+        <p class="r-total"><span>Gesamtschnitt</span><small data-r="balance"></small><b data-r="total"></b></p>
+      </section>
+      <p class="report-foot"><span>Nur zur Orientierung. Massgebend sind die Regeln deiner Schule.</span><span>misterpfister.net/sechserrechner</span></p>
+    </article>
+  </template>
 </body>
 </html>

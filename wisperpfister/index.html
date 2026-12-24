@@ -2,34 +2,39 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101E31">
   <title>Wisperpfister — Diktieren auf dem Gerät · misterpfister.net</title>
-  <meta name="description" content="Wisperpfister: Taste halten, sprechen, loslassen. Diktieren auf dem Mac und auf dem iPhone, Deutsch zuerst. Erkennung und Bereinigung laufen auf dem Gerät. Bald im App Store.">
+  <meta name="description" content="Taste halten, sprechen, loslassen: Diktieren auf Mac und iPhone, Deutsch zuerst. Erkennung und Bereinigung laufen auf dem Gerät. Bald im App Store.">
   <link rel="canonical" href="https://misterpfister.net/wisperpfister/">
   <link rel="alternate" hreflang="de" href="https://misterpfister.net/wisperpfister/">
   <link rel="alternate" hreflang="en" href="https://misterpfister.net/en/wisperpfister/">
   <link rel="alternate" hreflang="x-default" href="https://misterpfister.net/wisperpfister/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta property="og:title" content="Wisperpfister — Diktieren auf dem Gerät · misterpfister.net">
-  <meta property="og:description" content="Wisperpfister: Taste halten, sprechen, loslassen. Diktieren auf dem Mac und auf dem iPhone, Deutsch zuerst. Erkennung und Bereinigung laufen auf dem Gerät. Bald im App Store.">
+  <meta property="og:description" content="Taste halten, sprechen, loslassen: Diktieren auf Mac und iPhone, Deutsch zuerst. Erkennung und Bereinigung laufen auf dem Gerät. Bald im App Store.">
+  <meta property="og:site_name" content="misterpfister.net">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
+  <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:url" content="https://misterpfister.net/wisperpfister/">
-  <meta property="og:image" content="https://misterpfister.net/assets/og-wisper.jpg">
+  <meta property="og:image" content="https://misterpfister.net/assets/og-wisperpfister.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Wisperpfister: Sprechen statt tippen.">
+  <meta property="og:image:alt" content="Wisperpfister: Sprechen. Fertig. Aus einer Taste fliesst ein Band aus farbigen Fäden.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=flug-2"></script>
-  <script src="../assets/theme.js?v=flug-2"></script>
-  <script src="../assets/finder.js?v=flug-5" defer></script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-7">
-  <link rel="stylesheet" href="../assets/kiste.css?v=flug-7">
-  <link rel="stylesheet" href="../assets/wisper.css?v=flug-7">
-  <script src="../assets/motion.js?v=flug-7" defer></script>
-  <script src="../assets/wisper.js?v=flug-2" defer></script>
+  <script src="../assets/transitions.js?v=flug-8"></script>
+  <script src="../assets/theme.js?v=flug-8"></script>
+  <script src="../assets/finder.js?v=flug-8" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/kiste.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/wisper.css?v=flug-8">
+  <script src="../assets/motion.js?v=flug-8" defer></script>
+  <script src="../assets/silk.js?v=flug-8" defer></script>
+  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/wisper.js?v=flug-8" defer></script>
 </head>
 <body class="tool-page wisper-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -46,136 +51,141 @@
     </div>
   </header>
   <main id="main" class="tool-main">
-    <div class="wrap">
-      <div class="tool-intro load-rise" style="--i:0">
-        <span class="tool-glyph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round"><defs><linearGradient id="wisperFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient></defs><circle cx="24" cy="24" r="20.4" pathLength="24" stroke="var(--faint)" stroke-dasharray=".06 .94" stroke-width="1.8" stroke-linecap="butt"/><path stroke="url(#wisperFilm)" stroke-width="3" d="M10.2 21.85v4.3M14.8 18.65v10.7M19.4 14.55v18.9M24 10.5v27M28.6 14.55v18.9M33.2 18.65v10.7M37.8 21.85v4.3"/><circle cx="34.26" cy="3.86" r="1.6" fill="var(--wisper-gfx)"/></svg></span>
+    <div class="wisper-stage" data-transition-target="wisper">
+      <div class="wrap tool-intro">
         <div>
           <p class="eyebrow">Wisperpfister<span class="eyebrow-extra"> · Mac und iPhone · Demnächst</span></p>
-          <h1 id="wisper-title">Sprechen. <span class="film-text">Fertig.</span></h1>
+          <h1 id="wisper-title">Sprechen. <span class="film-text">Fertig<b>.</b></span></h1>
           <p class="tool-lead">Taste halten, sprechen, loslassen. Der Text steht im Feld, in dem du gerade schreibst.</p>
+          <a class="wisper-soonline" href="#verfuegbar"><span class="status-dot"></span>Demnächst · iPhone und Mac</a>
         </div>
         <span class="local-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Bleibt auf dem Gerät</span>
       </div>
 
-      <div class="wisper-layout">
-        <section class="panel tint-wisper wisper-demo load-rise" style="--i:1" data-transition-target="wisper" data-wisper-demo data-phase="done" aria-labelledby="demo-title">
-          <div class="panel-heading">
-            <h2 id="demo-title">So wird aus Sprache Text.</h2>
-            <span class="tag">Beispiel</span>
-          </div>
+      <section class="wrap wisper-demo" data-wisper-demo data-phase="done" aria-labelledby="demo-title">
+        <div class="panel-heading">
+          <h2 id="demo-title">So wird aus Sprache Text.</h2>
+          <span class="tag">Beispiel, ohne Mikrofon</span>
           <div class="segmented wisper-switch" role="radiogroup" aria-label="Gerät für das Beispiel">
             <label><input type="radio" name="platform" value="mac" checked><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg>Mac</span></label>
             <label><input type="radio" name="platform" value="iphone"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg>iPhone</span></label>
           </div>
-
-          <ol class="wisper-steps">
-            <li data-step="listen"><span class="wisper-step-num">01</span><span data-only="mac"><kbd>⌘</kbd> rechts halten und sprechen</span><span data-only="iphone"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> Mikrofon tippen und sprechen</span></li>
-            <li data-step="clean"><span class="wisper-step-num">02</span><span data-only="mac">Loslassen</span><span data-only="iphone">«Fertig» tippen</span></li>
-          </ol>
-
-          <div class="sound-window" aria-hidden="true"><div class="sound-silk"></div></div>
-          <div class="wisper-meter" aria-hidden="true"><i style="--h:.35;--k:0"></i><i style="--h:.5;--k:1"></i><i style="--h:.7;--k:2"></i><i style="--h:.45;--k:3"></i><i style="--h:.85;--k:4"></i><i style="--h:.6;--k:5"></i><i style="--h:1;--k:6"></i><i style="--h:.75;--k:7"></i><i style="--h:.5;--k:8"></i><i style="--h:.9;--k:9"></i><i style="--h:.65;--k:10"></i><i style="--h:.4;--k:11"></i><i style="--h:.8;--k:12"></i><i style="--h:.55;--k:13"></i><i style="--h:.95;--k:14"></i><i style="--h:.7;--k:15"></i><i style="--h:.45;--k:16"></i><i style="--h:.6;--k:17"></i><i style="--h:.85;--k:18"></i><i style="--h:.5;--k:19"></i><i style="--h:.75;--k:20"></i><i style="--h:.4;--k:21"></i><i style="--h:.65;--k:22"></i><i style="--h:.9;--k:23"></i><i style="--h:.55;--k:24"></i><i style="--h:.35;--k:25"></i><i style="--h:.5;--k:26"></i><i style="--h:.3;--k:27"></i></div>
-
-          <div class="wisper-said">
-            <span class="wisper-label">Gesprochen</span>
-            <p class="wisper-raw"><del data-word style="--k:0">ähm</del> <span data-word>der</span> <span data-word>Termin</span> <span data-word>ist</span> <del data-word style="--k:1">am</del> <del data-word style="--k:2">Dienstag,</del> <del data-word style="--k:3">äh,</del> <del data-word style="--k:4">nein,</del> <span data-word>am</span> <span data-word>Mittwoch</span></p>
-          </div>
-          <div class="wisper-field">
-            <div class="wisper-field-bar" aria-hidden="true"><i></i><i></i><i></i><span data-only="mac">Mail</span><span data-only="iphone">Notizen</span></div>
-            <span class="wisper-label">Im Feld</span>
-            <p class="wisper-final">Der Termin ist am Mittwoch.<i class="wisper-caret" aria-hidden="true"></i></p>
-          </div>
-
-          <div class="wisper-controls">
-            <button class="button secondary small" type="button" data-wisper-play><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Beispiel abspielen</button>
-            <p class="wisper-status" data-wisper-status role="status" aria-live="polite" aria-atomic="true">Zögerlaute und die Selbstkorrektur sind weg.</p>
-          </div>
-          <p class="fineprint">Das Beispiel stammt aus den Tests der Bereinigung mit Regeln, ohne KI. Was die Erkennung bei dir hört, kann abweichen.</p>
-        </section>
-
-        <aside class="panel wisper-facts load-rise" style="--i:2" aria-labelledby="facts-title">
-          <h2 id="facts-title">Was es kann</h2>
-          <ul class="wisper-list">
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M8.5 4v2M6 6c.6 3.6 2.8 6 6 7.5M11 6c-.6 3.6-2.8 6-6 7.5"/><path d="m12.5 20 4-9.5 4 9.5M14 16.8h5"/></svg><span><b>Deutsch zuerst.</b> Deutsch (Schweiz) mit ss statt ß, Deutsch (Deutschland) und Englisch (USA).</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h2.5l2-5 3 10 3-13 2.5 8H20"/></svg><span><b>Zwei Erkennungen.</b> Apple – Live-Text sofort, Parakeet – genauer als optionaler Download.</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 19 9.5-9.5M13 5l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1ZM18.5 12.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6Z"/></svg><span><b>Bereinigt.</b> Zögerlaute und Selbstkorrekturen fallen weg, der Satz bekommt Grossschreibung und Punkt.</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5A1.5 1.5 0 0 1 6.5 4H18v14H6.5A1.5 1.5 0 0 0 5 19.5Z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H18v-3M9 8h5"/></svg><span><b>Dein Wörterbuch.</b> Namen und Fachbegriffe so geschrieben, wie du sie willst.</span></li>
-          </ul>
-          <a class="text-cta" href="#verfuegbar">Wann es kommt <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-        </aside>
-      </div>
-
-      <section class="wisper-section" aria-labelledby="platforms-title">
-        <div class="wisper-heading reveal">
-          <p class="eyebrow">Zwei Geräte · ein Ablauf</p>
-          <h2 id="platforms-title">Mac und iPhone.</h2>
         </div>
-        <div class="platform-grid">
-          <article class="panel platform-card reveal" aria-labelledby="mac-title">
-            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg><i>⌘</i></span>
-            <p class="eyebrow">Mac · Menüleiste</p>
-            <h3 id="mac-title">Halten. Sprechen. Loslassen.</h3>
-            <p>Halte die Taste (ab Werk die rechte ⌘), sprich und lass los. Der bereinigte Text steht im Feld, das gerade den Fokus hat, in welcher App auch immer.</p>
-            <ul class="wisper-chips" aria-label="Funktionen auf dem Mac"><li>Jede App</li><li>Eigene Taste</li><li>KI-Bereinigung optional</li></ul>
-            <p class="platform-needs mono-data">Apple Silicon (M1 oder neuer) · macOS 27</p>
-          </article>
-          <article class="panel platform-card reveal" aria-labelledby="iphone-title">
-            <span class="platform-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg><i><svg viewBox="0 0 32 32" width="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="12" y="3" width="8" height="17" rx="4" fill="currentColor"/><path d="M7 15a9 9 0 0 0 18 0M16 24v5m-5 0h10"/></svg></i></span>
-            <p class="eyebrow">iPhone · Tastatur</p>
-            <h3 id="iphone-title">Eine ganze Tastatur. Mit Mikrofon.</h3>
-            <p>Du tippst wie gewohnt und diktierst in jeder App: Mikrofon neben der Leertaste tippen, sprechen, «Fertig». Der Text steht im Feld.</p>
-            <ul class="wisper-chips" aria-label="Funktionen auf dem iPhone"><li>Vorschläge</li><li>Kontrollzentrum</li><li>Live-Aktivität</li></ul>
-            <p class="platform-needs mono-data">iOS 26</p>
-          </article>
+
+        <div class="sound-silk" aria-hidden="true"></div>
+        <div class="wisper-hand">
+          <button class="wisper-key" type="button" data-wisper-key aria-label="Taste ⌘ halten, Beispiel ohne Mikrofon"><span class="keycap" aria-hidden="true"><i data-only="mac">⌘</i><i data-only="iphone"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i><i class="keycap-stop" data-only="iphone">Fertig</i></span></button>
+          <button class="button secondary small" type="button" data-wisper-play><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Beispiel abspielen</button>
+        </div>
+        <ol class="wisper-steps">
+          <li data-step="listen"><span class="wisper-step-num">01</span><span data-only="mac"><kbd>⌘</kbd> rechts halten und sprechen</span><span data-only="iphone">Mikrofon tippen und sprechen</span></li>
+          <li data-step="clean"><span class="wisper-step-num">02</span><span data-only="mac">Loslassen</span><span data-only="iphone">«Fertig» tippen</span></li>
+        </ol>
+
+        <div class="wisper-said">
+          <span class="wisper-label">Gesprochen</span>
+          <p class="wisper-raw"><del data-word style="--k:0">ähm</del> <span data-word>der</span> <span data-word>Termin</span> <span data-word>ist</span> <del data-word style="--k:1">am</del> <del data-word style="--k:2">Dienstag,</del> <del data-word style="--k:3">äh,</del> <del data-word style="--k:4">nein,</del> <span data-word>am</span> <span data-word>Mittwoch</span></p>
+        </div>
+        <div class="wisper-field">
+          <div class="wisper-field-bar" aria-hidden="true"><i></i><i></i><i></i><span data-only="mac">Mail</span><span data-only="iphone">Notizen</span></div>
+          <span class="wisper-label">Im Feld</span>
+          <p class="wisper-final"><span>Der</span> <span>Termin</span> <span>ist</span> <span>am</span> <span>Mittwoch.</span><i class="wisper-caret" aria-hidden="true"></i></p>
+        </div>
+
+        <div class="wisper-notes">
+          <p class="wisper-status" data-wisper-status role="status" aria-live="polite" aria-atomic="true">Zögerlaute und die Selbstkorrektur sind weg.</p>
+          <p class="fineprint">Echtes Beispiel aus den Tests der App, bereinigt nach festen Regeln, ohne KI. Bei dir kann die Erkennung etwas anderes hören.</p>
         </div>
       </section>
+    </div>
 
-      <div class="wisper-pair">
-        <section class="panel wisper-privacy reveal" aria-labelledby="privacy-title">
+    <div class="wrap">
+      <section class="wisper-facts" aria-labelledby="facts-title">
+        <h2 id="facts-title">Was es kann</h2>
+        <ul>
+          <li><span class="specimen" aria-hidden="true">ss <del>ß</del></span><span><b>Deutsch zuerst.</b> Deutsch (Schweiz) mit ss statt ß, Deutsch (Deutschland) und Englisch (USA).</span></li>
+          <li><svg class="specimen" viewBox="0 0 120 48" fill="none" stroke="currentColor" aria-hidden="true"><path d="M1 10C2.639 10.4 7.556 11.5 10.83 12.3C14.11 13.1 17.39 14.4 20.67 14.6C23.94 14.8 27.22 14.3 30.5 13.3C33.78 12.4 37.06 10.2 40.33 8.66C43.61 7.12 46.89 4.95 50.17 4.06C53.44 3.18 56.72 2.82 60 3.34C63.28 3.87 66.56 5.67 69.83 7.21C73.11 8.76 76.39 11.2 79.67 12.6C82.94 14 86.22 15.2 89.5 15.4C92.78 15.6 96.06 14.8 99.33 14C102.6 13.2 105.9 11.3 109.2 10.6C112.4 9.98 117.4 10.1 119 10"/><path d="M1 34C2.639 33.4 7.556 31.6 10.83 30.4C14.11 29.2 17.39 27.1 20.67 26.8C23.94 26.5 27.22 27.2 30.5 28.7C33.78 30.3 37.06 33.7 40.33 36.1C43.61 38.5 46.89 41.9 50.17 43.3C53.44 44.7 56.72 45.3 60 44.5C63.28 43.6 66.56 40.8 69.83 38.4C73.11 36 76.39 32 79.67 29.9C82.94 27.7 86.22 25.9 89.5 25.5C92.78 25.1 96.06 26.5 99.33 27.7C102.6 29 105.9 31.9 109.2 33C112.4 34 117.4 33.8 119 34M1 34C2.639 33.6 7.556 32.5 10.83 31.7C14.11 30.9 17.39 29.6 20.67 29.4C23.94 29.2 27.22 29.7 30.5 30.7C33.78 31.6 37.06 33.8 40.33 35.3C43.61 36.9 46.89 39.1 50.17 39.9C53.44 40.8 56.72 41.2 60 40.7C63.28 40.1 66.56 38.3 69.83 36.8C73.11 35.2 76.39 32.8 79.67 31.4C82.94 30 86.22 28.8 89.5 28.6C92.78 28.4 96.06 29.2 99.33 30C102.6 30.8 105.9 32.7 109.2 33.4C112.4 34 117.4 33.9 119 34M1 34C2.639 33.8 7.556 33.3 10.83 33C14.11 32.7 17.39 32.1 20.67 32C23.94 32 27.22 32.1 30.5 32.6C33.78 33 37.06 33.9 40.33 34.6C43.61 35.2 46.89 36.2 50.17 36.5C53.44 36.9 56.72 37.1 60 36.9C63.28 36.6 66.56 35.9 69.83 35.2C73.11 34.5 76.39 33.5 79.67 32.9C82.94 32.3 86.22 31.8 89.5 31.7C92.78 31.6 96.06 31.9 99.33 32.3C102.6 32.6 105.9 33.4 109.2 33.7C112.4 34 117.4 34 119 34M1 34C2.639 34.2 7.556 34.7 10.83 35C14.11 35.3 17.39 35.9 20.67 36C23.94 36 27.22 35.9 30.5 35.4C33.78 35 37.06 34.1 40.33 33.4C43.61 32.8 46.89 31.8 50.17 31.5C53.44 31.1 56.72 30.9 60 31.1C63.28 31.4 66.56 32.1 69.83 32.8C73.11 33.5 76.39 34.5 79.67 35.1C82.94 35.7 86.22 36.2 89.5 36.3C92.78 36.4 96.06 36.1 99.33 35.7C102.6 35.4 105.9 34.6 109.2 34.3C112.4 34 117.4 34 119 34M1 34C2.639 34.4 7.556 35.5 10.83 36.3C14.11 37.1 17.39 38.4 20.67 38.6C23.94 38.8 27.22 38.3 30.5 37.3C33.78 36.4 37.06 34.2 40.33 32.7C43.61 31.1 46.89 28.9 50.17 28.1C53.44 27.2 56.72 26.8 60 27.3C63.28 27.9 66.56 29.7 69.83 31.2C73.11 32.8 76.39 35.2 79.67 36.6C82.94 38 86.22 39.2 89.5 39.4C92.78 39.6 96.06 38.8 99.33 38C102.6 37.2 105.9 35.3 109.2 34.6C112.4 34 117.4 34.1 119 34M1 34C2.639 34.6 7.556 36.4 10.83 37.6C14.11 38.8 17.39 40.9 20.67 41.2C23.94 41.5 27.22 40.8 30.5 39.3C33.78 37.7 37.06 34.3 40.33 31.9C43.61 29.5 46.89 26.1 50.17 24.7C53.44 23.3 56.72 22.7 60 23.5C63.28 24.4 66.56 27.2 69.83 29.6C73.11 32 76.39 36 79.67 38.1C82.94 40.3 86.22 42.1 89.5 42.5C92.78 42.9 96.06 41.5 99.33 40.3C102.6 39 105.9 36.1 109.2 35C112.4 34 117.4 34.2 119 34"/></svg><span><b>Zwei Erkennungen.</b> Apples Erkennung zeigt den Text sofort beim Sprechen. Parakeet ist genauer und lässt sich zusätzlich laden.</span></li>
+          <li><span class="specimen" aria-hidden="true"><del>ähm</del></span><span><b>Bereinigt.</b> Zögerlaute und Selbstkorrekturen fallen weg, der Satz bekommt Grossschreibung und Punkt.</span></li>
+          <li><span class="specimen" aria-hidden="true"><u>Pfister</u></span><span><b>Dein Wörterbuch.</b> Namen und Fachbegriffe so geschrieben, wie du sie willst.</span></li>
+        </ul>
+        <a class="text-cta" href="#verfuegbar">Wann es kommt <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
+      </section>
+
+    </div>
+
+    <section class="wisper-section" aria-labelledby="platforms-title">
+      <div class="wrap wisper-heading reveal">
+        <p class="eyebrow">Zwei Geräte · ein Ablauf</p>
+        <h2 id="platforms-title">Mac und iPhone.</h2>
+      </div>
+      <div class="platform-grid">
+        <article class="platform-card" aria-labelledby="mac-title">
+          <span class="platform-icon" aria-hidden="true"><svg class="rings" viewBox="0 0 480 260" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor"><ellipse cx="240" cy="150" rx="118" ry="59"/><ellipse cx="240" cy="150" rx="152" ry="76"/><ellipse cx="240" cy="150" rx="192" ry="96"/><ellipse cx="240" cy="150" rx="238" ry="119"/><ellipse cx="240" cy="150" rx="290" ry="145"/><ellipse cx="240" cy="150" rx="348" ry="174"/></svg><span class="keycap"><i>⌘</i></span></span>
+          <p class="eyebrow">Mac · Menüleiste</p>
+          <h3 id="mac-title">Halten. Sprechen. Loslassen.</h3>
+          <p>Halte die Taste (ab Werk die rechte ⌘), sprich und lass los. Der bereinigte Text steht im Feld, das gerade den Fokus hat, in welcher App auch immer.</p>
+          <ul class="wisper-chips" aria-label="Funktionen auf dem Mac"><li>Jede App</li><li>Eigene Taste</li><li>KI-Bereinigung optional</li></ul>
+          <p class="platform-needs mono-data">Apple Silicon (M1 oder neuer) · macOS&nbsp;27</p>
+        </article>
+        <article class="platform-card" aria-labelledby="iphone-title">
+          <span class="platform-icon" aria-hidden="true"><svg class="rings" viewBox="0 0 480 260" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor"><ellipse cx="240" cy="150" rx="118" ry="59"/><ellipse cx="240" cy="150" rx="152" ry="76"/><ellipse cx="240" cy="150" rx="192" ry="96"/><ellipse cx="240" cy="150" rx="238" ry="119"/><ellipse cx="240" cy="150" rx="290" ry="145"/><ellipse cx="240" cy="150" rx="348" ry="174"/></svg><span class="keycap keycap-mic"><i><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></i></span></span>
+          <p class="eyebrow">iPhone · Tastatur</p>
+          <h3 id="iphone-title">Eine ganze Tastatur. Mit Mikrofon.</h3>
+          <p>Du tippst wie gewohnt und diktierst in jeder App: Mikrofon neben der Leertaste tippen, sprechen, «Fertig». Der Text steht im Feld.</p>
+          <ul class="wisper-chips" aria-label="Funktionen auf dem iPhone"><li>Vorschläge</li><li>Kontrollzentrum</li><li>Live-Aktivität</li></ul>
+          <p class="platform-needs mono-data">iOS&nbsp;26</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="leaf wisper-privacy" aria-labelledby="privacy-title">
+        <div class="leaf-head">
           <p class="eyebrow">Datenschutz</p>
-          <h2 id="privacy-title">Alles bleibt auf dem Gerät.</h2>
-          <ul class="wisper-list">
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></svg><span>Erkennung und Bereinigung laufen auf dem Mac und auf dem iPhone.</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Ins Internet geht nur der Download von Sprachmodellen: Apples Sprachmodell kommt von Apple, Parakeet von Hugging Face, wenn du ihn startest.</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>Kein Konto, keine Anmeldung.</span></li>
-          </ul>
-          <p><a href="./datenschutz/">Datenschutzerklärung lesen</a></p>
-        </section>
-        <section class="panel tint-wisper wisper-soon reveal" id="verfuegbar" aria-labelledby="soon-title">
-          <p class="eyebrow"><span class="status-dot"></span> Demnächst</p>
-          <h2 id="soon-title">Bald im App Store.</h2>
-          <p>Wisperpfister ist fast so weit. Die iPhone-App kommt in den App Store, die Mac-App als Download.</p>
-          <ul class="wisper-availability">
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg><span><b>iPhone</b> App Store</span><span class="tag">Bald</span></li>
-            <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg><span><b>Mac</b> Download</span><span class="tag">Folgt</span></li>
-          </ul>
-        </section>
-      </div>
-
-      <section class="kiste-section" id="support" aria-labelledby="support-title">
-        <div class="kiste-support panel reveal">
-          <div class="kiste-support-copy">
-            <p class="eyebrow">Support</p>
-            <h2 id="support-title">Fragen, Fehler, Wünsche?</h2>
-            <p>Schreib mir eine E-Mail. Hilfreich sind dein Gerät, die Systemversion und was du gerade diktiert hast (ohne den Text, wenn er privat ist).</p>
-            <a class="button secondary kiste-mail" href="mailto:wisperpfister@misterpfister.net?subject=Wisperpfister%20Support">wisperpfister@misterpfister.net</a>
-          </div>
-          <dl class="kiste-specs">
-            <div><dt>Geräte</dt><dd>iPhone und iPad mit iOS bzw. iPadOS 26, Mac mit macOS 27</dd></div>
-            <div><dt>Sprache</dt><dd>Oberfläche Deutsch; Diktat Deutsch (Schweiz, Deutschland) und Englisch (USA)</dd></div>
-            <div><dt>Datenschutz</dt><dd>Erkennung auf dem Gerät, kein Konto, kein Tracking. <a href="./datenschutz/">Datenschutzerklärung lesen</a></dd></div>
-          </dl>
+          <h2 id="privacy-title">Deine Diktate bleiben auf dem Gerät.</h2>
+          <a class="text-cta" href="./datenschutz/">Datenschutzerklärung lesen <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
+        <ul class="wisper-list">
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 3.5V7M14 3.5V7M10 17v3.5M14 17v3.5M3.5 10H7M3.5 14H7M17 10h3.5M17 14h3.5"/></svg><span>Erkennung und Bereinigung laufen auf dem Mac und auf dem iPhone.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg><span>Ins Internet geht nur der Download von Sprachmodellen: Apples Sprachmodell kommt von Apple, Parakeet von Hugging Face, wenn du ihn startest.</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0"/></svg><span>Kein Konto, keine Anmeldung.</span></li>
+        </ul>
       </section>
-
+      <section class="leaf" id="support" aria-labelledby="support-title">
+        <div class="leaf-head">
+          <p class="eyebrow">Support</p>
+          <h2 id="support-title">Fragen, Fehler, Wünsche?</h2>
+          <p>Schreib mir eine E-Mail. Hilfreich sind dein Gerät, die Systemversion und was du gerade diktiert hast (ohne den Text, wenn er privat ist).</p>
+          <a class="kiste-mail" href="mailto:wisperpfister@misterpfister.net?subject=Wisperpfister%20Support">wisperpfister@misterpfister.net</a>
+        </div>
+        <dl class="kiste-specs">
+          <div><dt>Geräte</dt><dd>iPhone und iPad mit iOS bzw. iPadOS&nbsp;26, Mac mit macOS&nbsp;27</dd></div>
+          <div><dt>Sprache</dt><dd>Oberfläche Deutsch; Diktat Deutsch (Schweiz, Deutschland) und Englisch (USA)</dd></div>
+          <div><dt>Datenschutz</dt><dd>Erkennung auf dem Gerät, kein Konto, kein Tracking. <a href="./datenschutz/">Datenschutzerklärung lesen</a></dd></div>
+        </dl>
+      </section>
       <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Diese Seite lädt nichts von Dritten. Gespeichert wird höchstens dein Farbschema, in deinem Browser.</p>
     </div>
+
+    <section class="wisper-soon" id="verfuegbar" aria-labelledby="soon-title">
+      <span class="platform-icon wisper-veil" aria-hidden="true"></span>
+      <div class="wrap">
+        <p class="eyebrow"><span class="status-dot"></span> Demnächst</p>
+        <h2 id="soon-title">Bald im App Store.</h2>
+        <p>Wisperpfister ist fast so weit. Die iPhone-App kommt in den App Store, die Mac-App als Download.</p>
+        <ul class="wisper-availability">
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.8" width="10" height="18.4" rx="2.6"/><path d="M10.8 5.6h2.4"/></svg><span><b>iPhone</b> App Store</span><span class="tag">Bald</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="5" width="15" height="10.5" rx="1.8"/><path d="M2.5 19h19"/></svg><span><b>Mac</b> Download</span><span class="tag">Folgt</span></li>
+        </ul>
+      </div>
+    </section>
   </main>
   <footer class="site-footer">
-    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
+    <div class="terminus" data-view="flight" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>
+      <a href="../en/wisperpfister/" lang="en" hreflang="en">English</a>
       <a href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
       <a class="footer-top" href="#main">Nach oben <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>

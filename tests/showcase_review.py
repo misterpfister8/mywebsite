@@ -1,6 +1,7 @@
 """Exercise the homepage demos as visitors, without changing calculator drafts."""
 import argparse
 import json
+import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
@@ -14,6 +15,8 @@ args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=True)
 BASE = args.base_url.rstrip('/') + '/'
 SETTLED = "['idle', 'still', 'fallback'].includes(document.querySelector('.hero-visual')?.dataset.glassState)"
+# The number on the page behind the glass, read from its drums
+FIGURE = "[...document.querySelectorAll('.lab-figure.on')].map(line => [...line.children].map(drum => drum.firstElementChild.textContent).join('')).join(' ')"
 report = {'browser': args.browser, 'checks': [], 'layouts': [], 'errors': [], 'network_errors': [], 'external_requests': []}
 active_page = None
 
@@ -71,14 +74,14 @@ def demo_flows(page, query='?gl=still'):
     select_preview(page, 'grade')
     check(page.locator('[data-demo-grade]').input_value() == '6', 'Next grade starts at 6')
     check(page.locator('output[data-demo-average]').inner_text() == '5.40', 'Four grades totalling 21 plus grade 6 produce 5.40')
-    check(page.locator('[data-demo-module-average]').inner_text().replace('\n', '') == '5.40', 'Spatial label shows the projected average')
+    check(page.evaluate(FIGURE) == '5.40', 'The number behind the glass shows the projected average')
     # A real still-frame change confirms the slider reaches the illustration, not only its text.
     canvas_before = page.locator('.glass-canvas').screenshot() if page.locator('.hero-visual').get_attribute('data-glass-tier') != 'fallback' else None
     frames_before = page.evaluate('HeroGL.stats.frames')
     set_range(page.locator('[data-demo-grade]'), 1)
     check(page.locator('output[data-demo-average]').inner_text() == '4.40', 'Grade 1 changes the projected average to 4.40')
     check(page.locator('[data-demo-grade-value]').inner_text() == '1.00', 'Sample identifies the selected next grade')
-    check('4.40' in page.locator('[data-hud-data]').text_content(), 'HUD reports the changed average')
+    check(page.evaluate(FIGURE) == '4.40', 'The number behind the glass reports the changed average')
     settle(page)
     if canvas_before is not None:
         check(page.evaluate('HeroGL.stats.frames') > frames_before, 'Sample grade redraws the specimen')
@@ -88,8 +91,7 @@ def demo_flows(page, query='?gl=still'):
     set_range(page.locator('[data-demo-sleep]'), 360)
     check(page.locator('output[data-demo-bed]').inner_text() == '00:50', 'Six hours of sleep move bedtime past midnight to 00:50')
     check('6 h' in page.locator('[data-demo-duration]').inner_text(), 'Duration label follows the selected six hours')
-    check(page.locator('[data-demo-module-bed]').inner_text() == '00:50', 'Spatial bedtime follows the sample')
-    check('00:50' in page.locator('[data-hud-data]').text_content(), 'Sleep HUD follows the calculated bedtime')
+    check(page.evaluate(FIGURE) == '00:50', 'The number behind the glass follows the calculated bedtime')
     select_preview(page, 'grade')
     check(page.locator('output[data-demo-average]').inner_text() == '4.40', 'Returning to grades keeps the visitor sample')
     page.locator('[data-select="grade"]').press('ArrowRight')
@@ -210,11 +212,12 @@ def layouts(browser):
                 check(button.is_visible(), f'{width}px {theme}: {name} selection is visible')
                 select_preview(page, name)
                 check(page.evaluate('Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= innerWidth + 1'), f'{width}px {theme}: {name} preview has no page overflow')
-                bounds = button.bounding_box()
+                bounds, bar = button.bounding_box(), page.locator('.lab-bar').bounding_box()
                 check(bounds['x'] >= -1 and bounds['x'] + bounds['width'] <= width + 1, f'{width}px {theme}: dock button stays inside the viewport')
+                check(bounds['y'] >= bar['y'] and bounds['y'] + bounds['height'] <= bar['y'] + bar['height'] and bounds['x'] >= bar['x'] and bounds['x'] + bounds['width'] <= bar['x'] + bar['width'], f'{width}px {theme}: the bar does not trim its controls')
                 if width < 768:
                     band = page.locator('.hero-visual').bounding_box()
-                    check(bounds['y'] >= band['y'] - 1 and bounds['y'] + bounds['height'] <= band['y'] + band['height'] + 1, f'{width}px {theme}: the phone band does not trim dock controls')
+                    check(bar['y'] >= band['y'] + band['height'] - 1, f'{width}px {theme}: the bar covers nothing of the object')
             select_preview(page, 'grade')
             details = page.locator('[data-look-panel]')
             if details.is_visible():
@@ -230,25 +233,25 @@ def layouts(browser):
 
 
 def duration_layouts(browser):
-    # Intermediate durations are longer than whole hours; check the real card,
-    # including its smaller back position, rather than only page overflow.
-    for width in (681, 768, 1024, 1366, 1920):
+    # Intermediate durations are longer than whole hours ("8 h 15 min"): the bar neither cuts them nor moves its slider,
+    # and the time behind the glass always is the calculated one.
+    for width in (320, 681, 768, 1024, 1366, 1920):
         context = browser.new_context(viewport={'width': width, 'height': 1000}, color_scheme='dark', reduced_motion='reduce', locale='de-CH')
         page = context.new_page()
         watch(page)
         open_home(page, '?gl=off')
         page.locator('[data-select="sleep"]').click()
+        tracks = set()
         for minutes in range(360, 541, 15):
             set_range(page.locator('[data-demo-sleep]'), minutes)
-            for selection in ('sleep', 'grade', 'code'):
-                page.locator(f'[data-select="{selection}"]').click()
-                sizes = page.locator('.module-sleep').evaluate('''card =>
-                  [card, card.querySelector('.module-row'), card.querySelector('.module-meta')]
-                    .map(el => ({width: el.clientWidth, scroll: el.scrollWidth, height: el.clientHeight, scrollHeight: el.scrollHeight}))''')
-                check(all(s['scroll'] <= s['width'] + 1 and s['scrollHeight'] <= s['height'] + 1 for s in sizes), f'{width}px {minutes}min: sleep text fits its {selection} card position: {sizes}')
-            page.locator('[data-select="sleep"]').click()
+            sizes = page.locator('.lab-bar, .lab-bar .demo-control-label:visible, .scene-note:visible').evaluate_all('els => els.map(el => ({name: el.className, width: el.clientWidth, scroll: el.scrollWidth, height: el.clientHeight, scrollHeight: el.scrollHeight}))')
+            check(len(sizes) == 3 and all(s['scroll'] <= s['width'] + 1 and s['scrollHeight'] <= s['height'] + 1 for s in sizes), f'{width}px {minutes}min: the duration fits its place in the bar: {sizes}')
+            bed = f'{(1370 + 480 - minutes) // 60 % 24:02}:{(1370 + 480 - minutes) % 60:02}'
+            check(page.evaluate(FIGURE) == bed == page.locator('output[data-demo-bed]').inner_text(), f'{width}px {minutes}min: number and caption show {bed}')
+            track = page.locator('[data-demo-sleep]').evaluate('el => { const r = el.getBoundingClientRect(); return [r.left, r.top + scrollY, r.width]; }'); tracks.add(tuple(track))
             if width == 1366 and minutes == 495:
-                page.locator('.module-sleep').screenshot(path=str(args.output / 'sleep-duration-8h15.png'))
+                page.locator('.lab-bar').screenshot(path=str(args.output / 'sleep-duration-8h15.png'))
+        check(len(tracks) == 1, f'{width}px: the slider stays where the hand is while its value changes: {tracks}')
         context.close()
 
 
@@ -271,12 +274,26 @@ def mobile_selection(browser):
         end_x = bounds['x'] + bounds['width'] * .2
         check(start_x - end_x > 45, 'The phone specimen provides enough room for a swipe')
         cdp = context.new_cdp_session(page)
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': start_x, 'y': y}]})
-        for fraction in (.25, .5, .75, 1):
-            cdp.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': start_x + (end_x - start_x) * fraction, 'y': y}]})
-        cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+        began = time.time()  # the swipe takes 80 ms on every machine, however long the page needs to answer
+        for i, (kind, share) in enumerate((('touchStart', 0), ('touchMove', .25), ('touchMove', .5), ('touchMove', .75), ('touchMove', 1), ('touchEnd', None))):
+            cdp.send('Input.dispatchTouchEvent', {'type': kind, 'timestamp': began + i * .016, 'touchPoints': [] if share is None else [{'x': start_x + (end_x - start_x) * share, 'y': y}]})
         page.wait_for_function("document.querySelector('.hero-visual').dataset.glassForm === 'sleep'", polling=100)
         check(page.locator('[data-select="sleep"]').get_attribute('aria-pressed') == 'true' and page.locator('[data-demo-panel="sleep"]').is_visible(), 'A real horizontal touch swipe selects the next specimen and sample')
+        settle(page)
+        finger = lambda kind, *points: cdp.send('Input.dispatchTouchEvent', {'type': kind, 'touchPoints': [{'x': x, 'y': y} for x, y in points]})
+        # Slowly across: the object turns under the finger, the page and the choice stay
+        page.locator('.hero-visual').evaluate("el => el.scrollIntoView({block: 'center', behavior: 'instant'})"); page.wait_for_timeout(300); settle(page)
+        bounds, scroll, before = page.locator('.glass-stage').bounding_box(), page.evaluate('scrollY'), page.locator('.glass-canvas').screenshot()
+        x, y = bounds['x'] + bounds['width'] * .3, bounds['y'] + bounds['height'] * .47
+        finger('touchStart', (x, y))
+        for i in range(1, 13): finger('touchMove', (x + i * 10, y + (i % 2))); page.wait_for_timeout(45)
+        turned = page.locator('.glass-canvas').screenshot(); finger('touchEnd'); settle(page)
+        check(turned != before and page.evaluate('scrollY') == scroll and page.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', 'A slow horizontal drag turns the object and leaves page and choice alone')
+        # Upwards: the page scrolls, also when the finger starts on the object
+        finger('touchStart', (x + 60, y))
+        for i in range(1, 11): finger('touchMove', (x + 60 + (i % 2), y - i * 14)); page.wait_for_timeout(16)
+        finger('touchEnd'); page.wait_for_timeout(300)
+        check(page.evaluate('scrollY') > scroll + 60 and page.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', f'A vertical drag on the object scrolls the page: {scroll} -> {page.evaluate("scrollY")}')
     page.screenshot(path=str(args.output / 'home-390-touch-selection.png'), full_page=True, animations='disabled')
     context.close()
 

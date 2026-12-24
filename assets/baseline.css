@@ -5,7 +5,7 @@
   container-type: inline-size;
   margin-top: clamp(28px, 3.6vw, 56px);
   overflow: hidden;
-  border-radius: 6px;
+  border-radius: var(--r-print);
   color: #fcfff3;
   background: #072c2b;
 }
@@ -77,7 +77,7 @@
   min-height: clamp(46px, 4.5cqw, 60px);
   padding: 0 clamp(12px, 1.6cqw, 24px);
   border: 1px solid #bdeddb83;
-  border-radius: 5px;
+  border-radius: var(--r-inner);
   text-decoration: none;
   font-size: clamp(14px, 1.32cqw, 18px);
   font-weight: 670;
@@ -103,10 +103,11 @@
   top: 50%;
   translate: 0 -50%;
   aspect-ratio: 1.55;
-  pointer-events: none;
   perspective: 740px;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.baseline-art > * { position: absolute; }
+.baseline-art > * { position: absolute; pointer-events: none; }
 .baseline-art img { height: auto; max-width: none; }
 .baseline-racket {
   width: 45%;
@@ -127,7 +128,6 @@
 .baseline-ball, .baseline-ping {
   border-radius: 50%;
   aspect-ratio: 1;
-  box-shadow: 0 2px 2px #052b1e55, 5px 25px 19px #02181073;
 }
 .baseline-ball {
   width: 25%;
@@ -137,6 +137,7 @@
   box-shadow: inset 1px 1px 3px #fffba8, inset -3px -3px 4px #d9fc488c, 4px 22px 15px #04131382;
   overflow: hidden;
 }
+.baseline-ball:not(.baseline-shade) { z-index: 1; }
 .baseline-ball canvas { width: 100%; height: 100%; display: block; }
 .baseline-ball:not(.spinning)::before, .baseline-ball:not(.spinning)::after {
   content: "";
@@ -154,6 +155,10 @@
   background: radial-gradient(circle at 29% 24%, white, #fffbef 28%, #e7decb 53%, #8e7c69 80%, #ffe5af);
   box-shadow: inset -2px -2px 3px #ffe6c398, 3px 13px 15px #04222c66;
 }
+/* With JavaScript the shadow is a picture of its own and leaves the ball in the air. */
+.baseline-shade ~ .baseline-ball { box-shadow: inset 1px 1px 3px #fffba8, inset -3px -3px 4px #d9fc488c; }
+.baseline-shade ~ .baseline-ping { box-shadow: inset -2px -2px 3px #ffe6c398; }
+.baseline-art .baseline-shade { background: radial-gradient(closest-side, #031213a6 62%, #03121300); box-shadow: none; }
 @container (max-width: 810px) {
   .baseline-copy { width: 100%; padding: 0 6cqw 7cqw; }
   .baseline h3 { font-size: min(17.5cqw, 94px); }
@@ -181,6 +186,10 @@
   .baseline-actions a:first-child:hover { background: #edffa2; }
   .baseline-actions a:last-child:hover { background: #155344; }
 }
+/* Under a finger the same brighter face; core.css would let the court shine through a pressed link without a class */
+.baseline .baseline-actions a:active { opacity: 1; }
+.baseline-actions a:first-child:active { background: #edffa2; }
+.baseline-actions a:last-child:active { background: #155344; }
 @media (forced-colors: active) {
   .baseline-art { display: none; }
   .baseline-copy { padding-top: 5cqw; }

@@ -1,108 +1,154 @@
-/* Disposable sample controls: shared calculator math, no storage or real inputs. */
+/* The bar of the laboratory and the result on the page: sample values only, shared calculator math, no storage. */
 (() => {
   'use strict';
   const doc = document, M = globalThis.WorkshopMath;
-  const panel = doc.querySelector('[data-hero-demo]'), bench = doc.querySelector('[data-workbench]');
-  const visual = doc.querySelector('[data-glass]');
-  if (!panel || !bench || !M) return;
-  const EN = document.documentElement.lang.startsWith('en');
-  const grade = panel.querySelector('[data-demo-grade]'), sleep = panel.querySelector('[data-demo-sleep]');
-  const material = panel.querySelector('[data-look-material]'), palette = panel.querySelector('[data-look-palette]');
-  const light = panel.querySelector('[data-look-light]'), look = panel.querySelector('[data-look-panel]');
-  const hint = visual.querySelector('[data-object-hint]');
+  const panel = doc.querySelector('[data-hero-demo]'), visual = doc.querySelector('[data-glass]');
+  if (!panel || !visual || !M) return;
+  const EN = doc.documentElement.lang.startsWith('en'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const $ = selector => panel.querySelector(selector), all = selector => [...panel.querySelectorAll(selector)];
+  const grade = $('[data-demo-grade]'), sleep = $('[data-demo-sleep]');
+  const material = $('[data-look-material]'), palette = $('[data-look-palette]'), light = $('[data-look-light]'), look = $('[data-look-panel]');
   const base = M.summary([4.5, 5.5, 5, 6].map(value => ({grade: String(value), weight: '1'})));
-  const write = (selector, value, scope = panel) => { const el = scope.querySelector(selector); if (el) el.textContent = value; };
-  const modulo = n => ((n % 1440) + 1440) % 1440;
-  const pt = (degrees, radius) => { const a = degrees * Math.PI / 180; return [24 + Math.sin(a) * radius, 24 - Math.cos(a) * radius]; };
-  let sample;
+  const modulo = (n, m) => ((n % m) + m) % m;
 
-  function sync() {
-    const next = Number(grade.value), length = Number(sleep.value);
-    const average = (base.sum + next) / (base.weight + 1);
-    const night = M.sleepPlan('wake', '07:00', Math.floor(length / 60), length % 60, 10);
-    sample = {average, length, wake: night.wake, bed: night.bed, onset: night.onset};
-    write('[data-demo-grade-value]', next.toFixed(2));
-    write('[data-demo-average]', M.round(average, .01).toFixed(2));
-    write('[data-demo-duration]', M.duration(length));
-    write('[data-demo-bed]', M.clock(night.bed));
-    grade.setAttribute('aria-valuetext', EN ? `${next.toFixed(2)}; new average ${M.round(average, .01).toFixed(2)}` : `${next.toFixed(2)}; neuer Schnitt ${M.round(average, .01).toFixed(2)}`);
-    sleep.setAttribute('aria-valuetext', EN ? `${M.duration(length)}; bed at ${M.clock(night.bed)}` : `${M.duration(length)}; um ${M.clock(night.bed)} ins Bett`);
-    grade.style.setProperty('--progress', `${(next - 1) / 5 * 100}%`);
-    sleep.style.setProperty('--progress', `${(length - 360) / 180 * 100}%`);
+  /* The result stands on the page as a row of drums, like the counter of an instrument. A drum shows the glyph `a` and, while it
+     turns, the next one `b` a line below. `y` is the line `a` stands on: 0 in the window, -1 above it. hero-gl.js prints the same
+     drums into the glass and turns them in its own frames. */
+  const DRUMS = { // unit of each drum and its glyph after k of them
+    grade: [[100, k => k], 0, [10, k => k % 10], [1, k => k % 10]],
+    sleep: [[60, k => modulo(k, 24) / 10 | 0], [60, k => modulo(k, 24) % 10], 0, [10, k => modulo(k, 6)], [1, k => modulo(k, 10)]],
+  };
+  const reading = {grade: {x: 540, t: 540, v: 0, k: 230, c: 26}, sleep: {x: 1370, t: 1370, v: 0, k: 230, c: 26}};
+  const order = ['grade', 'sleep', 'code'];
+  const lines = [...visual.querySelectorAll('.lab-figure')].map(el => {
+    const shown = el.classList.contains('on'), cells = [...el.children].map(cell => {
+      const glyphs = [0, 1].map(() => doc.createElement('i')), text = cell.textContent;
+      cell.replaceChildren(...glyphs); glyphs[0].textContent = text; // letters are as wide as they are: hero-gl.js measures them before they show
+      return {el: cell, glyphs, a: text, b: '', y: 0, from: +!shown, at: +!shown, drawn: [text]};
+    });
+    return {el, name: el.dataset.figure, cells, to: +!shown, t0: 0};
+  });
+  let last = 0, raf = 0, version = 0, turning = false;
 
-    const score = bench.querySelector('.module-score');
-    score.dataset.demoModuleAverage = '';
-    const decimal = doc.createElement('span'); decimal.textContent = '.' + M.round(average, .01).toFixed(2).split('.')[1];
-    score.replaceChildren(doc.createTextNode(String(Math.floor(M.round(average, .01)))), decimal);
-    write('.module-grade-label', EN ? 'Example · with next grade' : 'Beispiel · mit nächster Note', bench);
-    const t = (average - 1) / 5;
-    bench.querySelector('.mini-scale > i').style.insetInlineEnd = `${(1 - t) * 100}%`;
-    bench.querySelector('.mini-scale > b').style.left = `${t * 100}%`;
-    const bed = bench.querySelector('.mini-clock-read b');
-    bed.dataset.demoModuleBed = ''; bed.textContent = M.clock(night.bed);
-    const duration = bench.querySelector('.module-meta b');
-    duration.dataset.demoModuleDuration = ''; duration.textContent = EN ? `${M.duration(length)} sleep` : `${M.duration(length)} Schlaf`;
-    const arc = bench.querySelector('.module-sleep circle[pathLength="100"]');
-    arc.setAttribute('stroke-dasharray', `${length / 1440 * 100} ${100 - length / 1440 * 100}`);
-    arc.setAttribute('transform', `rotate(${modulo(night.onset) / 4 - 90} 80 80)`);
-    bench.querySelector('.module-sleep circle[pathLength="1440"]').setAttribute('transform', `rotate(${modulo(night.bed) / 4 - 90} 80 80)`);
-
-    // SVG and WebGL represent the same sample, including disabled graphics.
-    const gauge = visual.querySelector('.glass-fallback [data-form="grade"]');
-    const [x, y] = pt(-135 + 270 * t, 16), [nx, ny] = pt(-135 + 270 * t, 10);
-    gauge.querySelector('path[stroke="url(#fbFilmG)"]').setAttribute('d', `M12.69 35.31A16 16 0 ${t > 2 / 3 ? 1 : 0} 1 ${x.toFixed(3)} ${y.toFixed(3)}`);
-    gauge.querySelector('path[stroke="var(--ink)"]').setAttribute('d', `M24 24 ${nx.toFixed(3)} ${ny.toFixed(3)}`);
-    const bead = gauge.querySelector('circle[fill="url(#fbFilmG)"]'); bead.setAttribute('cx', x); bead.setAttribute('cy', y);
-    const ring = visual.querySelector('.glass-fallback [data-form="sleep"]');
-    const [sx, sy] = pt(modulo(night.onset) / 4, 17), [ex, ey] = pt(modulo(night.wake) / 4, 17);
-    ring.querySelector('path[stroke="url(#fbFilmS)"]').setAttribute('d', `M${sx.toFixed(3)} ${sy.toFixed(3)}A17 17 0 ${length > 720 ? 1 : 0} 1 ${ex.toFixed(3)} ${ey.toFixed(3)}`);
-    bench.dispatchEvent(new CustomEvent('benchdemo', {detail: sample}));
-    selection();
+  function step(t) {
+    if (t === last) return turning;
+    const dt = Math.min(.064, Math.max(0, (t - last) / 1000)), parts = Math.max(1, Math.ceil(dt * 240)), h = dt / parts;
+    last = t; turning = false;
+    for (const r of Object.values(reading)) {
+      for (let i = 0; i < parts; i++) { r.v += (-r.k * (r.x - r.t) - r.c * r.v) * h; r.x += r.v * h; }
+      if (Math.abs(r.x - r.t) < .012 && Math.abs(r.v) < .4) { r.x = r.t; r.v = 0; } else turning = true;
+    }
+    for (const line of lines) line.cells.forEach((cell, i) => {
+      const k = Math.min(1, Math.max(0, (t - line.t0 - i * 38) / 560));
+      cell.at = cell.from + (line.to - cell.from) * (1 - (1 - k) ** 4);
+      if (k < 1 && cell.from !== line.to) turning = true;
+    });
+    print();
+    return turning;
   }
+  function print() {
+    version++;
+    for (const line of lines) {
+      const shown = line.cells.some(cell => Math.abs(cell.at) < 1);
+      if (line.el.classList.contains('on') !== shown) line.el.classList.toggle('on', shown);
+      line.cells.forEach((cell, i) => {
+        const [unit, glyph] = DRUMS[line.name]?.[i] || [];
+        cell.y = cell.at; // also out of sight: the glass prints what stands less than a line away
+        if (!shown) return;
+        if (unit) { // the last step of the drum to its right carries a drum along
+          const x = reading[line.name].x, k = Math.floor((x + .001) / unit), rest = Math.max(0, x - k * unit - unit + 1);
+          cell.a = String(glyph(k)); cell.b = rest ? String(glyph(k + 1)) : '';
+          if (cell.a !== cell.b) cell.y -= rest;
+        }
+        const next = [cell.a, cell.b, cell.y.toFixed(4)];
+        if (next[0] !== cell.drawn[0]) cell.glyphs[0].textContent = next[0];
+        if (next[1] !== cell.drawn[1]) cell.glyphs[1].textContent = next[1];
+        if (next[2] !== cell.drawn[2]) cell.glyphs.forEach((el, n) => { el.style.transform = `translateY(${((cell.y + n) * 100).toFixed(2)}%)`; });
+        cell.drawn = next;
+      });
+    }
+  }
+  function settle() {
+    for (const r of Object.values(reading)) { r.x = r.t; r.v = 0; }
+    for (const line of lines) for (const cell of line.cells) cell.at = cell.from = line.to;
+    turning = false; print(); panel.dispatchEvent(new Event('benchfigure'));
+  }
+  const frame = t => { raf = step(t) ? requestAnimationFrame(frame) : 0; };
+  function turn() {
+    if (calm.matches || doc.hidden) { settle(); return; }
+    if (!turning) { turning = true; last = performance.now(); }
+    raf ||= requestAnimationFrame(frame);
+  }
+  function show(name) {
+    const before = lines.find(line => !line.to)?.name;
+    if (before === name) return;
+    const way = order.indexOf(name) > order.indexOf(before) ? 1 : -1;
+    for (const line of lines) {
+      const comes = line.name === name;
+      if (!comes && line.to) continue;
+      for (const cell of line.cells) cell.from = comes && Math.abs(cell.at) >= 1 ? way : cell.at;
+      line.to = comes ? 0 : -way; line.t0 = performance.now() + (comes ? 110 : 0); // the old number makes way first
+    }
+    turn();
+  }
+  globalThis.LabFigure = {
+    lines, step, get version() { return version; },
+    // The first look: four grades average 5.25, the slider adds a fifth
+    enter() { const r = reading.grade; if (calm.matches || lines[0].to || r.x !== r.t) return; Object.assign(r, {x: 100 * base.sum / base.weight, k: 34, c: 10}); turn(); },
+  };
+  doc.addEventListener('visibilitychange', () => { if (doc.hidden && turning) { cancelAnimationFrame(raf); raf = 0; settle(); } });
 
+  const write = (selector, value) => { for (const el of all(selector)) el.textContent = value; };
+  const polar = (degrees, radius) => { const a = degrees * Math.PI / 180; return [Math.sin(a) * radius, -Math.cos(a) * radius].map(v => v.toFixed(3)); };
+  function sync() {
+    const next = Number(grade.value), length = Number(sleep.value), average = (base.sum + next) / (base.weight + 1);
+    const night = M.sleepPlan('wake', '07:00', Math.floor(length / 60), length % 60, 10), result = M.round(average, .01).toFixed(2);
+    write('[data-demo-grade-value], [data-demo-next]', next.toFixed(2)); write('[data-demo-average]', result);
+    write('[data-demo-duration], [data-demo-hours]', M.duration(length)); write('[data-demo-bed]', M.clock(night.bed));
+    grade.setAttribute('aria-valuetext', `${next.toFixed(2)}; ${EN ? 'new average' : 'neuer Schnitt'} ${result}`);
+    sleep.setAttribute('aria-valuetext', EN ? `${M.duration(length)}; bed at ${M.clock(night.bed)}` : `${M.duration(length)}; um ${M.clock(night.bed)} ins Bett`);
+    grade.style.setProperty('--progress', (next - 1) / 5); sleep.style.setProperty('--progress', (length - 360) / 180);
+    reading.grade.t = Math.round(result * 100);
+    reading.sleep.t = reading.sleep.x + modulo(night.bed - reading.sleep.x + 720, 1440) - 720; // the short way round, also past midnight
+    for (const r of Object.values(reading)) Object.assign(r, {k: 230, c: 26});
+    turn();
+
+    // The drawn instruments show the same sample while no picture of the engine is there.
+    const drawn = name => part => visual.querySelector(`.glass-fallback [data-form=${name}] ${part}`), scale = drawn('grade'), ring = drawn('sleep');
+    const put = (bead, [x, y]) => { bead.setAttribute('cx', x); bead.setAttribute('cy', y); }, tip = polar(54 * average - 189, .74);
+    scale('.thread').setAttribute('d', `M-.523 .523A.74 .74 0 ${average > 13 / 3 ? 1 : 0} 1 ${tip}`); put(scale('[data-bead]'), tip);
+    ring('.thread').setAttribute('d', `M${polar(night.onset / 4, .84)}A.84 .84 0 ${length > 720 ? 1 : 0} 1 ${polar(night.wake / 4, .84)}`); put(ring('[data-bead]'), polar(night.bed / 4, .84));
+    panel.dispatchEvent(new CustomEvent('benchdemo', {detail: {average, length, wake: night.wake, bed: night.bed, onset: night.onset}}));
+  }
   function selection() {
-    const name = bench.dataset.selection;
-    panel.dataset.selection = name;
-    panel.querySelectorAll('[data-demo-panel]').forEach(el => { el.hidden = el.dataset.demoPanel !== name; });
-    if (!sample) return;
-    const {average, length, bed} = sample;
-    const texts = EN ? (name === 'grade'
-      ? [`Ø ${M.round(average, .01).toFixed(2)} · next ${Number(grade.value).toFixed(2)}`, `Example: 4 grades averaging 5.25 + a ${Number(grade.value).toFixed(2)} → ${M.round(average, .01).toFixed(2)}.`]
-      : name === 'sleep'
-        ? [`${M.clock(bed)} → 07:00 · ${M.duration(length)}`, `Example: bed at ${M.clock(bed)}, 10 min to fall asleep, ${M.duration(length)} sleep until 07:00.`]
-        : ['.spass → .csv / .json · local', 'Made-up data. Try the format switch further down.'])
-      : name === 'grade'
-      ? [`Ø ${M.round(average, .01).toFixed(2)} · nächste ${Number(grade.value).toFixed(2)}`, `Beispiel: 4 Noten mit Schnitt 5.25 + eine ${Number(grade.value).toFixed(2)} → ${M.round(average, .01).toFixed(2)}.`]
-      : name === 'sleep'
-        ? [`${M.clock(bed)} → 07:00 · ${M.duration(length)}`, `Beispiel: ${M.clock(bed)} ins Bett, 10 min Einschlafen, ${M.duration(length)} Schlaf bis 07:00.`]
-        : ['.spass → .csv / .json · lokal', 'Erfundene Daten. Den Formatwechsel weiter unten ausprobieren.'];
-    write('[data-hud-data]', texts[0], bench);
-    write('[data-scene-note]', texts[1], bench);
+    const name = panel.dataset.selection;
+    for (const el of all('[data-demo-panel], [data-demo-note]')) el.hidden = (el.dataset.demoPanel || el.dataset.demoNote) !== name;
+    show(name);
   }
   function appearance() {
-    light.style.setProperty('--progress', `${(Number(light.value) + 100) / 2}%`);
-    light.setAttribute('aria-valuetext', EN ? (Number(light.value) === 0 ? 'Light centred' : `Light ${Math.abs(Number(light.value))} % ${Number(light.value) < 0 ? 'left' : 'right'}`) : Number(light.value) === 0 ? 'Licht mittig' : `Licht ${Math.abs(Number(light.value))} % ${Number(light.value) < 0 ? 'links' : 'rechts'}`);
-    bench.dispatchEvent(new CustomEvent('benchlook', {detail: {material: material.value, palette: palette.value, light: Number(light.value) / 100}}));
+    const side = Number(light.value);
+    light.style.setProperty('--progress', (side + 100) / 200);
+    light.setAttribute('aria-valuetext', EN ? (side ? `Light ${Math.abs(side)} % ${side < 0 ? 'left' : 'right'}` : 'Light centred') : side ? `Licht ${Math.abs(side)} % ${side < 0 ? 'links' : 'rechts'}` : 'Licht mittig');
+    panel.dispatchEvent(new CustomEvent('benchlook', {detail: {material: material.value, palette: palette.value, light: side / 100}}));
   }
-  const input = name => { bench.querySelector(`[data-select="${name}"]`).click(); sync(); };
-  // Focusing a sample must lock its form before keyboard scrolling can hide it.
-  grade.addEventListener('focus', () => bench.querySelector('[data-select="grade"]').click());
-  sleep.addEventListener('focus', () => bench.querySelector('[data-select="sleep"]').click());
-  grade.addEventListener('input', () => input('grade')); sleep.addEventListener('input', () => input('sleep'));
+  const choose = name => { if (panel.dataset.selection !== name) $(`[data-select="${name}"]`).click(); };
+  for (const [slider, name] of [[grade, 'grade'], [sleep, 'sleep']]) {
+    // Focusing a sample must lock its form before keyboard scrolling can hide it.
+    slider.addEventListener('focus', () => $(`[data-select="${name}"]`).click());
+    slider.addEventListener('input', () => { choose(name); sync(); });
+  }
+  // The bead on the glass is a second handle of the slider: 54° to a grade, 15° to an hour.
+  panel.addEventListener('benchturn', ({detail: {form, degrees}}) => {
+    const slider = form === 'grade' ? grade : sleep, {min, max, step: size} = slider;
+    const value = form === 'grade' ? (degrees + 189) / 54 * (base.weight + 1) - base.sum : modulo(410 - degrees * 4 + 270, 1440) - 270;
+    const next = String(Math.min(max, Math.max(min, Math.round((value - min) / size) * size + +min)));
+    if (next !== slider.value) { slider.value = next; slider.dispatchEvent(new Event('input', {bubbles: true})); }
+  });
   material.addEventListener('change', appearance); palette.addEventListener('change', appearance); light.addEventListener('input', appearance);
-  panel.querySelector('[data-look-reset]').addEventListener('click', () => { material.value = 'default'; palette.value = 'original'; light.value = '0'; appearance(); });
+  $('[data-look-reset]').addEventListener('click', () => { material.value = 'default'; palette.value = 'original'; light.value = '0'; appearance(); });
   look.addEventListener('keydown', event => { if (event.key === 'Escape') { look.open = false; look.querySelector('summary').focus(); } });
   const availability = () => { look.hidden = !globalThis.HeroGL || visual.dataset.glassTier === 'fallback'; };
   new MutationObserver(availability).observe(visual, {attributes: true, attributeFilter: ['data-glass-tier']});
-  bench.addEventListener('benchselect', selection);
-
-  // Discovery hint disappears after an actual drag, without remembering visitors.
-  let start = null;
-  visual.addEventListener('pointerdown', event => { if (!event.target.closest('a,button,input,select,summary')) start = event.clientX; }, {passive: true});
-  visual.addEventListener('pointermove', event => { if (start !== null && Math.abs(event.clientX - start) > 6) { hint.hidden = true; start = null; } }, {passive: true});
-  visual.addEventListener('pointerup', () => { start = null; }, {passive: true});
-  visual.addEventListener('pointercancel', () => { start = null; }, {passive: true});
-  const open = bench.querySelector('[data-scene-link]');
-  const openText = doc.createElement('span'); openText.className = 'scene-open-label'; openText.textContent = EN ? 'Open tool' : 'Tool öffnen'; open.prepend(openText);
-  sync(); appearance(); availability(); panel.hidden = false;
+  panel.addEventListener('benchselect', selection);
+  sync(); selection(); settle(); appearance(); availability(); panel.hidden = false;
 })();

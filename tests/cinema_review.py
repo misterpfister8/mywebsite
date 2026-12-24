@@ -30,12 +30,14 @@ with sync_playwright() as pw:
           };""")
         page.goto(base + route)
         find = page.locator
-        if not mobile:
-            page.wait_for_function('draws > 4')
-            page.wait_for_timeout(5300)
-        count = page.evaluate('draws')
-        page.wait_for_timeout(400)
-        assert count == page.evaluate('draws'), 'Unexpected frames while idle'
+        page.wait_for_function('draws > 4' if not mobile else 'draws')  # the landscape waits until the name has been drawn
+        for _ in range(20):  # it comes to rest within five seconds, later on a busy machine
+            count = page.evaluate('draws')
+            page.wait_for_timeout(600)
+            if page.evaluate('draws') == count:
+                break
+        else:
+            raise AssertionError('The landscape never comes to rest')
         assert find('.scenic-actions').bounding_box()['x'] > find('.view-title').evaluate('e=>e.getBoundingClientRect().right') + 3
         for theme in ('light', 'dark'):
             find('.day-switch').click()
@@ -51,9 +53,10 @@ with sync_playwright() as pw:
         assert count == page.evaluate('draws'), 'Animation did not pause'
         scene = find('.screen .scenery').last
         x = scene.bounding_box()['x']
-        page.mouse.move(width / 2, height / 2)
+        # The balloon turns under the pointer, the landscape around it pans.
+        page.mouse.move(width * .3, height * .3)
         page.mouse.down()
-        page.mouse.move(width / 2 - 65, height / 2, steps=5)
+        page.mouse.move(width * .3 - 65, height * .3, steps=5)
         page.mouse.up()
         assert scene.bounding_box()['x'] < x - 45
         after_drag = scene.bounding_box()['x']

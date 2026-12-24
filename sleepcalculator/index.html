@@ -2,32 +2,38 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101E31">
-  <title>Schlafrechner — Bettzeit und Aufstehzeit berechnen · misterpfister.net</title>
+  <title>Schlafrechner — Bettzeit und Aufstehzeit berechnen</title>
   <meta name="description" content="Schlafenszeit oder Aufwachzeit direkt berechnen. Interaktive 24-Stunden-Uhr, frei einstellbare Dauer und eigene lokale Presets.">
   <link rel="canonical" href="https://misterpfister.net/sleepcalculator/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <meta property="og:title" content="Schlafrechner — Bettzeit und Aufstehzeit berechnen · misterpfister.net">
+  <link rel="manifest" href="./app.webmanifest">
+  <meta property="og:title" content="Schlafrechner — Bettzeit und Aufstehzeit berechnen">
   <meta property="og:description" content="Schlafenszeit oder Aufwachzeit direkt berechnen. Interaktive 24-Stunden-Uhr, frei einstellbare Dauer und eigene lokale Presets.">
+  <meta property="og:site_name" content="misterpfister.net">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
   <meta property="og:url" content="https://misterpfister.net/sleepcalculator/">
-  <meta property="og:image" content="https://misterpfister.net/assets/og-schlaf.jpg">
+  <meta property="og:image" content="https://misterpfister.net/assets/og-schlafrechner.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Schlafrechner: Abschalten. Zur richtigen Zeit.">
+  <meta property="og:image:alt" content="Schlafrechner: Bettzeit und Aufstehzeit berechnen. 24-Stunden-Uhr vor einem Bergsee in der Nacht, ins Bett um 22:50.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=flug-2"></script>
-  <script src="../assets/theme.js?v=flug-2"></script>
-  <script src="../assets/finder.js?v=flug-5" defer></script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-7">
-  <link rel="stylesheet" href="../assets/sleep.css?v=flug-2">
-  <script src="../assets/motion.js?v=flug-7" defer></script>
-  <script src="../assets/tool-storage.js?v=flug-2" defer></script>
-  <script src="../assets/tool-math.js?v=flug-2" defer></script>
-  <script src="../assets/sleep.js?v=flug-7" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Schlafrechner","url":"https://misterpfister.net/sleepcalculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"de-CH","author":{"@id":"https://misterpfister.net/#kilian"}}</script>
+  <script src="../assets/transitions.js?v=flug-8"></script>
+  <script src="../assets/theme.js?v=flug-8"></script>
+  <script src="../assets/finder.js?v=flug-8" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/sleep.css?v=flug-8">
+  <script src="../assets/motion.js?v=flug-8" defer></script>
+  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/tool-storage.js?v=flug-8" defer></script>
+  <script src="../assets/tool-math.js?v=flug-8" defer></script>
+  <script src="../assets/sleep.js?v=flug-8" defer></script>
+  <noscript><style>.sleep-layout { display: none; }</style></noscript>
 </head>
 <body class="tool-page sleep-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -43,15 +49,16 @@
     </div>
   </header>
   <noscript><div class="noscript wrap">Für die Berechnung bitte JavaScript aktivieren. Alle Berechnungen laufen lokal in deinem Browser.</div></noscript>
+  <div class="noscript wrap" id="loadError" role="alert" hidden>Der Rechner konnte nicht geladen werden. Bitte lade die Seite neu.</div>
+  <script>/* A script that is missing or broken must not leave a believable sample plan behind. */addEventListener('load',()=>{if(!document.documentElement.dataset.ready){document.getElementById('loadError').hidden=false;document.querySelector('.sleep-layout').hidden=true}})</script>
   <main id="main" class="tool-main">
     <div class="wrap">
-      <div class="tool-intro load-rise" style="--i:0">
-        <span class="tool-glyph" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke-linecap="round"><defs><linearGradient id="sleepFilm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--film-0)"/><stop offset=".36" style="stop-color:var(--film-1)"/><stop offset=".68" style="stop-color:var(--film-2)"/><stop offset="1" style="stop-color:var(--film-3)"/></linearGradient><mask id="sleepCrescent"><rect width="48" height="48" fill="#fff"/><circle cx="27.8" cy="21.3" r="6.7" fill="#000"/></mask></defs><circle cx="24" cy="24" r="17" stroke="var(--rule-strong)" stroke-width="2"/><path d="M19.6 7.58A17 17 0 0 1 40.42 28.4" stroke="url(#sleepFilm)" stroke-width="5"/><circle cx="40.42" cy="28.4" r="3.2" fill="url(#sleepFilm)"/><circle cx="24" cy="24" r="8" fill="url(#sleepFilm)" mask="url(#sleepCrescent)"/></svg></span>
+      <div class="opening load-rise" style="--i:0">
         <div>
-          <p class="eyebrow">02 / Schlaf<span class="eyebrow-extra"> · Bettzeit und Wecker</span></p>
+          <p class="eyebrow">02 / Schlaf<span class="eyebrow-extra"> · Bettzeit und Aufstehzeit</span></p>
           <h1>Schlaf<span class="film-text">rechner</span></h1>
-          <p class="tool-lead">Stell den Wecker ein und berechne, wann du ins Bett solltest.</p>
         </div>
+        <p class="tool-lead">Stell ein, wann du aufstehen willst, und sieh, wann du ins Bett solltest.</p>
         <span class="local-badge"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Nur in deinem Browser</span>
       </div>
 
@@ -65,38 +72,48 @@
               <label><input type="radio" name="sleepMode" value="bed"><span><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg>Ins Bett um …</span></label>
             </fieldset>
             <div class="anchor-time">
-              <label class="field grow"><span id="anchorTimeLabel">Ich möchte aufstehen um</span><input type="text" inputmode="decimal" id="anchorTime" value="07:00" placeholder="HH:MM" maxlength="5" aria-describedby="timeHint" autocomplete="off" required><span id="timeHint" class="fineprint">24 h · z. B. 07:00, 7.00 oder 700</span></label>
-              <button class="button secondary now-button" id="sleepNow" type="button"><span>Jetzt<span class="now-long"> ins Bett</span></span> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg></button>
+              <label class="field grow"><span id="anchorTimeLabel">Ich möchte aufstehen um</span><input type="text" inputmode="decimal" id="anchorTime" value="07:00" placeholder="HH:MM" maxlength="16" aria-describedby="timeHint sleepError" autocomplete="off" required></label>
+              <button class="button secondary now-button" id="sleepNow" type="button" aria-pressed="false"><span>Jetzt<span class="now-long"> ins Bett</span></span> <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z"/></svg></button>
             </div>
-            <div class="anchor-foot"><p id="sleepError" class="form-message" role="status"></p><p class="fineprint anchor-limits">Schlaf: 1–16 h · Einschlafen: 0–180 min.</p></div>
+            <div class="field-foot"><p id="sleepError" class="form-message" role="status"></p><p id="timeHint" class="fineprint">24 h · z. B. 07:00, 7.00 oder 700</p></div>
+            <p id="saveFault" class="form-message save-fault" role="status"></p>
             <button type="submit" class="sr-only" tabindex="-1">Schlafzeit berechnen</button>
           </form>
         </section>
 
         <section class="panel sleep-visual load-rise" style="--i:2" data-transition-target="sleep" aria-labelledby="sleep-visual-title">
           <div class="panel-heading">
-            <h2 id="sleep-visual-title">Deine Nacht auf einen Blick</h2>
+            <h2 id="sleep-visual-title">Deine Nacht auf einen Blick</h2><p class="live-result" aria-hidden="true"><span id="liveLabel"></span> <b id="liveTime"></b> <small id="liveDay"></small></p>
             <span class="tag">24 STUNDEN</span>
           </div>
           <div class="instrument-print shore" aria-hidden="true"><i class="sky-glow"></i></div>
           <div class="sleep-clock-wrap">
+            <div class="dial-case" aria-hidden="true"><i class="dial-groove"></i><i class="dial-light"></i></div>
             <svg class="sleep-clock" id="sleepClock" viewBox="0 0 360 360" role="img" aria-label="24-Stunden-Uhr mit geplantem Schlafintervall">
-              <circle class="clock-inner" cx="180" cy="180" r="108"/>
-              <g class="clock-stars" aria-hidden="true"><circle cx="211.5" cy="93.6" r="1.1"/><circle cx="232" cy="133.2" r=".8"/><circle cx="272.7" cy="155.2" r="1.3"/><circle cx="262.7" cy="208.7" r=".9"/><circle cx="221.1" cy="229" r="1.1"/><circle cx="207.8" cy="271.3" r=".8"/><circle cx="153.3" cy="253.3" r="1.2"/><circle cx="105.2" cy="245.7" r=".9"/><circle cx="116.2" cy="197.1" r="1.1"/><circle cx="95.4" cy="149.2" r=".8"/><circle cx="131.8" cy="126.5" r="1.2"/><circle cx="154.9" cy="86.3" r=".9"/></g>
-              <g class="clock-ticks" id="clockTicks" aria-hidden="true"><path d="M199.1 34.8L199.6 31.3M217 41.9L218.8 35.1M236.1 44.7L237.4 41.4M251.5 56.2L255 50.1M269.2 63.8L271.3 61M281.1 78.9L286.1 73.9M296.2 90.8L299 88.7M303.8 108.5L309.9 105M315.3 123.9L318.6 122.6M318.1 143L324.9 141.2M325.2 160.9L328.7 160.4M325.2 199.1L328.7 199.6M318.1 217L324.9 218.8M315.3 236.1L318.6 237.4M303.8 251.5L309.9 255M296.2 269.2L299 271.3M281.1 281.1L286.1 286.1M269.2 296.2L271.3 299M251.5 303.8L255 309.9M236.1 315.3L237.4 318.6M217 318.1L218.8 324.9M199.1 325.2L199.6 328.7M160.9 325.2L160.4 328.7M143 318.1L141.2 324.9M123.9 315.3L122.6 318.6M108.5 303.8L105 309.9M90.8 296.2L88.7 299M78.9 281.1L73.9 286.1M63.8 269.2L61 271.3M56.2 251.5L50.1 255M44.7 236.1L41.4 237.4M41.9 217L35.1 218.8M34.8 199.1L31.3 199.6M34.8 160.9L31.3 160.4M41.9 143L35.1 141.2M44.7 123.9L41.4 122.6M56.2 108.5L50.1 105M63.8 90.8L61 88.7M78.9 78.9L73.9 73.9M90.8 63.8L88.7 61M108.5 56.2L105 50.1M123.9 44.7L122.6 41.4M143 41.9L141.2 35.1M160.9 34.8L160.4 31.3"/><path class="is-major" d="M180 41L180 30M319 180L330 180M180 319L180 330M41 180L30 180"/></g>
-              <circle class="clock-track" cx="180" cy="180" r="127"/>
-              <g class="arc-rotation" id="sleepArcRotation" style="transform:rotate(345deg)"><circle class="clock-arc" id="sleepArc" cx="180" cy="180" r="127" pathLength="1440" stroke-dasharray="480 960" transform="rotate(-90 180 180)"/></g>
-              <g class="arc-rotation" id="latencyArcRotation" style="transform:rotate(342.5deg)"><circle class="latency-arc" id="latencyArc" cx="180" cy="180" r="127" pathLength="1440" stroke-dasharray="10 1430" transform="rotate(-90 180 180)"/></g>
-              <g class="clock-labels"><text x="180" y="12">00</text><text x="348" y="180">06</text><text x="180" y="348">12</text><text x="12" y="180">18</text><text class="minor" x="298.8" y="61.2">03</text><text class="minor" x="298.8" y="298.8">09</text><text class="minor" x="61.2" y="298.8">15</text><text class="minor" x="61.2" y="61.2">21</text></g>
+              <defs>
+                <radialGradient id="sleepGlaze" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="136"><stop offset=".868" class="glaze-edge"/><stop offset=".89" class="glaze-body"/><stop offset=".95" class="glaze-light"/><stop offset=".975" class="glaze-body"/><stop offset="1" class="glaze-edge"/></radialGradient>
+                <radialGradient id="sleepGlow" gradientUnits="userSpaceOnUse" cx="180" cy="180" r="150"><stop offset=".68" stop-opacity="0"/><stop offset=".73" stop-opacity=".14"/><stop offset=".765" stop-opacity=".45"/><stop offset=".79"/><stop offset=".903"/><stop offset=".928" stop-opacity=".45"/><stop offset=".963" stop-opacity=".14"/><stop offset="1" stop-opacity="0"/></radialGradient>
+                <radialGradient id="fineFade" gradientUnits="userSpaceOnUse" cx="180" cy="37" r="40"><stop offset=".2"/><stop offset="1" stop-opacity="0"/></radialGradient>
+              </defs>
+              <g class="clock-ticks" id="clockTicks" aria-hidden="true"><path class="is-minor" d="M189.4 36.8L189.5 35.3M208 39.3L208.3 37.8M226.1 44.1L226.6 42.7M243.5 51.3L244.1 50M259.7 60.7L260.6 59.4M274.6 72.1L275.6 71M287.9 85.4L289 84.4M299.3 100.3L300.6 99.4M308.7 116.5L310 115.9M315.9 133.9L317.3 133.4M320.7 152L322.2 151.7M323.2 170.6L324.7 170.5M323.2 189.4L324.7 189.5M320.7 208L322.2 208.3M315.9 226.1L317.3 226.6M308.7 243.5L310 244.1M299.3 259.7L300.6 260.6M287.9 274.6L289 275.6M274.6 287.9L275.6 289M259.7 299.3L260.6 300.6M243.5 308.7L244.1 310M226.1 315.9L226.6 317.3M208 320.7L208.3 322.2M189.4 323.2L189.5 324.7M170.6 323.2L170.5 324.7M152 320.7L151.7 322.2M133.9 315.9L133.4 317.3M116.5 308.7L115.9 310M100.3 299.3L99.4 300.6M85.4 287.9L84.4 289M72.1 274.6L71 275.6M60.7 259.7L59.4 260.6M51.3 243.5L50 244.1M44.1 226.1L42.7 226.6M39.3 208L37.8 208.3M36.8 189.4L35.3 189.5M36.8 170.6L35.3 170.5M39.3 152L37.8 151.7M44.1 133.9L42.7 133.4M51.3 116.5L50 115.9M60.7 100.3L59.4 99.4M72.1 85.4L71 84.4M85.4 72.1L84.4 71M100.3 60.7L99.4 59.4M116.5 51.3L115.9 50M133.9 44.1L133.4 42.7M152 39.3L151.7 37.8M170.6 36.8L170.5 35.3"/><path d="M198.7 37.7L199.1 35M234.9 47.4L236 44.8M267.4 66.2L269.1 63.9M293.8 92.6L296.1 90.9M312.6 125.1L315.2 124M322.3 161.3L325 160.9M322.3 198.7L325 199.1M312.6 234.9L315.2 236M293.8 267.4L296.1 269.1M267.4 293.8L269.1 296.1M234.9 312.6L236 315.2M198.7 322.3L199.1 325M161.3 322.3L160.9 325M125.1 312.6L124 315.2M92.6 293.8L90.9 296.1M66.2 267.4L63.9 269.1M47.4 234.9L44.8 236M37.7 198.7L35 199.1M37.7 161.3L35 160.9M47.4 125.1L44.8 124M66.2 92.6L63.9 90.9M92.6 66.2L90.9 63.9M125.1 47.4L124 44.8M161.3 37.7L160.9 35M217.1 41.4L218.6 36.1M251.8 55.7L254.5 51M281.5 78.5L285.4 74.6M304.3 108.2L309 105.5M318.6 142.9L323.9 141.4M318.6 217.1L323.9 218.6M304.3 251.7L309 254.5M281.5 281.5L285.4 285.4M251.8 304.3L254.5 309M217.1 318.6L218.6 323.9M142.9 318.6L141.4 323.9M108.2 304.3L105.5 309M78.5 281.5L74.6 285.4M55.7 251.8L51 254.5M41.4 217.1L36.1 218.6M41.4 142.9L36.1 141.4M55.7 108.2L51 105.5M78.5 78.5L74.6 74.6M108.2 55.7L105.5 51M142.9 41.4L141.4 36.1"/><path class="is-major" d="M180 36.5L180 29.5M323.5 180L330.5 180M180 323.5L180 330.5M36.5 180L29.5 180"/></g>
+              <g class="clock-labels"><text x="180" y="15.7">00</text><text x="341.3" y="180">06</text><text x="180" y="344.3">12</text><text x="18.7" y="180">18</text><text class="minor" x="296.2" y="63.8">03</text><text class="minor" x="296.2" y="296.2">09</text><text class="minor" x="63.8" y="296.2">15</text><text class="minor" x="63.8" y="63.8">21</text></g>
               <circle class="clock-hit" cx="180" cy="180" r="139.5"/>
+              <g class="arc-rotation" id="sleepArcRotation" style="transform:rotate(345deg)">
+                <g class="star-trails" aria-hidden="true"><circle class="s1 is-inner" cx="180" cy="180" r="70.9" pathLength="1440" transform="rotate(350 180 180)"/><circle class="s2 is-inner" cx="180" cy="180" r="73.1" pathLength="1440" transform="rotate(124 180 180)"/><circle class="s1 is-inner" cx="180" cy="180" r="75.5" pathLength="1440" transform="rotate(276 180 180)"/><circle class="s1 is-inner" cx="180" cy="180" r="77" pathLength="1440" transform="rotate(40 180 180)"/><circle class="s1 is-inner" cx="180" cy="180" r="79" pathLength="1440" transform="rotate(181 180 180)"/><circle class="s1 is-inner" cx="180" cy="180" r="81.1" pathLength="1440" transform="rotate(320 180 180)"/><circle class="s1 is-inner" cx="180" cy="180" r="82.6" pathLength="1440" transform="rotate(92 180 180)"/><circle class="s3 is-inner" cx="180" cy="180" r="85" pathLength="1440" transform="rotate(242 180 180)"/><circle class="s3" cx="180" cy="180" r="87.2" pathLength="1440" transform="rotate(18 180 180)"/><circle class="s1" cx="180" cy="180" r="89.4" pathLength="1440" transform="rotate(167 180 180)"/><circle class="s1" cx="180" cy="180" r="90.5" pathLength="1440" transform="rotate(296 180 180)"/><circle class="s3" cx="180" cy="180" r="92.8" pathLength="1440" transform="rotate(77 180 180)"/><circle class="s2" cx="180" cy="180" r="94.5" pathLength="1440" transform="rotate(210 180 180)"/><circle class="s2" cx="180" cy="180" r="97.4" pathLength="1440" transform="rotate(352 180 180)"/><circle class="s1" cx="180" cy="180" r="99.2" pathLength="1440" transform="rotate(124 180 180)"/><circle class="s1" cx="180" cy="180" r="100.5" pathLength="1440" transform="rotate(256 180 180)"/><circle class="s3" cx="180" cy="180" r="103.6" pathLength="1440" transform="rotate(54 180 180)"/><circle class="s1" cx="180" cy="180" r="105.6" pathLength="1440" transform="rotate(192 180 180)"/><circle class="s2" cx="180" cy="180" r="107.2" pathLength="1440" transform="rotate(325 180 180)"/><circle class="s1" cx="180" cy="180" r="109.1" pathLength="1440" transform="rotate(98 180 180)"/></g>
+                <g class="night-arc" id="nightArc" transform="rotate(-90 180 180)" stroke-dasharray="0 1440"><circle class="arc-glow" cx="180" cy="180" r="127" pathLength="1440" stroke="url(#sleepGlow)"/><circle class="clock-arc" cx="180" cy="180" r="127" pathLength="1440" stroke="url(#sleepGlaze)"/><circle class="arc-grip" id="arcGrip" cx="180" cy="180" r="127" pathLength="1440"/></g>
+              </g>
+              <g class="arc-rotation arc-knurl" id="arcKnurl" style="transform:rotate(345deg)"><path d="M154.1 57.2L153.5 54.3M157.9 57.3L157.1 52.7M161.7 57.4L160.8 51.4M165.4 57.5L164.5 50.3M169.1 57.5L168.4 49.5M172.7 57.6L172.2 48.9M176.4 57.6L176.1 48.5M180 57.6L180 48.4M183.6 57.6L183.9 48.5M187.3 57.6L187.8 48.9M190.9 57.5L191.6 49.5M194.6 57.5L195.5 50.3M198.3 57.4L199.2 51.4M202.1 57.3L202.9 52.7M205.9 57.2L206.5 54.3"/><path class="is-lit" d="M155.3 56.9L154.7 54M159.1 57.1L158.3 52.5M162.9 57.2L162 51.2M166.6 57.3L165.8 50.2M170.2 57.4L169.6 49.4M173.9 57.5L173.5 48.8M177.5 57.6L177.4 48.5M181.2 57.6L181.3 48.4M184.8 57.6L185.2 48.6M188.4 57.6L189 49M192.1 57.6L192.9 49.6M195.8 57.6L196.7 50.5M199.5 57.6L200.5 51.6M203.3 57.5L204.1 52.9M207.1 57.4L207.7 54.6"/></g>
+              <g class="arc-rotation" id="latencyArcRotation" style="transform:rotate(342.5deg)"><circle class="latency-arc" id="latencyArc" cx="180" cy="180" r="127" pathLength="1440" stroke-dasharray="10 1430" transform="rotate(-90 180 180)"/><circle class="latency-mark" id="latencyMark" cx="180" cy="180" r="145" pathLength="1440" stroke-dasharray="10 1430" transform="rotate(-90 180 180)"/></g>
+              <g class="fine-scale" id="scaleAnchor" style="transform:rotate(105deg)"><g><path d="M139.8 42.2L139.3 40.3M142.9 41.4L142.3 39.4M145.9 40.6L145.4 38.6M148.9 39.9L148.5 37.8M152 39.3L151.6 37M155.1 38.7L154.6 36.1M158.2 38.2L157.7 35.1M161.3 37.7L160.8 34M164.4 37.4L163.9 32.6M167.5 37L167 31.1M170.6 36.8L170.1 29.6M173.7 36.6L173.4 28.3M176.9 36.5L176.7 27.3M183.1 36.5L183.3 27.3M186.3 36.6L186.6 28.3M189.4 36.8L189.9 29.6M192.5 37L193 31.1M195.6 37.4L196.1 32.6M198.7 37.7L199.2 34M201.8 38.2L202.3 35.1M204.9 38.7L205.4 36.1M208 39.3L208.4 37M211.1 39.9L211.5 37.8M214.1 40.6L214.6 38.6M217.1 41.4L217.7 39.4M220.2 42.2L220.7 40.3"/><path class="fine-index" d="M180 36.5L180 25"/></g></g>
+              <g class="fine-scale" id="scaleEnd" style="transform:rotate(342.5deg)"><g><path d="M139.8 42.2L139.3 40.3M142.9 41.4L142.3 39.4M145.9 40.6L145.4 38.6M148.9 39.9L148.5 37.8M152 39.3L151.6 37M155.1 38.7L154.6 36.1M158.2 38.2L157.7 35.1M161.3 37.7L160.8 34M164.4 37.4L163.9 32.6M167.5 37L167 31.1M170.6 36.8L170.1 29.6M173.7 36.6L173.4 28.3M176.9 36.5L176.7 27.3M183.1 36.5L183.3 27.3M186.3 36.6L186.6 28.3M189.4 36.8L189.9 29.6M192.5 37L193 31.1M195.6 37.4L196.1 32.6M198.7 37.7L199.2 34M201.8 38.2L202.3 35.1M204.9 38.7L205.4 36.1M208 39.3L208.4 37M211.1 39.9L211.5 37.8M214.1 40.6L214.6 38.6M217.1 41.4L217.7 39.4M220.2 42.2L220.7 40.3"/><path class="fine-index" d="M180 36.5L180 25"/></g></g>
             </svg>
             <div class="clock-readout"><span id="sleepResultLabel">INS BETT</span><output id="sleepResultTime" aria-live="off">22:50</output><span id="sleepDayLabel">Am Vorabend</span></div>
             <div class="dial-handles">
-              <div class="dial-handle" id="dialAnchor" style="--a:105deg" role="slider" tabindex="0" aria-label="Aufstehzeit am Zifferblatt" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="420" aria-valuetext="07:00 Aufstehen" aria-describedby="dialHint"><i class="dial-bead" data-icon="sun"></i><span class="dial-tip" aria-hidden="true">07:00</span></div>
-              <div class="dial-handle is-end" id="dialEnd" style="--a:342.5deg" role="slider" tabindex="0" aria-label="Schlafdauer, Ende bei der Bettzeit" aria-valuemin="60" aria-valuemax="960" aria-valuenow="480" aria-valuetext="8 h Schlaf, ins Bett um 22:50" aria-describedby="dialHint"><i class="dial-bead" data-icon="moon"></i><span class="dial-tip" aria-hidden="true">8 h</span></div>
+              <div class="dial-handle" id="dialAnchor" style="--a:342.5deg" role="slider" tabindex="0" aria-label="Aufstehzeit am Zifferblatt" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="420" aria-valuetext="07:00 Aufstehen" aria-describedby="dialHint"><i class="dial-bead" data-icon="sun"></i><span class="dial-tip" aria-hidden="true">07:00</span></div>
+              <div class="dial-handle is-end" id="dialEnd" style="--a:342.5deg" role="slider" tabindex="0" aria-label="Schlafdauer, Ende bei der Bettzeit" aria-valuemin="10" aria-valuemax="960" aria-valuenow="480" aria-valuetext="8 h Schlaf, ins Bett um 22:50" aria-describedby="dialHint"><i class="dial-bead" data-icon="moon"></i><span class="dial-tip" aria-hidden="true">8 h</span></div>
             </div>
           </div>
-          <p class="dial-hint fineprint" id="dialHint">Ziehe die Punkte am Ring<span class="hint-keys"> oder nutze die Pfeiltasten</span>.</p>
+          <p class="dial-hint fineprint" id="dialHint">Zieh Sonne, Mond oder Bogen.<span class="hint-keys"> Pfeiltasten gehen auch.</span></p>
           <div class="clock-legend"><span><i class="legend-sleep"></i> <span id="legendDuration">8 h Schlaf</span></span><span><i class="legend-latency"></i> <span id="legendLatency">10 min Einschlafen</span></span></div>
           <div class="sleep-timeline">
             <div class="night-bar" style="--lat:10;--len:480;--mid:.1429" aria-hidden="true"><i class="is-latency"></i><i class="is-sleep"></i><b class="midnight">00:00</b></div>
@@ -114,20 +131,24 @@
             <h2 id="duration-title">Deine Schlafdauer</h2>
             <span id="durationLabel">8 h</span>
           </div>
-          <input type="range" class="range" id="durationSlider" form="sleepForm" min="60" max="960" step="1" value="480" aria-label="Schlafdauer in Minuten" style="--p:.4667">
-          <div class="range-scale" aria-hidden="true"><span style="--at:0">1 h</span><span style="--at:.2">4 h</span><span style="--at:.4667">8 h</span><span style="--at:.7333">12 h</span><span style="--at:1">16 h</span></div>
+          <input type="range" class="range" id="durationSlider" form="sleepForm" min="10" max="960" step="1" value="480" aria-label="Schlafdauer in Minuten" style="--p:.4947">
+          <div class="range-scale" aria-hidden="true"><span style="--at:0">10 min</span><span style="--at:.2421">4 h</span><span style="--at:.4947">8 h</span><span style="--at:.7474">12 h</span><span style="--at:1">16 h</span></div>
           <p class="fineprint" id="compareTimes">Schlafdauer → ins Bett um</p>
           <div class="duration-presets chips" aria-describedby="compareTimes" role="group" aria-label="Schlafdauer schnell wählen">
+            <button type="button" class="chip" data-duration="20" aria-pressed="false" hidden><span>20 min</span><strong>–</strong></button>
+            <button type="button" class="chip" data-duration="90" aria-pressed="false" hidden><span>1 h 30</span><strong>–</strong></button>
             <button type="button" class="chip" data-duration="420" aria-pressed="false"><span>7 h</span><strong>–</strong></button>
             <button type="button" class="chip" data-duration="450" aria-pressed="false"><span>7 h 30</span><strong>–</strong></button>
             <button type="button" class="chip" data-duration="480" aria-pressed="true"><span>8 h</span><strong>–</strong></button>
             <button type="button" class="chip" data-duration="540" aria-pressed="false"><span>9 h</span><strong>–</strong></button>
           </div>
           <div class="field-grid duration-fields">
-            <label class="field">Stunden<input type="number" form="sleepForm" id="sleepHours" value="8" min="0" max="16" step="1" inputmode="numeric"></label>
-            <label class="field">Minuten<input type="number" form="sleepForm" id="sleepMinutes" value="0" min="0" max="59" step="1" inputmode="numeric"></label>
+            <label class="field">Stunden<input type="text" form="sleepForm" id="sleepHours" value="8" inputmode="decimal" maxlength="12" autocomplete="off" aria-describedby="durationHint durationError"></label>
+            <label class="field">Minuten<input type="text" form="sleepForm" id="sleepMinutes" value="0" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="durationHint durationError"></label>
           </div>
-          <label class="field latency-field">Zeit zum Einschlafen<div class="input-unit"><input type="number" form="sleepForm" id="sleepLatency" value="10" min="0" max="180" step="1" inputmode="numeric"><span>Minuten</span></div></label>
+          <div class="field-foot"><p id="durationError" class="form-message" role="status"></p><p id="durationHint" class="fineprint">10 Minuten bis 16 Stunden, auch als 7.5 oder 7:30</p></div>
+          <label class="field latency-field">Zeit zum Einschlafen<div class="input-unit"><input type="text" form="sleepForm" id="sleepLatency" value="10" inputmode="numeric" maxlength="7" autocomplete="off" aria-describedby="latencyHint latencyError"><span>Minuten</span></div></label>
+          <div class="field-foot"><p id="latencyError" class="form-message" role="status"></p><p id="latencyHint" class="fineprint">0 bis 180 Minuten</p></div>
           <div class="sleep-presets">
             <div class="panel-heading">
               <h2>Deine Presets</h2>
@@ -161,11 +182,11 @@
         </div>
       </div>
       <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Keine Konten. Keine Übertragung deiner Zeiten. Alles bleibt in deinem Browser.</p>
-      <div class="sleep-compact compact-bar" id="sleepCompact" hidden><i aria-hidden="true"></i><span aria-hidden="true">Ins Bett 22:50 · Am Vorabend</span><a class="compact-jump" href="#sleep-visual-title" aria-label="Zur Uhr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></div>
+      <div class="sleep-compact compact-bar" id="sleepCompact" hidden><i aria-hidden="true"></i><span aria-hidden="true"><span class="bar-extra">Ins Bett </span><b>22:50</b><span class="bar-extra"> · Am Vorabend</span></span><a class="compact-jump" href="#sleep-visual-title" aria-label="Zur Uhr"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a></div>
     </div>
   </main>
   <footer class="site-footer">
-    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
+    <div class="terminus" data-view="lake" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>

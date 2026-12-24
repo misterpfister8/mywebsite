@@ -13,11 +13,13 @@
     const tolerance = Number.EPSILON * Math.max(1, Math.abs(scaled)) * 4;
     return Number((Math.floor(scaled + 0.5 + tolerance) * step).toFixed(8));
   }
+  // A blank weight counts as 1, exactly as the placeholder of the field says.
+  const weightOf = value => (String(value ?? '').trim() ? decimal(value) : 1);
   function summary(entries) {
     let sum = 0, weight = 0, count = 0;
     for (const entry of entries) {
       if (String(entry.grade).trim() === '') continue;
-      const grade = decimal(entry.grade), w = decimal(entry.weight);
+      const grade = decimal(entry.grade), w = weightOf(entry.weight);
       if (!Number.isFinite(grade) || grade < 1 || grade > 6) throw new RangeError('grade');
       if (!Number.isFinite(w) || w < 0.01 || w > 100) throw new RangeError('weight');
       // Hundredths keep all accepted inputs exact while accumulating weights.
@@ -26,17 +28,18 @@
     }
     return count ? { sum: sum / 10000, weight: weight / 100, count, average: sum / (weight * 100) } : null;
   }
-  function neededGrade(current, target, nextWeight, gradeStep, displayStep, basis = 'exact') {
-    if (!current || !Number.isFinite(target) || target < 1 || target > 6 || !Number.isFinite(nextWeight) || nextWeight < 0.01 || nextWeight > 100 || ![0.01, 0.1, 0.25, 0.5, 1].includes(gradeStep) || ![0.01, 0.1, 0.5, 1].includes(displayStep) || !['exact', 'display'].includes(basis)) throw new RangeError('planner');
+  // Smallest grade that reaches the target, for one exam or for each of `count` exams of the same weight.
+  function neededGrade(current, target, nextWeight, gradeStep, displayStep, basis = 'exact', count = 1) {
+    if (!current || !Number.isFinite(target) || target < 1 || target > 6 || !Number.isFinite(nextWeight) || nextWeight < 0.01 || nextWeight > 100 || ![0.01, 0.1, 0.25, 0.5, 1].includes(gradeStep) || ![0.01, 0.1, 0.5, 1].includes(displayStep) || !['exact', 'display'].includes(basis) || !Number.isInteger(count) || count < 1) throw new RangeError('planner');
     // Search the complete finite grade grid (at most 501 grades). Integer
     // cross-products make exact and half-up boundaries independent of float drift.
     const targetCents = Math.round(target * 100), roundingCents = Math.round(displayStep * 100);
-    const stepCents = Math.round(gradeStep * 100), nextCents = Math.round(nextWeight * 100);
+    const stepCents = Math.round(gradeStep * 100), nextCents = Math.round(nextWeight * 100) * count;
     const weightCents = Math.round(current.weight * 100), sumUnits = Math.round(current.sum * 10000);
     const thresholdTwice = basis === 'display'
       ? 2 * Math.ceil(targetCents / roundingCents) * roundingCents - roundingCents
       : 2 * targetCents;
-    const raw = (thresholdTwice / 200 * (current.weight + nextWeight) - current.sum) / nextWeight;
+    const raw = (thresholdTwice / 200 * (current.weight + nextWeight * count) - current.sum) / (nextWeight * count);
     let required = null;
     for (let grade = 100; grade <= 600; grade += stepCents) {
       if (2 * (sumUnits + grade * nextCents) >= thresholdTwice * (weightCents + nextCents)) {
@@ -45,6 +48,45 @@
       }
     }
     return { raw, required, secured: required === 1, possible: required !== null };
+  }
+  // The same question for 1 to `most` exams: more exams reach further.
+  const neededSeries = (current, target, weight, step, rounding, basis = 'exact', most = 5) =>
+    Array.from({ length: most }, (_, i) => ({ count: i + 1, ...neededGrade(current, target, weight, step, rounding, basis, i + 1) }));
+  // Typed without a dot: 45 is 4.5, 475 is 4.75, 60 and 600 are 6. Anything else stays as it is.
+  function quickGrade(value) {
+    const text = String(value ?? '').trim();
+    return /^60{1,2}$/.test(text) ? '6' : /^[1-5]\d{1,2}$/.test(text) ? `${text[0]}.${text.slice(1)}` : text;
+  }
+  // A pasted list: one grade per line, several on a single line, or a table (tabs). Its heading says which column is which.
+  // Without one the first words of a line are the name, then come grade and weight.
+  // `skipped` counts lines with a number but no usable grade, `odd` weights that cannot be read.
+  const COLUMNS = { name: /^(name|prüfung|fach|thema|titel|exam|subject|topic)/i, grade: /^(note|bewertung|grade|mark)/i, weight: /^(gewicht|faktor|weight)/i };
+  function gradeList(value) {
+    const isGrade = text => { const n = decimal(quickGrade(text)); return n >= 1 && n <= 6; };
+    const split = line => line.split('\t').map(cell => cell.trim());
+    const lines = String(value ?? '').split(/\r\n?|\n/).filter(line => line.trim());
+    const cells = lines.length === 1 ? lines[0].trim().split(/,?[\s;]+/) : [];
+    if (cells.length > 1 && cells.every(isGrade)) return { rows: cells.map(cell => ({ name: '', grade: quickGrade(cell), weight: '' })), skipped: 0, odd: 0 };
+    const head = split(lines[0] ?? '').map(cell => Object.keys(COLUMNS).find(key => COLUMNS[key].test(cell))), table = head.includes('grade');
+    const rows = [];
+    let skipped = 0, odd = 0;
+    for (const line of table ? lines.slice(1) : lines) {
+      const parts = split(line), word = parts.findIndex(cell => /\p{L}/u.test(cell) && !/^[\d.,]+\s*x$/i.test(cell));
+      const at = word < 0 ? -1 : parts.findIndex((cell, i) => i > word && isGrade(cell));
+      const [name = '', grade = '', weight = ''] = table ? Object.keys(COLUMNS).map(key => parts[head.indexOf(key)]) : at > 0 ? [parts[word], parts[at], parts[at + 1]]
+        : isGrade(parts[0]) && !(parts.length > 2 && isGrade(parts[1])) ? ['', ...parts] : parts;
+      const plain = weight.replace(/^[×x]\s*|\s*[%×x]$/gi, ''), w = decimal(plain), fits = w >= .01 && w <= 100;
+      if (!isGrade(grade)) { if (/\d/.test(line)) skipped++; continue; }
+      if (weight && !fits) odd++;
+      rows.push({ name, grade: quickGrade(grade), weight: fits ? plain : '' });
+    }
+    return { rows, skipped, odd };
+  }
+  // Distance to 4.0 over all subjects, in exact hundredths: { above, below, under }.
+  function plusPoints(averages) {
+    const cents = averages.map(value => Math.round(value * 100) - 400), sum = list => list.reduce((a, b) => a + b, 0) / 100;
+    const under = cents.filter(value => value < 0);
+    return { above: sum(cents.filter(value => value > 0)), below: sum(under), under: under.length };
   }
   // Lenient 24-hour input: 07:00, 7:00, 7.00, 7,00, 0700, 700 or 7. Returns HH:MM or ''.
   function parseTime(value) {
@@ -108,7 +150,7 @@
     const travelled = previous + ((((len - previous + 720) % 1440) + 1440) % 1440) - 720;
     return travelled > 960 ? 960 : 60;
   }
-  const api = Object.freeze({ decimal, round, summary, neededGrade, parseTime, clock, duration, sleepPlan, points, pointsFor, pointerAngle, dialMinutes, dialDuration });
+  const api = Object.freeze({ decimal, round, weightOf, summary, neededGrade, neededSeries, quickGrade, gradeList, plusPoints, parseTime, clock, duration, sleepPlan, points, pointsFor, pointerAngle, dialMinutes, dialDuration });
   globalThis.WorkshopMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

@@ -146,4 +146,50 @@ for (const mode of ['wake', 'bed']) for (const anchor of [0, 420, 1370]) for (le
   const length = M.dialDuration(mode, anchor, handle, latency, previous);
   assert.ok(Number.isInteger(length) && length >= 60 && length <= 960, `dialDuration(${mode}, ${anchor}, ${handle}, ${latency}, ${previous}) = ${length}`); checks++;
 }
+// A blank weight counts as 1; anything else in the field must be a valid weight.
+eq(M.weightOf(''), 1); eq(M.weightOf('  '), 1); eq(M.weightOf(undefined), 1); eq(M.weightOf('0,5'), .5); eq(M.weightOf('2'), 2);
+for (const input of ['x', '50%', '1.255']) { assert.ok(Number.isNaN(M.weightOf(input))); checks++; }
+eq(M.summary([{ grade: '5', weight: '' }, { grade: '6', weight: '3' }]), M.summary([{ grade: '5', weight: '1' }, { grade: '6', weight: '3' }]));
+throws(() => M.summary([{ grade: '5', weight: '0' }]));
+// Quick entry without a dot. Only forms that cannot be a grade themselves are rewritten.
+for (const [typed, grade] of [['45', '4.5'], ['475', '4.75'], ['10', '1.0'], ['555', '5.55'], ['60', '6'], ['600', '6'], ['4.5', '4.5'], ['4,5', '4,5'], [' 5 ', '5'], ['6', '6'], ['', ''],
+  ['61', '61'], ['65', '65'], ['601', '601'], ['05', '05'], ['4555', '4555'], ['7', '7'], ['4.55', '4.55'], ['45.', '45.'], ['x', 'x']]) eq(M.quickGrade(typed), grade);
+for (let cents = 100; cents < 600; cents++) near(M.decimal(M.quickGrade(String(cents))), cents / 100);
+for (let tenths = 10; tenths <= 60; tenths++) near(M.decimal(M.quickGrade(String(tenths))), tenths / 10);
+// Pasted lists: lines, a single line, tables, headings, unusable lines.
+const listed = value => { const { rows, skipped } = M.gradeList(value); return [rows.map(r => [r.name, r.grade, r.weight].join('|')).join(' '), skipped]; };
+for (const [input, expected] of [
+  ['4.5\n5,25\r\n375\n\n', ['|4.5| |5,25| |3.75|', 0]], ['4 4.5;5', ['|4| |4.5| |5|', 0]], ['4\t4.5\t5', ['|4| |4.5| |5|', 0]],
+  ['Name\tNote\tGewicht\nDiktat\t45\t2\nTest\t5', ['Diktat|4.5|2 Test|5|', 0]], ['4.5\t2\n5\t0.5', ['|4.5|2 |5|0.5', 0]], ['1\t4.5\t2\n2\t5\t1', ['1|4.5|2 2|5|1', 0]],
+  ['Nr\tPrüfung\tNote\n1\tDiktat\t4.5\n2\tAufsatz\t5', ['Diktat|4.5| Aufsatz|5|', 0]], ['1\tDiktat\t4.5\n2\tAufsatz\t5', ['Diktat|4.5| Aufsatz|5|', 0]],
+  ['Datum\tThema\tBewertung\tGewichtung\n12.03.2026\tBrüche\t4.5\t20%\n9.4.2026\tTerme\t5\t80 %', ['Brüche|4.5|20 Terme|5|80', 0]], ['Name\tGewicht\tNote\nA\t2\t5', ['A|5|2', 0]],
+  ['Prüfung\tPunkte\tMax\tNote\nA\t34\t40\t5.25', ['A|5.25|', 0]], ['4.5\t2x\n5\t× 3', ['|4.5|2 |5|3', 0]], ['4.5, 5, 5.5', ['|4.5| |5| |5.5|', 0]],
+  ['4.5\n7\n4.555\nx', ['|4.5|', 2]], ['A\t5\t500', ['A|5|', 0]], ['4 5 7', ['', 1]], ['5', ['|5|', 0]], ['Hallo Welt', ['', 0]], ['', ['', 0]], [undefined, ['', 0]],
+]) eq(listed(input), expected);
+eq(M.gradeList('A\t5\t500\nB\t4\t2\nC\t4\tviel').odd, 2); eq(M.gradeList('4 5').odd, 0);
+// Several exams: the case from the planner by hand, 3 + 3.5 and a target of 4.5.
+const weak = M.summary([{ grade: '3', weight: '1' }, { grade: '3.5', weight: '1' }]);
+eq(M.neededSeries(weak, 4.5, 1, .01, .01).map(n => [n.count, n.required]), [[1, null], [2, 5.75], [3, 5.34], [4, 5.13], [5, 5]]);
+eq(M.neededSeries(weak, 5.9, 1, .01, .01).some(n => n.possible), false);
+throws(() => M.neededGrade(weak, 4.5, 1, .01, .01, 'exact', 0)); throws(() => M.neededGrade(weak, 4.5, 1, .01, .01, 'exact', 1.5));
+// The series equals exhaustively adding n equal grades, in integer arithmetic, also beyond a total weight of 100.
+for (const c of [weak, current, M.summary([{ grade: '5.49', weight: '100' }]), M.summary([{ grade: '1', weight: '0.01' }])]) {
+  const sum = Math.round(c.sum * 10000), total = Math.round(c.weight * 100);
+  for (const weight of [.01, .5, 1, 33.33, 100]) for (const target of [2, 4, 4.17, 5.5, 6]) for (const step of [.01, .25, 1]) for (const rounding of [.01, .5]) for (const basis of ['exact', 'display']) {
+    for (const plan of M.neededSeries(c, target, weight, step, rounding, basis)) {
+      const added = Math.round(weight * 100) * plan.count, all = total + added, r = Math.round(rounding * 100);
+      let expected = null;
+      for (let g = 100; g <= 600 && expected === null; g += Math.round(step * 100)) {
+        const numerator = sum + g * added;
+        const mean = basis === 'exact' ? numerator / all : Math.floor((2 * numerator + all * r) / (2 * all * r)) * r;
+        if (basis === 'exact' ? numerator >= Math.round(target * 100) * all : mean >= Math.round(target * 100)) expected = g / 100;
+      }
+      eq(plan.required, expected);
+    }
+  }
+}
+// Plus and minus points: exact hundredths around 4.0.
+eq(M.plusPoints([4.5, 5, 3.5, 5.5, 3]), { above: 3, below: -1.5, under: 2 });
+eq(M.plusPoints([4, 4]), { above: 0, below: 0, under: 0 }); eq(M.plusPoints([]), { above: 0, below: 0, under: 0 });
+eq(M.plusPoints(Array(30).fill(4.1)).above, 3); eq(M.plusPoints([3.99, 4.01]), { above: .01, below: -.01, under: 1 });
 console.log(`PASS: ${checks} mathematical assertions (including exhaustive grade-step comparisons).`);

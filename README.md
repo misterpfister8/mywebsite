@@ -12,122 +12,244 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 
 ## Funktionen
 
-- Die Startseite zeigt Alpenflug, Bergsee, Viadukt und Winterpass in einer
-  Tag- und Nachtversion. Pfeile, Pfeiltasten und Wischen wechseln das Panorama.
-  Ein Klick auf die Sonne oder den Mond schaltet das Farbschema um.
-  Der vordere Ballon ist ein WebGL-Modell. Nach dem Ziehen dreht sich die
-  Hülle je nach Schwung noch weiter, der Korb pendelt nach.
+### Startseite
+
+- Landschaften: Alpenflug, Bergsee, Viadukt und Winterpass werden live gerechnet. Ein
+  Worker zeichnet die Ebenen als flache Masken (`alps-paint.js`), ein einziger
+  WebGL-Durchgang setzt daraus Tiefe, Licht, Wasser, Nebel und Wetter zusammen
+  (`alps.js`). Pfeile, Pfeiltasten und Wischen wechseln die Landschaft hinter
+  Nebelbänken, die von beiden Seiten zuziehen; auf dem Handy nehmen Kopfzeile und
+  Statusleiste deren Farbe an. Die letzte Landschaft bleibt für den Besuch gemerkt.
+  Weitere Motive laden erst bei Auswahl. Die Bewegung klingt nach rund drei Sekunden aus,
+  lebt beim Scrollen oder Zeigen kurz auf und pausiert ausserhalb des sichtbaren
+  Bereichs.
+- Sonne und Mond: Die Tageszeit ist stufenlos. Die Sonne lässt sich hinter den Grat
+  ziehen, darunter wird es Nacht, und das Farbschema folgt. Ein Klick auf Sonne oder
+  Mond schaltet ebenfalls um.
+- Der Ballon im Vordergrund des Alpenflugs ist ein eigenes WebGL-Modell (`flight.js`).
+  Nach dem Ziehen dreht sich die Hülle je nach Schwung weiter, der Korb pendelt nach.
   Antippen lässt den Brenner durch den Stoff leuchten. Ein Wisch neben dem Ballon
-  wechselt weiterhin das Panorama. Bei fehlendem WebGL, Datensparmodus
-  oder `?gl=off` bleibt die SVG-Illustration sichtbar.
-  Weitere Motive laden erst bei Auswahl. Die Wetteranimation endet nach
-  4,8 Sekunden und pausiert ausserhalb des sichtbaren Bereichs.
-- Der Notenrechner markiert den Schnitt am Berg, der Schlafrechner
-  verändert das Licht über dem See mit der Aufstehzeit. Die Wellenform
-  der Wisperpfister-Demo ist eine Illustration ohne Mikrofonzugriff.
-  Das Viadukt im Seitenabschluss lädt erst in der Nähe des Bildschirms.
-- Die Panoramaansicht öffnet die Illustration im ganzen Browserfenster.
-  Ziehen oder Umschalt + Pfeiltaste verschiebt den Bildausschnitt.
-  Pfeiltasten wechseln das Motiv,
-  Escape schliesst die Ansicht. Tag und Nacht folgen dem Farbschema der
-  Website. Bei reduzierter Bewegung startet die Ansicht pausiert.
-- Der Fokusmodus unter `#focus` bietet 5, 25 und 50 Minuten. Schliessen
-  lässt die Uhr weiterlaufen. Nur Dauer, Restzeit und Endzeit liegen im
-  `sessionStorage` des Tabs. Ohne Speicherzugriff funktioniert die Uhr
-  bis zum Seitenwechsel. Es gibt keine Hintergrundbenachrichtigungen.
-- Die Lupe oder ⌘ K / Ctrl K öffnet den lokalen Projektindex. Pfeiltasten
-  wechseln zwischen Treffern, Enter öffnet den Treffer und Escape schliesst
-  den Dialog. Es werden keine Suchanfragen übertragen oder gespeichert.
-- Im Labor unterhalb der Rechnerkarten startet WebGL erst in der Nähe des
-  sichtbaren Bereichs (360 px Vorlauf, ausser bei erzwungener Stufe).
-  Ein selbst geschriebenes
-  WebGL-Glasobjekt (Raymarching, kein Framework) morpht zwischen Notenskala,
-  24-Stunden-Ring und Datenwürfel. Beim Wechsel zieht sich das Glas um einen
-  flüssigen Kern zusammen. Es reagiert auf Zeiger, Scrollen, Auswahl und
-  Klick und hört danach ganz auf zu rendern. Im hellen Farbschema wird es zu
-  glasierter Keramik mit farbigen Reflexionen. Auf Handys dreht sich die
-  Form beim Wischen mit dem Finger. Vertikales Scrollen durchläuft die
-  drei Formen, bis eine per Wisch oder Knopf ausgewählt wurde.
-  Die bewegte Ansicht nutzt maximal 1,25× Auflösung, das ruhende Objekt
-  auf Handys mit Hardwarebeschleunigung bis zu 2×.
-- Kleine Demos im Labor: Eine fiktive nächste Note verändert Schnitt und
-  Glas-Skala, eine Schlafdauer verändert Bettzeit und Ring. «Look anpassen»
-  öffnet Material-, Farb- und Lichtregler direkt in der Vorschau. Diese Werte
-  bleiben in der Sitzung und berühren keine gespeicherten Rechnerdaten.
-- Drei Darstellungsstufen: `live` (Animation mit Grafikkarte), `still` (ein
-  einzelnes gerendertes Standbild bei Software-Rendering, `saveData`, wenigen
-  CPU-Kernen oder Reduced Motion) und `fallback` (statisches SVG, wenn WebGL
-  fehlt, bei Forced Colors oder wenn das Skript nicht startet; nach 4 s greift
-  ein reiner CSS-Failsafe). Ohne JavaScript bleiben alle Texte lesbar; die
-  Rechner zeigen dann einen Hinweis.
-- Räumliche Werkzeugkarten als «Museumsschilder» ab Tablet-Breite: Das vordere
-  Schild öffnet sein Tool, die anderen kommen zuerst nach vorne. Bedienbar ist die
-  Auswahl über das Dock (Pfeiltasten, Home/End) und per Touch; das HUD nennt Kanal
-  und Beispielwerte. Auf Handys bleibt die Auswahl neben dem kompakten Glasband.
-  Die direkten Toollinks funktionieren unabhängig von der Szene.
-- Native Cross-Document View Transitions verbinden Karte oder Schild mit dem
-  Ergebnis des Rechners und das Glasobjekt mit dem Tool-Symbol. Das Farbschema
-  wechselt mit einer Kreisblende. Bei fehlender Unterstützung oder Reduced Motion
-  bleiben es normale Links und ein sofortiger Wechsel.
-- Der Notenvergleich zeigt den gerundeten Schnitt für bis zu sechs mögliche
-  nächste Noten. Die Auswahl setzt die Simulation. Der Schlafrechner zeigt
-  für jede Schnellauswahl die Bett- oder Aufstehzeit inklusive Einschlafdauer.
-- Noten: gewichteter Schnitt, Anzeige-Rundung, Simulation und Zielplanung mit dem
-  Gewicht der nächsten Note (Schnellwahl 0.5 / 1 / 2), Fächer mit Übersicht und
-  Gesamtschnitt, Prüfungsnamen, Eingabe per Enter, lokale Entwürfe, Undo,
-  JSON-Export/Import und lineare Punkteumrechnung inklusive nötiger Punkte für
-  eine Wunschnote. Das Ergebnis ist ein 270°-Instrument mit Punkt (aktuell),
-  Ring (Simulation), Dreieck (Ziel) und gestrichelter Marke bei 4.0, dazu ein
-  Balkendiagramm (Breite = Gewicht, Höhe = Note), ein Differenz-Chip (▲/▼/=) und
-  Antwortkarten mit Symbolen. Ein leerer Rechner bietet das vorhandene Beispiel
-  direkt im Ergebnis an. Ab 901 px bleibt das Ergebnis beim Scrollen
-  sichtbar, sofern es in die Fensterhöhe passt; auf schmaleren Bildschirmen
-  erscheint eine kompakte Ergebnisleiste.
-- Schlaf: 24-Stunden-Uhr, frei wählbare Bett-/Aufstehzeit (07:00, 7.00, 700 oder
-  7), minutengenaue Dauer mit Schnellwahl 7–9 h, Einschlafzeit (Standard 10 min),
-  «Jetzt ins Bett», eigene Presets mit Undo und lokale Speicherung. Die beiden
-  Griffe am Zifferblatt lassen sich ziehen, antippen oder per Tastatur bewegen
-  (Pfeile ±5 min, mit Shift ±1 min, Bild auf/ab ±60 min, Home/End). Der
-  Anker-Griff setzt die Zeit, der End-Griff die Dauer (1–16 h). Die Eingabefelder
-  bleiben die einzige Quelle; gespeichert wird einmal pro Zug. Ab 901 px (und
-  mindestens 720 px Fensterhöhe) bleibt das Zifferblatt beim Scrollen sichtbar;
-  bis 900 px erscheint stattdessen eine kompakte Ergebnisleiste.
-- SpasstoCSV: animierter Weg vom Export über drei Feldzuordnungen zur CSV-/JSON-
-  Vorschau mit erfundenen Daten und Verweis auf das
-  [lokale Python-Projekt](https://github.com/misterpfister8/spasstocsv).
-  Unterstützte Formate laut dessen öffentlicher README: Raw-, Chrome- und
-  Proton-CSV sowie Bitwarden JSON. Die Website nimmt keine Passwortdateien an.
+  wechselt die Landschaft.
+- Das erste Scrollen ist ein Kameraflug: Das Bild (`.deck`) bleibt für 64 % der
+  Fensterhöhe stehen (ab 1101 px Breite mindestens 576 px), der Text scrollt normal weg
+  und nimmt den Nebel mit, die Kamera fliegt ins Tal, die Sonne sinkt. Danach rollt der
+  Papierwald über das Bild. `theme.js` setzt dafür vor dem ersten Zeichnen
+  `html.voyage`; ohne Live-Bild nimmt `panorama.js` die Klasse zurück und die Seite
+  scrollt wie gewohnt. Der erste Bildschirm endet auf jedem Gerät am unteren
+  Fensterrand (`--fill`). Handys und hochkant gehaltene Tablets zeigen ihn als Plakat
+  mit dem Text im Himmel.
+- Die Panoramaansicht (Knopf oder Klick ins Live-Bild) zeigt die Landschaft im ganzen
+  Browserfenster, auf dem iPhone bis unter die Statusleiste. Ziehen verschiebt den
+  Bildausschnitt und gleitet nach, Umschalt + Pfeiltaste geht ebenfalls. Pfeiltasten
+  wechseln das Motiv, Escape schliesst die Ansicht. Der Hinweis zur Sonne geht mit der
+  ersten Handlung. Bei reduzierter Bewegung startet sie pausiert.
+- Der Fokusmodus unter `#focus` bietet 5, 25 und 50 Minuten oder eine eigene Dauer bis
+  180 Minuten und verlängert um 5 Minuten. Das Licht im Bild geht dabei der Dämmerung
+  entgegen. Schliessen lässt die Uhr weiterlaufen. Solange der Dialog offen ist, bleibt
+  der Bildschirm wach, sofern der Browser es erlaubt. Der Seitentitel zeigt die Restzeit,
+  im Hintergrund die Endzeit. Ohne Speicherzugriff funktioniert die Uhr bis zum
+  Seitenwechsel. Es gibt keine Hintergrundbenachrichtigungen. Das Feld für die eigene
+  Dauer steigt über die Bildschirmtastatur (`--lift`, gemessen am `visualViewport`).
+- Die Karten der beiden Rechner (01, 02) sind Billette aus zwei Teilen. Bild und
+  Abschnitt hängen an einer Perforation, das Bild liegt in vier Tiefenebenen. Der
+  Abschnitt lässt sich mit Maus oder Finger abreissen (`tickets.js`): Elf Löcher reissen
+  der Reihe nach. Nach einem Drittel der Kartenbreite (höchstens 150 px) ist er ab, und
+  Loslassen öffnet den Rechner; vorher federt er zurück. Klick, Tippen und Tastatur
+  öffnen den Link direkt, der Abschnitt reisst dabei von selbst ab. Bei reduzierter
+  Bewegung und beim Öffnen in einem anderen Tab bleibt das Billett ganz. Die Bilder laden
+  erst nach der Seite und in der Nähe des sichtbaren Bereichs.
+- Auf Touch-Geräten entscheidet überall der erste Fingerzug. Geht er zur Seite, gehört
+  die Geste dem Abschnitt, dem Glasobjekt, dem Ballon, der Landschaft oder dem Nachtbogen
+  im Schlafrechner, auch wenn der Finger danach abdriftet; sonst scrollt die Seite. iOS
+  fragt nur beim ersten `touchmove`, darum fällt die Entscheidung dort.
+- Labor «Was wäre, wenn?»: Ein selbst geschriebenes Glasobjekt (`hero-gl.js`, kein
+  Framework) zeigt Notenskala, 24-Stunden-Ring oder Datenwürfel. Es bricht das Resultat,
+  das gross auf dem Papier dahinter steht, und wirft Schatten und gesammeltes Licht auf
+  die Seite. Eine fiktive nächste Note verändert Schnitt und Skala, eine Schlafdauer
+  Bettzeit und Ring; statt am Regler lässt sich mit der Maus auch an der Perle im Glas
+  ziehen. Ziehen daneben dreht das Objekt: Ein Wurf gibt ganze Runden, eine langsame
+  Bewegung federt zurück. Auf Touch-Geräten wechselt ein schneller waagrechter Wisch das
+  Instrument, senkrecht scrollt immer die Seite. Beim Wechsel fällt die Form in einen
+  Tropfen, aus dem die nächste wächst. «Look anpassen» öffnet Material-, Farb- und
+  Lichtregler. Nichts davon wird gespeichert, eigene Rechnerdaten bleiben unberührt.
+- Das Labor kennt drei Darstellungsstufen: `live` (Animation mit Grafikkarte), `still`
+  (ein einzelnes gerechnetes Standbild bei Software-Rendering, `saveData`, höchstens zwei
+  CPU-Kernen oder reduzierter Bewegung) und `fallback` (gezeichnete SVG-Instrumente mit
+  denselben Werten, wenn WebGL fehlt oder ausfällt, bei erzwungenen Farben oder wenn das
+  Skript nicht startet; nach 4 s greift ein reiner CSS-Failsafe). Die Engine startet
+  360 px vor dem sichtbaren Bereich. In Bewegung rechnet sie mit höchstens 1,5×
+  Pixeldichte (Touch 2×) und einem Faktor für die Bildrate, in Ruhe mittelt sie bis zu 9
+  versetzte Bilder (Touch 3). Danach stoppt das Rendern ganz.
+- SpasstoCSV (03): Unter dem Schlüsselbrett zeigt ein Formular Exportfelder, Zuordnung
+  und Zielfelder gleichzeitig, mit CSV- oder JSON-Ausgabe aus zwei erfundenen
+  Datensätzen. «Beispiel durchspielen» führt den Weg einmal vor, die Schlüssel am Brett
+  ziehen mit um. Dazu der Verweis auf das
+  [lokale Python-Projekt](https://github.com/misterpfister8/spasstocsv) mit den
+  Zielformaten Raw-, Chrome- und Proton-CSV sowie Bitwarden JSON. Die Website nimmt keine
+  Passwortdateien an.
+- Apps: Wisperpfister (04), Spielchischte (05) und Baseline (06) sind wie das
+  Schlüsselbrett Bühnen über das ganze Fenster. Ab 901 px liegen sie wie ein Stapel
+  Drucke aufeinander: Das vordere Blatt hebt sich ab, das nächste steht schon an seinem
+  Platz. Hochkant bis 900 px ist jede ein Plakat, das unter der Kopfzeile hält, bis das
+  nächste darüber rollt. In diesem Halt ist der Scroll der Finger: Er drückt die Taste
+  von Wisperpfister und spricht in die Seide, und die Kamera geht um den Spieltisch.
+  Reines CSS (`animation-timeline: view()`) hält die Bühnen; ohne Unterstützung, bei
+  reduzierter Bewegung und in niedrigen Fenstern scrollen sie normal.
+- Die Taste lässt sich auch mit dem Zeiger drücken, der Kasten der Spielchischte ist ein
+  live gerechneter Spieltisch. Der erste Ball von Baseline fällt einmal pro Besuch von
+  oben ins Bild; ein Tippen darauf spielt einen kurzen Ballwechsel, links Tennis, rechts
+  Tischtennis. Die Links führen zum Browserspiel unter `/baseline-tennis/`, das nicht in
+  diesem Repository liegt.
+- «Über mich» steht ab 1101 px im Abendhimmel der letzten Landschaft.
 
-- Spielchischte (`/spielchischte/`): Seite zur iOS-App (21 Spiele in fünf
-  Abteilungen), verlinkt über einen Teaser auf der Startseite, dessen Icon per View
-  Transition ins Seiten-Icon übergeht. Ein spielbares 3 × 3-Schiebepuzzle startet
-  in der Stellung des App-Icons (ein Zug bis zur Lösung); Steine sind Buttons,
-  Pfeiltasten schieben den Nachbarn der Lücke. Die Designs Klassisch, Acryl und Minimal lassen sich ohne Neustart wechseln. Status «Bald im App Store» (ohne Beta-Aufruf), dazu Looks, Support-Kontakt
-  (`pfisterkiste@misterpfister.net`) und unter `/spielchischte/datenschutz/` die
-  Datenschutzerklärung der App (Support- und Datenschutz-URL für den App Store).
+### Rechner
 
-- Wisperpfister (`/wisperpfister/`): Kurzvorstellung der Diktier-App für Mac
-  und iPhone («Bald im App Store»), verlinkt über einen Teaser auf der Startseite. Ein
-  endliches Beispiel zeigt Halten, Sprechen und Loslassen und die Bereinigung
-  («ähm der Termin ist am Dienstag, äh, nein, am Mittwoch» → «Der Termin ist am
-  Mittwoch.», ein Regressionsfall der App). Die Mac/iPhone-Auswahl funktioniert
-  ohne JavaScript; Reduced Motion zeigt sofort das Ergebnis. Am Schluss steht,
-  wann es kommt: iPhone im App Store, Mac als Download. Die Datenschutzerklärung ist unter
-  `/wisperpfister/datenschutz/` und `/en/wisperpfister/privacy/` verfügbar.
+- Notenrechner (`/sechserrechner/`): gewichteter Schnitt, Fächer mit Übersicht und
+  Gesamtschnitt, Prüfungsnamen, Eingabe per Enter, lokale Entwürfe, 20 Schritte Undo,
+  JSON-Export/Import und ein Ausdruck auf einer A4-Seite. Kurze Eingaben ergänzt das Feld
+  beim Verlassen (45 → 4.5, 475 → 4.75), ein leeres Gewicht zählt als 1. Eine eingefügte
+  Liste füllt die Zeilen, auch aus einer Tabelle mit Name, Note und Gewicht.
+- Das Ergebnis ist ein 270°-Instrument auf einem gemalten Berg: Zeiger und Kletterer
+  (aktuell), Ring (Simulation), Dreieck (Ziel) und eine Marke bei 4.0. Bei einer 6 steigt
+  die Fahne. Darunter steht ein Balkendiagramm (Breite = Gewicht, Höhe = Note), dessen
+  gestrichelter Balken für die nächste Note sich ziehen lässt. Ein leerer Rechner bietet
+  das Beispiel direkt im Ergebnis an.
+- Planung der nächsten Note mit ihrem Gewicht (Schnellwahl 0.5 / 1 / 2): Vergleich von
+  sechs möglichen Noten, Simulation per Regler oder Feld mit Differenz-Chip (▲/▼/=) und
+  Zielnote für den ungerundeten oder den gerundeten Schnitt. Trägt eine Prüfung das Ziel
+  nicht, verteilt der Planer es auf zwei bis fünf. Dazu die lineare Punkteumrechnung
+  inklusive nötiger Punkte für eine Wunschnote; «Als Note übernehmen» trägt das Resultat
+  ins offene Fach ein.
+- Schlafrechner (`/sleepcalculator/`): rechnet von der Aufstehzeit auf die Bettzeit oder
+  umgekehrt, inklusive Einschlafzeit (Standard 10 min). Uhrzeiten nimmt er als 07:00,
+  7.00, 700, 7, 19 Uhr, 7:30 pm oder 24:00, die Dauer als 8, 7.5 oder 7:30. Schnellwahl
+  7 bis 9 h, beim Zubettgehen zusätzlich 20 min und 1 h 30, jeweils mit der
+  resultierenden Zeit. Bis zu zehn eigene Presets mit Undo. «Jetzt ins Bett» folgt der
+  Uhr, bis die Zeit geändert wird, und wird nicht gespeichert.
+- Sonne, Mond und der Bogen dazwischen lassen sich auf der 24-Stunden-Uhr mit Maus, Stift
+  oder Finger ziehen: Der volle Griff setzt die Zeit, der hohle die Dauer, der Bogen
+  verschiebt die ganze Nacht. Das Zifferblatt rastet alle 5 Minuten ein, mit Umschalt
+  geht es minutengenau, Escape bringt die Nacht zurück, Geräte mit Vibration ticken mit.
+  Was der Finger verdeckt, steht in der Mitte und in der oberen Hälfte zusätzlich über
+  dem Daumen. Tastatur: Pfeile ±5 min, mit Umschalt ±1 min, Bild auf/ab ±60 min,
+  Home/End. Die Eingabefelder bleiben die einzige Quelle; gespeichert wird einmal pro
+  Zug. Beim Öffnen vergeht die Nacht einmal, ausser bei reduzierter Bewegung oder nach
+  einem Seitenübergang. Hinter dem Ring liegt der Bergsee: Sein Himmel zeigt die Uhrzeit
+  in der Mitte des Rings und folgt dem gezogenen Griff.
+- Beide Rechner halten das Ergebnis ab 901 px beim Scrollen sichtbar, sofern es in die
+  Fensterhöhe passt. Sonst erscheint es als kompakte Leiste, beim Schlafrechner auf
+  Handys in der Kopfzeile. Fehlt ein Skript, meldet die Seite das, statt Beispielwerte
+  zu zeigen.
 
-- Auffindbarkeit: Jede Seite trägt ein 1200 × 630-Vorschaubild (`assets/og-*.jpg`,
-  `og:image` und `twitter:card`). `404.html` ersetzt die GitHub-Pages-Fehlerseite
-  und verwendet root-absolute Pfade, weil sie für jeden unbekannten Pfad
-  ausgeliefert wird. `sitemap.xml` und `robots.txt` liegen im Root. Die
-  Startseiten-Navigation führt zu Werkzeugen, Apps und «Über mich».
+### Seiten zu den Apps
 
+- Wisperpfister (`/wisperpfister/`): Vorstellung der Diktier-App für Mac und iPhone
+  («Bald im App Store», Mac als Download). Das Beispiel lässt sich wirklich bedienen.
+  Mac: die rechte ⌘-Taste halten, solange die gezeichnete Taste sichtbar ist, oder diese
+  mit Maus, Finger, Leertaste oder Enter gedrückt halten. iPhone: Mikrofon tippen, dann
+  «Fertig» tippen; Halten mit dem Daumen geht auch. Währenddessen erscheinen die Wörter.
+  Danach streicht ein Stift Zögerlaute und Selbstkorrektur, und der bereinigte Satz steht
+  im Feld («ähm der Termin ist am Dienstag, äh, nein, am Mittwoch» → «Der Termin ist am
+  Mittwoch.», ein Beispiel aus den Tests der App). «Beispiel abspielen» zeigt denselben
+  Ablauf ohne Geste. Kein Mikrofon, kein Ton, nichts wird gespeichert. Geräte mit
+  Touch-Bedienung starten in der iPhone-Variante.
+- Das Seidenband (`silk.js`) steht auf der App-Seite und in der Bühne 04 der Startseite.
+  `wisper.js` steuert die Geste und zeichnet die Tasten, den geharkten Grund der
+  Gerätekarten und das Tuch, das am Schluss über dem App-Zeichen und dem ganzen Fenster
+  liegt (gedruckt in `seide-*.webp`).
+- Spielchischte (`/spielchischte/`): Seite zur iOS-App mit 21 Spielen in fünf Abteilungen,
+  Status «Bald im App Store». Das 3 × 3-Schiebepuzzle startet einen Zug vor der Lösung.
+  Steine sind Buttons: antippen, ziehen, wischen oder mit Pfeiltasten schieben, auch
+  ganze Reihen. «Mischen» spielt je 24 echte Züge, bis die kürzeste Lösung mindestens 12
+  Züge braucht. Die Looks Klassisch, Acryl und Minimal gelten für Puzzle und Spieltische
+  und wechseln ohne Neustart.
+- Fünf Spieltische (Mühle, Schach, Würfel, Billard, Solitär) rechnet `tables.js` live.
+  Jeder beginnt als Foto aus derselben Engine und spielt einmal von selbst, sobald er gut
+  sichtbar ist. Ein Knopf wie «Würfel werfen» spielt weiter oder stellt das Brett zurück.
+  Die Würfel sind gerechnete Körper: Das Resultat steht nicht fest, ein Wisch wirft sie
+  auch. Die Seite endet auf dem Tablett der Startseite, daneben die fünf Zusagen der App.
+- Beide Seiten dienen als Support-URL für den App Store (`wisperpfister@misterpfister.net`,
+  `pfisterkiste@misterpfister.net`). Die Datenschutzerklärungen der Apps liegen unter
+  `/wisperpfister/datenschutz/` und `/spielchischte/datenschutz/`.
+
+### Alle Seiten
+
+- Der Strich unter der Kopfzeile zeigt den Lesefortschritt, und darauf fährt der kleine
+  rote Zug, der am Seitenende über das Viadukt fährt. Beides ist reines CSS
+  (`animation-timeline: scroll()`); ohne Unterstützung oder bei reduzierter Bewegung
+  fehlt es.
+- Jede Seite endet in einer Landschaft (`vista.js`): Startseite und 404 im Tal,
+  Notenrechner am Pass, Schlafrechner am See, Wisperpfister im Alpenflug, Spielchischte
+  und Datenschutz am Viadukt. Am Tag geht beim Scrollen die Sonne unter, in der Nacht der
+  Mond auf. Was unter dem Seitenende noch sichtbar wird (Gummiband, Boden hinter der
+  Safari-Leiste), bleibt dunkel wie der Fuss (`html.at-end`). Der Wechsel geschieht in
+  einer Lesepause, weil der Browser dabei die ganze Seite zeichnet, auf dem iPhone erst,
+  wenn die letzte Landschaft im Bild ist.
+- Safari auf dem iPhone färbt die Statusleiste nach der obersten deckenden Ebene am
+  Fensterrand und schaut nur neu hin, wenn eine solche Ebene kommt oder geht. Dafür gibt
+  es unsichtbare Streifen (`.bar` in `core.css`): `theme.js` setzt einen nach Farbwechsel
+  und Seitenübergang, `panorama.js` in Betrachter und Fokusmodus, `finder.js` in der
+  Suche. Am unteren Rand gibt `motion.js` der Safari-Leiste die Farbe des Plakats, das
+  gerade obenauf liegt. Andere Browser bekommen keine.
+- Native Cross-Document View Transitions verbinden die Seiten (`transitions.js`): Das Bild
+  eines Billetts wächst zum Instrument des Rechners, die Taste samt Seide fliegt zum
+  Beispiel von Wisperpfister, das Zahlenbrett aus dem Kasten zum Puzzle der
+  Spielchischte, jeweils auch zurück. Beim Flug der Taste öffnet sich die neue Seite als
+  Kreis um sie; beide Seiten bleiben dabei deckend. Beim Sprachwechsel blenden nur die
+  Wörter. Ohne Unterstützung oder bei reduzierter Bewegung bleiben es normale Links. Das
+  Skript merkt sich die Scrollposition jeder Seite samt Zustand der Kopfzeile und stellt
+  beides beim Zurückgehen selbst wieder her, weil Safari eine Seite zeigt, bevor es sie
+  gescrollt hat.
+- Über dem Startbild, den Bühnen und dem letzten Himmel hat die Kopfzeile ab 1101 px
+  keinen eigenen Grund. Ihre Farben richten sich nach dem, was darunter durchzieht
+  (Klassen `aloft`, `staged`, `pale`, `dusk` und `evening` auf `html`).
+- Das Farbschema folgt dem System, bis jemand umschaltet; die Wahl gilt in allen offenen
+  Tabs. Die Farben öffnen sich als Kreis vom Knopf aus, über der Live-Landschaft aus der
+  Sonne, kurz bevor sie stillsteht; bei reduzierter Bewegung wechseln sie sofort.
+- Links in Kopf- und Fusszeile messen ab 320 px Breite mindestens 44 × 44 px.
+- Die Lupe, ⌘ K / Ctrl K oder `/` öffnet die lokale Suche über Werkzeuge, Apps und Seiten.
+  Pfeiltasten wechseln zwischen Treffern, Enter öffnet den Treffer, Escape schliesst den
+  Dialog. Umlaute gehen in jeder Schreibweise. Es werden keine Suchanfragen übertragen
+  oder gespeichert.
+- `404.html` ersetzt die GitHub-Pages-Fehlerseite und verwendet root-absolute Pfade, weil
+  sie für jeden unbekannten Pfad ausgeliefert wird. `lost.js` wählt die Sprache nach Pfad
+  oder Browser und schreibt die verlangte Adresse auf eine Fallblattanzeige mit sechs
+  Zielen. Passt ein Ziel zur Adresse, ist es als Anschluss markiert.
+- Eine Content Security Policy verbietet Verbindungen zu anderen Servern. `finder.js`
+  setzt sie beim Laden, weil sie im HTML das Vorladen bremst; `unsafe-eval` ist nur für
+  die Browserprüfungen offen.
 - Englisch (`/en/`): Startseite, Spielchischte und Wisperpfister samt
-  Datenschutzerklärungen (`/en/…/privacy/`) gibt es auch auf Englisch. Deutsch
-  bleibt Hauptsprache und `x-default`; die Rechner bleiben deutsch. Jedes Paar
-  verweist per `hreflang` aufeinander und über «EN»/«DE» in der Navigation.
-  Die Skripte wählen ihre Texte über `<html lang>`. Bei der Datenschutzerklärung
-  ist die deutsche Fassung massgebend; inhaltliche Änderungen immer in beiden
-  Sprachen nachziehen.
+  Datenschutzerklärungen (`/en/…/privacy/`) gibt es auch auf Englisch. Deutsch bleibt
+  Hauptsprache und `x-default`; die Rechner gibt es nur auf Deutsch. Jedes Paar verweist
+  per `hreflang` aufeinander und über «EN»/«DE» in der Navigation. Die Skripte wählen
+  ihre Texte über `<html lang>`. Bei der Datenschutzerklärung ist die deutsche Fassung
+  massgebend; inhaltliche Änderungen immer in beiden Sprachen nachziehen.
+- Auffindbarkeit: Jede Seite der Sitemap trägt ein 1200 × 630-Vorschaubild
+  (`og-*.jpg`, `og:image` und `twitter:card`). `robots.txt` nennt `sitemap.xml`. Die
+  Seiten unter `pfisterkiste/` und `en/pfisterkiste/` leiten vom früheren App-Namen zur
+  Spielchischte um.
+
+### Grafik und Rückfälle
+
+Keine Szene braucht WebGL: Zu jeder gibt es einen Rückfall als Bild, SVG, CSS oder
+2D-Zeichnung. Er gilt immer, wenn WebGL fehlt oder `?gl=off` in der Adresse steht. Die
+Engines zeichnen nur, solange sich in ihrer sichtbaren Szene etwas bewegt. Sie starten
+nacheinander und nur, während die Seite ruht (`Motion.engine` in `motion.js`): Shader
+bauen dauert, und zwei zugleich oder eine während des Scrollens gäben Ruckler. Bis dahin
+stehen die gedruckten Bilder. Darum lädt `motion.js` vor allen Skripten, die `Motion`
+brauchen.
+
+| Engine | Technik | Rückfall | Fällt auch zurück bei |
+|---|---|---|---|
+| Landschaften (`alps.js`) | WebGL, Worker mit `OffscreenCanvas` | gedruckte Standbilder, auf der Startseite mit 2D-Wetter | Software-Rendering, `saveData`, reduzierter Bewegung, erzwungenen Farben, dauerhaft zu tiefer Bildrate |
+| Ballon (`flight.js`) | WebGL | `balloon.svg` | `saveData`, erzwungenen Farben |
+| Labor (`hero-gl.js`) | WebGL 2 oder 1 | SVG-Instrumente | siehe Darstellungsstufen oben |
+| Spieltische, Kasten, Schlüsselbrett (`tables.js`) | WebGL 2 mit Float-Puffern | Fotos ohne Knöpfe | Software-Rendering; `saveData` und reduzierte Bewegung: rechnet erst auf Knopfdruck |
+| Puzzle und Look-Bretter (`kiste-gl.js`) | WebGL 2 | Bretter aus CSS | Software-Rendering, `saveData`, erzwungenen Farben |
+| Seide und Tasten (`silk.js`, `wisper.js`) | WebGL 2 | 2D-Zeichnung, Tasten aus CSS | Software-Rendering, erzwungenen Farben |
+
+Reduzierte Bewegung heisst überall: Nichts spielt von selbst, Resultate erscheinen sofort.
+Ohne JavaScript bleiben alle Texte lesbar; die Rechner zeigen dann einen Hinweis.
 
 ## Rechenregeln und Datensicherung
 
@@ -136,14 +258,14 @@ Dezimalstellen, mit Punkt oder Komma. Höchstens 30 Fächer mit je 100 Zeilen.
 Die Anzeige wird kaufmännisch auf 0.01, 0.1, 0.5 oder 1 gerundet. Der zusätzlich
 angezeigte Rechenwert ist auf vier Dezimalstellen angenähert. Die Zielplanung
 vergleicht intern ganzzahlige Kreuzprodukte; sie sucht die kleinste erreichbare
-Note in Schritten von 0.01, 0.1, 0.25, 0.5 oder 1. Historische Noten bleiben
+Note in Schritten von 0.01, 0.1, 0.25, 0.5 oder 1. Eingetragene Noten bleiben
 unverändert. Die Markierung bei 4 ist keine allgemeine Bestehensgarantie. Der
 Gesamtschnitt der Fächerübersicht ist das Mittel der gerundeten Fachschnitte
 (jeweils mit der Rundung des Fachs), angezeigt auf 0.01. Ältere Sicherungen mit
 separatem Simulationsgewicht bleiben importierbar; es wird ignoriert.
 
-Schlafdauer: 1–16 Stunden; Einschlafdauer: 0–180 ganze Minuten. Uhrzeiten ohne
-Datum, Alarm oder medizinisches Zyklusmodell. Zeitumstellungen werden nicht
+Schlafdauer: 10 Minuten bis 16 Stunden; Einschlafdauer: 0–180 ganze Minuten. Uhrzeiten
+ohne Datum, Alarm oder medizinisches Zyklusmodell. Zeitumstellungen werden nicht
 berücksichtigt. Die Punkteformel ist linear, keine universelle Schulregel;
 Maximum grösser null und höchstens 1 000 000, Notenskala innerhalb von 1–6. Nötige
 Punkte für eine Wunschnote sind ein Mindestwert ohne Aufrundung.
@@ -151,11 +273,12 @@ Punkte für eine Wunschnote sind ein Mindestwert ohne Aufrundung.
 Die Speicherung ist für beide Tools einzeln abschaltbar. Abschalten entfernt
 nur deren gespeicherte Daten, die Sitzung bleibt benutzbar. Notenentwürfe werden
 auch mit unvollständigen Eingaben bewahrt; beim Schlafrechner bleiben die letzten
-gültigen Zeiten erhalten. Unlesbare Sicherungen werden nicht automatisch
+gültigen Zeiten erhalten. Zwei offene Tabs überschreiben sich nicht: Eine Änderung in
+einem Tab gilt auch im anderen. Unlesbare Sicherungen werden nicht automatisch
 überschrieben. Speicherfehler werden angezeigt. Browserdaten sind kein dauerhaftes
 Backup: wichtige Noten als JSON exportieren. Importdateien werden auf Grösse
-(maximal 512 KiB), Schema, Typen und Werte geprüft. Ersetzen erfordert Bestätigung
-und lässt sich rückgängig machen. Auch verzögertes Undo überschreibt neuere
+(maximal 2 MiB), Schema, Typen und Werte geprüft. Ersetzen erfordert Bestätigung
+und lässt sich rückgängig machen. Auch verzögertes Undo überschreibt spätere
 Noteneingaben nur nach ausdrücklicher Bestätigung.
 
 ## Lokal starten und testen
@@ -171,105 +294,121 @@ python3 -m venv .venv
 .venv/bin/pip install -r tests/requirements.txt
 .venv/bin/playwright install chromium webkit firefox
 node tests/math.test.js
-.venv/bin/python tests/compatibility_review.py --browser chromium
-.venv/bin/python tests/compatibility_review.py --browser webkit
-.venv/bin/python tests/compatibility_review.py --browser firefox
 .venv/bin/python tests/browser_review.py
 .venv/bin/python tests/browser_review.py --browser webkit --output output/playwright/webkit
-.venv/bin/python tests/persistence_review.py
-.venv/bin/python tests/persistence_review.py --browser webkit
-.venv/bin/python tests/interaction_review.py --headed
-.venv/bin/python tests/interaction_review.py --axe /pfad/zu/axe.min.js
-.venv/bin/python tests/contrast_review.py
-.venv/bin/python tests/showcase_review.py
-.venv/bin/python tests/alpine_review.py
-.venv/bin/python tests/summit_review.py
-.venv/bin/python tests/cinema_review.py
+for suite in tests/*_review.py; do .venv/bin/python "$suite" || echo "Rot: $suite"; done
 ```
 
-Alle Browserprüfungen akzeptieren `--base-url`, falls der Server nicht auf Port
-8000 läuft (zum Beispiel `--base-url http://127.0.0.1:8810/`).
+`math.test.js` prüft den Rechenkern in Node. Alle anderen Suiten brauchen den laufenden
+HTTP-Server, laden die echten Dateien und verwenden nativen Browser-Speicher. In der
+Tabelle steht C für Chromium (Standard), W für WebKit und F für Firefox; ausser bei
+reinen C-Suiten wählt `--browser` den Browser. `PATIENCE=3` verlängert die Zeitlimiten auf
+langsamen Maschinen, in GitHub Actions gilt das von selbst.
 
-`compatibility_review.py` prüft die Seiten der Sitemap, die 404-Seite und
-zentrale Abläufe bei Breiten von 320 bis 1440 Pixeln. Mit `--browser chrome`
-verwendet der Test eine vorhandene Google-Chrome-Installation. Die Touch-Profile
-simulieren Mobilgeräte. Bei Firefox wird nur die Fensterbreite mit Touch-Eingabe kombiniert.
+| Suite `tests/…_review.py` | Prüft | Browser | Eigene Optionen |
+|---|---|---|---|
+| `browser` | Beide Rechner von der Eingabe bis zum Import, blockierter Speicher, Seiten ohne JavaScript, Überlauf bei 19 Breiten von 320 bis 1920 px, Touch-Ziele, Cache-Parameter, keine fremden Anfragen; in Chromium auch Tab-Reihenfolge und Gültigkeit der Stylesheets | C W | `--chromium PFAD` |
+| `persistence` | Echte Browser-Neustarts, Abschalten der Speicherung, in Chromium nativ gesperrter Speicher | C W | – |
+| `grades` | Notenrechner: Bestandsdaten, Eingabe, Listen, Undo, Planung, Instrument, Übersicht, Punkte, zwei Tabs, Handys, Druck | C W | `--only REGEX` |
+| `sleep` | Schlafrechner: Eingaben, Presets, Zifferblatt mit Maus, Stift, Finger und Tasten, Himmel, Kontrast auf der Nachtkarte, Ruhe | C W | – |
+| `kiste` | Spielchischte: Puzzle, kürzeste Lösung, Looks, Rückfälle, Schlussbild, Druck, Texte | C W F | `--only REGEX` |
+| `wisper` | Wisperpfister: Gesten auf Mac und iPhone, Satz, Seide, Karten, Schlusstuch, Teaser, Ruhe | C W F | `--only NAME,NAME` |
+| `tables` | Spieltische, Kasten und Schlüsselbrett: Fotos gegen Live-Bild, Würfe, Gesten, Looks, Kontextverlust; ohne GPU nur die Fotos | C W F | `--only REGEX` |
+| `showcase` | Labordemos, Look-Regler mit tatsächlicher Bildänderung, Formatbeispiel, unveränderte Rechnerdaten | C W | – |
+| `lab` | Startseite unter dem Panorama: Billette, Labor, Formular, Bühnenstapel, Plakate, Kopfzeile, Kontrastmodus | C W | – |
+| `cinema` | Panoramaansicht: Bewegung, Ruhe, Verschieben, Tastatur | C | – |
+| `summit` | Landschaftswechsel samt Ladefehler, Fokus-Timer, gesperrter Speicher, Deutsch und Englisch | C | – |
+| `alpine` | Suche, Kopf- und Fusszeile bei 16 Breiten, Vergleiche beider Rechner, Entwurfsschutz | C | – |
+| `alps` | Live-Landschaften mit `?gl=alps`: Übernahme, Kameraflug, Dialoge, Seitenenden, Standbilder, Himmel hinter dem Schlafring, Statusleiste des iPhones, Drehen, Tastatur im Fokusmodus, Farbkreis | C | `--part NAME` |
+| `contrast` | Textkontrast ab 4.5:1 auf den deutschen Seiten, gegen jede Verlaufsfarbe und gemalte Pixel, beide Farbschemas, alle Looks | C | – |
+| `interaction` | Touch, Vorrang des ersten Fingerzugs, Stufen des Labors, gestoppte Frames in Ruhe und im Hintergrund, Pixelgrenzen, CLS ≤ 0.02, View Transitions | C W | `--headed`, `--axe PFAD` |
+| `compatibility` | Alle Seiten der Sitemap, 404 und zentrale Abläufe von 320 bis 1440 px | C W F | `--browser chrome` |
+| `meta` | Suche, Kopfzeile, 404, Übergänge samt Flügen und Scrollposition, Metadaten, Content Security Policy | C W F | `--only TEXT` |
 
-Die Browserprüfungen benötigen den laufenden HTTP-Server. Sie laden die echten
-externen Dateien und verwenden nativen Browser-Speicher. `browser_review.py`
-prüft zusätzlich, dass keine Anfrage die eigene Origin verlässt, lokale Skripte und Stylesheets
-den Cache-Parameter `?v=flug-N` aus `ASSET_VERSIONS` tragen (sonst `?v=flug-2`), Chromium jede Deklaration, jeden
-Selektor und jede Media-Bedingung der Stylesheets annimmt (ausgenommen bewusst
-browserübergreifende Regeln), jeder Tab-Stopp sichtbar ist und die
-Einblendung der Startseite keinen Text anschneidet. Speicherfehler-Injektion
-ist ein separater Testfall. `persistence_review.py` prüft echte Browser-Neustarts
-und in Chromium zusätzlich nativ deaktivierten Speicher. `interaction_review.py`
-prüft Touch (inklusive Ziehen am Zifferblatt), das Einschwingen der Szene, die
-Stufen des Glasobjekts, gestoppte Frames im Leerlauf, ausserhalb des Sichtbereichs
-und im Hintergrund, die Obergrenzen für Pixeldichte und Backbuffer (auf einem
-simulierten 3×-Bildschirm), Layout-Verschiebungen beim Laden (CLS ≤ 0.02, bei
-den Rechnern auch mit gespeicherten Daten) sowie die View Transitions samt
-Richtung (`forward`/`back`); optional `--axe /pfad/zu/axe.min.js` für einen
-lokal bereitgestellten axe-core-Scan (WCAG 2.2 AA und Best Practices).
-`contrast_review.py` misst Textkontraste auf den getesteten Seiten in beiden
-Farbschemas gegen jede Verlaufsfarbe. `showcase_review.py` prüft die Labordemos,
-Look-Regler mit tatsächlicher Bildänderung, Touch-Auswahl, Formatablauf und
-unveränderte gespeicherte Rechnerdaten. Testausgaben unter `output/playwright/`
-bleiben ausserhalb von Git. Das [Prüfprotokoll](docs/REDESIGN_QA.md) trennt
-beobachtete Ergebnisse und offene Geräteprüfungen.
+Jede Suite akzeptiert `--base-url`, falls der Server nicht auf Port 8000 läuft (zum
+Beispiel `--base-url http://127.0.0.1:8810/`, mit Schrägstrich am Schluss), und ausser
+`persistence` auch `--output`. `--axe` nimmt eine lokale `axe.min.js` für einen Scan nach
+WCAG 2.2 AA und Best Practices, `--browser chrome` die installierte Google-Chrome-Version.
+Touch-Profile simulieren Mobilgeräte; Firefox kombiniert nur Fensterbreite und
+Touch-Eingabe. Testausgaben unter `output/playwright/` bleiben ausserhalb von Git. Das
+[Prüfprotokoll](docs/REDESIGN_QA.md) trennt beobachtete Ergebnisse und offene
+Geräteprüfungen.
 
-### Darstellungsstufe des Glasobjekts erzwingen
-
-Für QA und Fehlersuche lässt sich die Stufe per URL-Parameter festlegen:
+### Darstellung per URL erzwingen
 
 | Parameter | Wirkung |
 |---|---|
-| `/?gl=off` | Statischer SVG-Fallback, kein WebGL-Kontext |
-| `/?gl=still` | Ein Standbild, auch auf schneller Hardware |
-| `/?gl=force` | Live-Stufe auch bei Software-Rendering oder `saveData` |
+| `?gl=off` | Alle Engines aus: Standbilder, SVG, Fotos, CSS |
+| `?gl=still` | Labor als ein Standbild, Spieltische gerechnet, aber ohne Selbstlauf |
+| `?gl=force` | Labor, Puzzle, Seide und Tasten auch bei Software-Rendering, das Labor auch mit `saveData` |
+| `?gl=alps` | Landschaften auch bei Software-Rendering, `saveData` und reduzierter Bewegung (für Tests) |
 
-Reduced Motion gewinnt immer: Auch mit `?gl=force` gibt es dann nur ein Standbild.
-Der aktuelle Zustand steht in `.hero-visual[data-glass-state]` (`boot`, `waiting`,
-`compiling`, `live`, `idle`, `still`, `fallback`) und `[data-glass-tier]`;
-`HeroGL.stats` in der Browserkonsole zeigt Renderer, Frames und
-Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild.
+Bei reduzierter Bewegung bleibt das Labor auch mit `?gl=force` ein Standbild. Sein Zustand
+steht in `.hero-visual[data-glass-state]` (`boot`, `waiting`, `compiling`, `live`, `idle`,
+`still`, `fallback`) und `[data-glass-tier]`. In der Browserkonsole zeigt `HeroGL.stats`
+Renderer, Frames und Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild, und
+`Tables.stats` meldet den Zustand der Spieltische.
 
 ## Dateien und Veröffentlichung
 
-| Datei | Inhalt |
+| Datei in `assets/` | Inhalt |
 |---|---|
-| `assets/core.css` | Farb- und Masstokens, gemeinsame Komponenten, Bewegung, View Transitions (ersetzt `site.css`) |
-| `assets/home.css` | Startseite: Panorama, Labor, Schilder, Dock, Toolkarten, Projekt, Über mich |
-| `assets/hero-demo.js`, `assets/hero-demo.css` | Fiktive Labordemos, Material-/Lichtregler und Bedienhinweise |
-| `assets/conversion.js`, `assets/conversion.css` | Endlicher Export-/Zuordnungs-/Formatablauf mit Beispieldaten |
-| `assets/grades.css` | Notenrechner: Instrument, Diagramm, Zeilen, Planung, Übersicht, Punkte |
-| `assets/sleep.css` | Schlafrechner: Zifferblatt, Griffe, Nachtbalken, Feintuning |
-| `assets/hero-gl.js` | WebGL-Glasobjekt mit Stufen, Leerlauf-Stopp und Handy-Band |
-| `assets/motion.js` | Scroll-Reveals (mit Fallback), magnetische Buttons, Spotlight, dekorative Zähler |
-| `assets/workbench.js` | Auswahl der Startseiten-Vorschau, HUD, `benchselect`-Ereignis |
-| `assets/flight.js`, `assets/kilian.svg` | 3D-Ballon und Schriftzug |
-| `assets/panorama.js`, `assets/weather.js` | Panorama, Wetteranimation und Fokus-Timer |
-| `assets/*.avif`, `assets/*.webp` | Landschaften: AVIF per `image-set`, WebP als Rückfall. Beide Formate zusammen erneuern |
-| `assets/ridge.svg`, `assets/apple-touch-icon.png` | Tannenkante unter dem Panorama, Icon für den iPhone-Homescreen |
-| `assets/finder.js` | Zweisprachige lokale Schnellsuche |
-| `assets/theme.js` | Farbschema (gespeichert unter `misterpfister-theme`), Kreisblende |
-| `assets/transitions.js` | Erweitert die native Navigation um benannte View Transitions |
-| `assets/tool-math.js` | Reine Rechenfunktionen, inklusive Zifferblatt-Mathematik |
-| `assets/tool-storage.js` | Kapselt den Browser-Speicher |
-| `assets/grades.js`, `assets/sleep.js` | Steuern die beiden Rechner |
-| `assets/kiste.css`, `assets/kiste.js`, `assets/spielchischte-icon.webp` | Spielchischte-Seiten: Schiebepuzzle, Spiele, Looks, Support, Datenschutz |
-| `assets/wisper.css`, `assets/wisper.js` | Wisperpfister-Seite: Beispielablauf, Plattformen, Datenschutz, Verfügbarkeit |
+| `core.css` | Farb- und Masstokens, gemeinsame Komponenten, Kopfzeile, Seitenende, View Transitions, Druck und Kontrast |
+| `theme.js`, `transitions.js`, `motion.js` | Farbschema und Kreisblende; Seitenübergänge und Scrollposition; Einblendungen, magnetische Buttons, Billette beim Klick, Halt der Bühnen, Warteschlange der Engines |
+| `finder.js`, `lost.js` | Suche und Content Security Policy; 404-Anzeige |
+| `alps.js`, `alps-paint.js`, `vista.js` | Live-Landschaften und ihr Worker; Seitenenden und Bergsee hinter dem Schlafring |
+| `home.css`, `panorama.js` | Startseite; Startszene, Panoramaansicht und Fokus-Timer |
+| `weather.js`, `flight.js` | Wetter auf dem Standbild und Fahrzeuge in der Panoramaansicht; Ballon |
+| `tickets.js` | Billette von Hand abreissen |
+| `workbench.js`, `hero-demo.js`, `hero-demo.css`, `hero-gl.js` | Labor: Auswahl (`benchselect`), Regler und Resultat, Glasobjekt |
+| `conversion.js`, `conversion.css` | Formatbeispiel von SpasstoCSV |
+| `baseline.js`, `baseline.css`, `baseline-*.svg` | Bühne 06 mit Ballwechsel |
+| `tool-math.js`, `tool-storage.js` | Reine Rechenfunktionen; Browser-Speicher |
+| `grades.js`, `grades.css`, `sleep.js`, `sleep.css` | Die beiden Rechner |
+| `wisper.js`, `wisper.css`, `silk.js` | Wisperpfister; Seide und WebGL-Hilfen der Tasten |
+| `kiste.js`, `kiste.css`, `kiste-gl.js` | Spielchischte: Puzzle und Looks; Bretter in WebGL. `kiste.css` gestaltet auch die Datenschutzseiten |
+| `tables.js` | Spieltische, Kasten und Schlüsselbrett |
+| `day*`, `night*`, `flight-*`, `lake-*`, `pass-*`, `valley-*` | Standbilder der Landschaften (ohne Präfix: Viadukt). `*-m`: Ausschnitt für Handys, `*-open`: ohne Papiernebel |
+| `summit-*`, `twilight.*`, `ticket-*`, `tisch-*`, `seide-*` | Berg im Notenrechner, Bergsee hinter dem Schlafring, Billette, Fotos der Spieltische (`-hoch`: Plakat, `-breit`: Bühne), Tuch am Schluss von Wisperpfister |
+| `kilian.svg`, `balloon.svg`, `sail.svg`, `train.svg`, `cabin.svg` | Schriftzug und Fahrzeuge der vier Landschaften |
+| `headland.svg`, `pines.svg`, `ridge.svg`, `treeline.svg` | Papierwald um das Panorama |
+| `og-*.jpg`, `icon-*.png`, `apple-touch-icon.png`, `favicon.svg`, `spielchischte-icon.webp` | Vorschaubilder und Icons; die Manifeste liegen bei den Rechnern |
 
-Die Speicherschlüssel und -formate bleiben unverändert
-(`misterpfister-grades-v2`, `misterpfister-sleep-v2` und die zugehörigen
-`-saving`-Schalter). Alte Sicherungen und Browserdaten laden weiter.
+Es sind klassische Skripte ohne Module. Sie teilen sich Objekte (`Motion`, `Alps`,
+`SilkGL`, `KisteGL`, `WorkshopMath`, `WorkshopStorage`) und melden sich über Ereignisse:
+`themechange` (Farbschema), `skylight` und `daylight` (Tageszeit auf der Startseite und am
+Schlafring), `benchselect` (Auswahl im Labor), `conversionstage` (Formatbeispiel, bewegt das
+Schlüsselbrett), `lookchange` (Look der Spielchischte).
 
-Wer eine Datei unter `assets/` ändert, zählt den Cache-Parameter `?v=` auf allen
-Seiten und in `tests/browser_review.py` hoch. Sonst laden Browser bis zu vier
-Stunden die alte CSS-Datei zu neuem HTML.
+Bilder gibt es als AVIF (per `image-set` oder `<picture>`) und WebP: beide Formate zusammen
+erneuern (nur WebP: `tisch-wuerfel`, `spielchischte-icon`). Die Fotos der Spieltische
+zeichnet die Engine selbst: `Tables.still(name, {w, h, dress})` in der Browserkonsole
+liefert ein Canvas. Wer eine Szene ändert, erneuert alle ihre Fotos; `tables_review.py`
+vergleicht sie. Die Ecken des Zahlenbretts auf den Fotos des Kastens (Plakat und Bühne)
+stehen in `transitions.js` (`PRINTS`) und sind nach einem Fototausch nachzumessen.
 
-Der bestehende Workflow `Workshop regression tests` prüft Rechenlogik, HTTP-
-Bedienung, Browser-Neustarts und Showcase-Demos. Vor dem Push Remote-Änderungen
-abgleichen, den
-geprüften Stand ohne Force-Push nach `main` übernehmen und anschliessend den
-separaten Workflow `pages build and deployment` sowie die Live-Seiten prüfen.
+Browser-Speicher (alles läuft auch ohne Zugriff darauf):
+
+| Schlüssel | Speicher | Inhalt |
+|---|---|---|
+| `misterpfister-theme` | `localStorage` | Gewähltes Farbschema |
+| `misterpfister-grades-v2`, `misterpfister-sleep-v2` | `localStorage` | Daten der beiden Rechner |
+| `misterpfister-grades-saving`, `misterpfister-sleep-saving` | `localStorage` | Schalter für die Speicherung |
+| `mp.view.v1`, `mp.focus.v1` | `sessionStorage` | Landschaft der Startseite; Dauer, Restzeit und Endzeit des Fokusmodus |
+| `mp.places.v1` | `sessionStorage` | Scrollposition und Zustand der Kopfzeile jeder besuchten Seite |
+| `mp-glq` | `sessionStorage` | Qualitätsfaktor des Labors |
+
+Schlüssel und Formate der Rechner nicht ändern: Sonst finden Besucher ihre Daten nicht.
+
+Skripte und Stylesheets tragen einen Cache-Parameter `?v=flug-N`. Wer eine Datei ändert,
+zählt ihn auf allen Seiten und in `ASSET_VERSIONS` in `tests/browser_review.py` hoch.
+Sonst laden Browser die alte Datei zum geänderten HTML. Engines, die erst bei Bedarf
+laden, stehen samt Parameter in `data-engine`; `alps-paint.js` übernimmt den von
+`alps.js`. Wer ein Bild unter gleichem Namen ersetzt, zählt auch dort hoch.
+
+Der Workflow `Workshop regression tests` prüft bei jedem Push nach `main`, `claude/**` und
+`codex/**` und bei Pull Requests nach `main` den Rechenkern und alle Suiten in Chromium ohne
+GPU, verteilt auf sechs Jobs. Eine Suite läuft dort erst, wenn sie in der Matrix steht. Vor
+dem Push Remote-Änderungen abgleichen, den geprüften Stand ohne Force-Push nach `main`
+übernehmen und anschliessend den separaten Workflow `pages build and deployment` sowie die
+Live-Seiten prüfen.

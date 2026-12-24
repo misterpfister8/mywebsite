@@ -2,39 +2,104 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101E31">
   <meta name="robots" content="noindex">
   <title>Seite nicht gefunden · misterpfister.net</title>
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-  <!-- GitHub Pages serves this file for every unknown path, so all URLs are root-absolute. -->
-  <script src="/assets/theme.js?v=flug-2"></script>
-  <script src="/assets/finder.js?v=flug-5" defer></script>
-  <script src="/assets/motion.js?v=flug-7" defer></script>
-  <link rel="stylesheet" href="/assets/core.css?v=flug-7">
+  <!-- GitHub Pages serves this file for every unknown path, so all URLs are root-absolute. Both languages are in it;
+       lost.js chooses one before the first paint, without scripts it stays German. -->
+  <script src="/assets/lost.js?v=flug-8"></script>
+  <script src="/assets/theme.js?v=flug-8"></script>
+  <script src="/assets/finder.js?v=flug-8" defer></script>
+  <script src="/assets/motion.js?v=flug-8" defer></script>
+  <script src="/assets/vista.js?v=flug-8" data-engine="/assets/alps.js?v=flug-8" defer></script>
+  <link rel="stylesheet" href="/assets/core.css?v=flug-8">
   <style>
+    html:not([lang=en]) [data-l=en], html[lang=en] [data-l=de] { display: none; }
     body { display: flex; flex-direction: column; min-height: 100svh; }
     #main { flex: 1; }
     .site-footer .footer-row { padding-bottom: 28px; }
-    .lost { padding-block: 24px 0; }
-    .lost h1 { margin: 12px 0 16px; }
-    .lost > p { color: var(--muted); }
-    .lost ul { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 8px; }
-    @media (min-width: 901px) { .lost ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .lost li:first-child { grid-column: 1 / -1; } }
-    .lost li a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; min-height: 44px; padding: 12px 16px; border: 1px solid var(--rule); border-radius: 16px; background: var(--surface); color: var(--ink); text-decoration: none; }
-    .lost li a span { color: var(--muted); font-size: 14px; }
-    @media (hover: hover) { .lost li a:hover { border-color: var(--rule-strong); background: var(--surface-2); } }
+    .lost { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 32px; padding-block: 24px 28px; }
+    .lost h1 { margin: 12px 0 14px; font-size: clamp(38px, 5.6vw, 84px); }
+    .lost p:not(.eyebrow) { color: var(--muted); }
+    /* The board stays dark in both themes, like the ones that hang above a platform. */
+    .board { --muted: #B7C4D2; padding: 0 24px 12px; border: 1px solid #ffffff1a; border-radius: var(--r-panel); background: linear-gradient(#0E1D30, #0A1626 90px); color: #FAF6EB; box-shadow: var(--shadow-float); }
+    .board-top { display: flex; gap: 20px; padding-block: 12px 10px; color: var(--muted); font: 500 12.5px/20px var(--font-mono); }
+    html:not([lang=en]) .board-top :first-child, html[lang=en] .board-top span:last-of-type { color: #FAF6EB; }
+    .board-top time { margin-left: auto; color: #FAF6EB; }
+    .board-now { --lines: 1; --cell: 28px; margin-bottom: 12px; font: 600 24px/1.3 var(--font-display); overflow-wrap: anywhere; }
+    .board-now canvas { display: block; width: 100%; height: 46px; }
+    html:not(.js) .board-now canvas { display: none; }
+    html.js .board-now span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .halt { color: #FF997E; }
+    .board ul { display: grid; grid-auto-columns: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+    .board a { display: flex; align-items: center; gap: 0 14px; min-height: 52px; padding-inline: 8px; border-top: 1px solid #ffffff17; color: inherit; font-weight: 560; text-decoration: none; }
+    .board .to { white-space: nowrap; }
+    .board .via { margin-left: auto; color: var(--muted); font-size: 14px; font-weight: 400; line-height: 1.3; text-align: right; text-wrap: balance; }
+    .board a::after { content: ""; flex: none; width: 18px; height: 18px; background: currentColor; opacity: .55; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E"); transition: translate .28s var(--ease-out), opacity .2s; }
+    /* The number of the project on a flap of its own: it turns to its bright side for the chosen line. */
+    .board i { position: relative; flex: none; width: 38px; height: 28px; perspective: 260px; font: 600 14px/28px var(--font-mono); text-align: center; }
+    .board i::before, .board i::after { content: attr(data-no); position: absolute; inset: 0; border-radius: 4px; background: linear-gradient(var(--wash) 50%, #0A1626 50% calc(50% + 1px), transparent 0), var(--wash); color: var(--tone); backface-visibility: hidden; transition: transform .5s var(--spring); }
+    .board i::after { background: linear-gradient(transparent 50%, #0A1626 50% calc(50% + 1px), transparent 0), var(--tone); color: #0A1626; transform: rotateX(-.5turn); }
+    .board .next i::before, .board a:focus-visible i::before { transform: rotateX(.5turn); }
+    .board .next i::after, .board a:focus-visible i::after { transform: none; }
+    .board .next .via { color: var(--tone); font-weight: 600; }
+    @media (hover: hover) {
+      .board a:hover i::before { transform: rotateX(.5turn); }
+      .board a:hover i::after { transform: none; }
+      .board a:hover::after { translate: 4px 0; opacity: 1; }
+    }
+    [data-tone=grade] { --tone: #FF997E; --wash: #452726; }
+    [data-tone=sleep] { --tone: #C6B9FF; --wash: #2A2448; }
+    [data-tone=data] { --tone: #7DF3E1; --wash: #123631; }
+    [data-tone=wisper] { --tone: #FF9EC7; --wash: #3B1B2D; }
+    [data-tone=kiste] { --tone: #FFCF8A; --wash: #3E301D; }
+    [data-tone=game] { --tone: #B9E04A; --wash: #1F3826; }
+    @media (min-width: 901px) { .board ul { grid: repeat(3, auto) / auto-flow 1fr; column-gap: 32px; } }
+    @media (max-width: 1199px) { .board-now { --lines: 2; } .board-now canvas { height: 87px; } }
+    /* Wide windows: one poster on one screen. The board hangs in front of the mountains, the viaduct stands on the lower edge of the window. */
+    @media (min-width: 1101px) {
+      body { position: relative; min-height: max(100svh, 860px); }
+      #main { flex: none; position: relative; z-index: 1; }
+      .site-footer:has(.terminus) { position: absolute; inset: auto 0 0; }
+    }
+    @media (max-width: 680px) {
+      .lost { gap: 18px; padding-block: 12px 22px; }
+      .board { padding: 0 12px 6px; }
+      .board-top { gap: 12px; font-size: 11.5px; }
+      .board-now { --cell: 14px; }
+      .board-now canvas { height: 65px; }
+      .board a { gap: 0 12px; padding-inline: 0 4px; }
+      .board .via { font-size: 13px; }
+    }
+    @media (max-width: 360px) { .board-top span:nth-child(3), .board a::after { display: none; } }
+    @media (forced-colors: active), print {
+      .board-now canvas { display: none; }
+      html.js .board-now span { position: static; overflow: visible; clip-path: none; }
+      .board i::before { border: 1px solid; }
+      .board i::after { display: none; }
+    }
   </style>
 </head>
 <body class="tool-page">
-  <a href="#main" class="skip-link">Zum Inhalt springen</a>
+  <a href="#main" class="skip-link" data-l="de">Zum Inhalt springen</a>
+  <a href="#main" class="skip-link" data-l="en">Skip to content</a>
   <header class="site-header">
     <div class="nav-shell">
-      <a class="brand" href="/" aria-label="misterpfister.net – Startseite"><span class="brand-mark">m.</span><span class="brand-word">misterpfister<span>.net</span></span></a>
-      <nav class="main-nav" aria-label="Hauptnavigation">
+      <a class="brand" href="/" aria-label="misterpfister.net – Startseite" data-l="de"><span class="brand-mark">m.</span><span class="brand-word">misterpfister<span>.net</span></span></a>
+      <a class="brand" href="/en/" aria-label="misterpfister.net – Home" data-l="en"><span class="brand-mark">m.</span><span class="brand-word">misterpfister<span>.net</span></span></a>
+      <nav class="main-nav" aria-label="Hauptnavigation" data-l="de">
         <a href="/sechserrechner/">Noten</a>
         <a href="/sleepcalculator/">Schlaf</a>
+        <a href="/en/" lang="en" hreflang="en" class="lang-link" aria-label="EN – English version">EN</a>
+      </nav>
+      <nav class="main-nav" aria-label="Main navigation" data-l="en">
+        <a href="/en/#tools">Tools</a>
+        <a href="/en/#apps">Apps</a>
+        <a href="/" lang="de" hreflang="de" class="lang-link" aria-label="DE – Deutsche Version">DE</a>
       </nav>
       <button type="button" class="theme-toggle" data-theme-toggle aria-label="Farbschema wechseln"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" data-theme-icon aria-hidden="true"></svg><span class="sr-only" data-theme-label>Hell</span></button>
     </div>
@@ -42,24 +107,41 @@
   <main id="main" class="tool-main">
     <div class="wrap">
       <div class="lost">
-        <p class="eyebrow">Fehler 404</p>
-        <h1>Hier ist <span class="film-text">nichts.</span></h1>
-        <p>Diese Adresse gibt es nicht oder nicht mehr. Das hier gibt es:</p>
-        <ul>
-          <li><a href="/">Startseite <span>Alle Werkzeuge und Projekte</span></a></li>
-          <li><a href="/sechserrechner/">Notenrechner <span>Schnitt, Zielnote, Was-wäre-wenn</span></a></li>
-          <li><a href="/sleepcalculator/">Schlafrechner <span>Bettzeit und Aufstehzeit</span></a></li>
-          <li><a href="/wisperpfister/">Wisperpfister <span>Diktieren auf Mac und iPhone</span></a></li>
-          <li><a href="/spielchischte/">Spielchischte <span>21 Spiele für iPhone und iPad</span></a></li>
+        <div>
+          <p class="eyebrow"><span data-l="de">Fehler 404</span><span data-l="en">Error 404</span></p>
+          <h1><span data-l="de">Hier hält <span class="film-text">kein Zug.</span></span><span data-l="en">No train <span class="film-text">stops here.</span></span></h1>
+          <p><span data-l="de">Diese Adresse gibt es nicht oder nicht mehr.</span><span data-l="en">This address does not exist, or no longer does.</span></p>
+        </div>
+        <a class="button primary" data-magnetic href="/" data-l="de">Zur Startseite</a>
+        <a class="button primary" data-magnetic href="/en/" data-l="en">To the home page</a>
+      </div>
+      <div class="board">
+        <p class="board-top" aria-hidden="true"><span>Abfahrt</span><span>Départ</span><span>Partenza</span><span>Departures</span><time></time></p>
+        <p class="board-now"><span class="asked">Diese Adresse</span> <span class="halt" data-l="de">hält hier nicht</span><span class="halt" data-l="en">does not stop here</span><canvas aria-hidden="true"></canvas></p>
+        <ul data-l="de">
+          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01"></i><span class="to">Notenrechner</span><span class="via">Schnitt und Zielnote</span></a></li>
+          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02"></i><span class="to">Schlafrechner</span><span class="via">Bett- und Aufstehzeit</span></a></li>
+          <li><a href="/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03"></i><span class="to">SpasstoCSV</span><span class="via">Passwörter umziehen</span></a></li>
+          <li><a href="/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04"></i><span class="to">Wisperpfister</span><span class="via">Diktier-App, demnächst</span></a></li>
+          <li><a href="/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05"></i><span class="to">Spielchischte</span><span class="via">21 Spiele, demnächst</span></a></li>
+          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06"></i><span class="to">Baseline</span><span class="via">Browserspiel</span></a></li>
+        </ul>
+        <ul data-l="en">
+          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01"></i><span class="to">Grade calculator</span><span class="via">In German</span></a></li>
+          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02"></i><span class="to">Sleep calculator</span><span class="via">In German</span></a></li>
+          <li><a href="/en/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03"></i><span class="to">SpasstoCSV</span><span class="via">Move your passwords</span></a></li>
+          <li><a href="/en/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04"></i><span class="to">Wisperpfister</span><span class="via">Dictation app, coming soon</span></a></li>
+          <li><a href="/en/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05"></i><span class="to">Spielchischte</span><span class="via">21 games, coming soon</span></a></li>
+          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06"></i><span class="to">Baseline</span><span class="via">Browser game, in German</span></a></li>
         </ul>
       </div>
     </div>
   </main>
   <footer class="site-footer">
-    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
+    <div class="terminus" data-view="valley" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
-      <span class="footer-note">Kleine Tools. Ohne Umwege.</span>
+      <span class="footer-note"><span data-l="de">Kleine Tools. Ohne Umwege.</span><span data-l="en">Small tools. No detours.</span></span>
       <a href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
     </div>
   </footer>

@@ -151,10 +151,11 @@ with sync_playwright() as pw:
         assert page.evaluate('flightDraws') > after_release
         assert page.screenshot(clip=box) != before
         expect(page.locator('.view-title')).to_contain_text('Alpenflug')
-        page.wait_for_timeout(2100)
-        resting = page.evaluate('flightDraws')
-        page.wait_for_timeout(220)
-        assert page.evaluate('flightDraws') == resting, 'The balloon must stop rendering after a flick'
+        # Software rendering stretches the spin on a busy machine, so wait for the rest instead of a fixed time.
+        page.wait_for_function("""() => {
+          if (window.lastDraws !== flightDraws) { window.lastDraws = flightDraws; window.quietSince = performance.now(); }
+          return performance.now() - window.quietSince > 400;
+        }""", timeout=15000)
     bar = page.locator('.scenic-bar').bounding_box()
     # The sky stays registered with the landscape during a pull. Cancelling
     # the gesture returns both layers without advancing to the next scene.

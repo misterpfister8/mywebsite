@@ -2,35 +2,40 @@
 <html lang="de-CH">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#101E31">
   <title>Spielchischte — 21 Spiele, eine Kiste · misterpfister.net</title>
-  <meta name="description" content="Spielchischte: 21 Spiele für iPhone und iPad, von Schach und Mühle über Billard, Minigolf und Würfelspiele bis Kopfsport. Zu zweit an einem Gerät oder gegen den Computer. Gratis, ohne Werbung, ohne Tracking und offline spielbar.">
+  <meta name="description" content="21 Spiele für iPhone und iPad: Schach, Mühle, Billard, Minigolf, Würfel und Kopfsport. Gratis, ohne Werbung, ohne Tracking, offline spielbar.">
   <link rel="canonical" href="https://misterpfister.net/spielchischte/">
   <link rel="alternate" hreflang="de" href="https://misterpfister.net/spielchischte/">
   <link rel="alternate" hreflang="en" href="https://misterpfister.net/en/spielchischte/">
   <link rel="alternate" hreflang="x-default" href="https://misterpfister.net/spielchischte/">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <meta property="og:title" content="Spielchischte — 21 Spiele, eine Kiste · misterpfister.net">
-  <meta property="og:description" content="Spielchischte: 21 Spiele für iPhone und iPad, von Schach und Mühle über Billard, Minigolf und Würfelspiele bis Kopfsport. Zu zweit an einem Gerät oder gegen den Computer. Gratis, ohne Werbung, ohne Tracking und offline spielbar.">
+  <meta property="og:description" content="21 Spiele für iPhone und iPad: Schach, Mühle, Billard, Minigolf, Würfel und Kopfsport. Gratis, ohne Werbung, ohne Tracking, offline spielbar.">
+  <meta property="og:site_name" content="misterpfister.net">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
+  <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:url" content="https://misterpfister.net/spielchischte/">
-  <meta property="og:image" content="https://misterpfister.net/assets/og-kiste.jpg">
+  <meta property="og:image" content="https://misterpfister.net/assets/og-spielchischte.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Spielchischte: Spiele für iPhone und iPad.">
+  <meta property="og:image:alt" content="Spielchischte: 21 Spiele. Schiebepuzzle mit acht Steinen vor einer orangen Sonne.">
   <meta name="twitter:card" content="summary_large_image">
-  <script src="../assets/transitions.js?v=flug-2"></script>
-  <script src="../assets/theme.js?v=flug-2"></script>
-  <script src="../assets/finder.js?v=flug-5" defer></script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-7">
-  <link rel="stylesheet" href="../assets/kiste.css?v=flug-7">
-  <script src="../assets/motion.js?v=flug-7" defer></script>
-  <script src="../assets/kiste.js?v=flug-2" defer></script>
+  <script src="../assets/transitions.js?v=flug-8"></script>
+  <script src="../assets/theme.js?v=flug-8"></script>
+  <script src="../assets/finder.js?v=flug-8" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/kiste.css?v=flug-8">
+  <script src="../assets/motion.js?v=flug-8" defer></script>
+  <script src="../assets/kiste-gl.js?v=flug-8" defer></script>
+  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/kiste.js?v=flug-8" defer></script>
 </head>
-<body class="tool-page kiste-page">
+<body class="tool-page kiste-page" data-look="classic">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
   <header class="site-header">
     <div class="nav-shell">
@@ -48,76 +53,93 @@
     <div class="wrap">
       <section class="kiste-hero" aria-labelledby="kiste-title">
         <div class="kiste-copy">
-          <div class="kiste-title load-rise" style="--i:0">
-            <img class="app-icon" data-transition-target="kiste" src="../assets/spielchischte-icon.webp" width="88" height="88" alt="">
-            <p class="eyebrow">iOS-App<span class="eyebrow-extra"> · iPhone und iPad</span></p>
-          </div>
+          <p class="eyebrow load-rise" style="--i:0">iOS-App<span class="eyebrow-extra"> · iPhone und iPad</span></p>
           <h1 id="kiste-title" class="load-rise" style="--i:1">Spielchischte.<br><span class="film-text">21 Spiele.</span></h1>
           <p class="kiste-lead load-rise" style="--i:2">Brettspiele, Würfeln, Geschick, Knobeln und Party, gemacht für Familie und Freunde. Zu zweit an einem Gerät oder gegen den Computer. Gratis, ohne Werbung, ohne Konto. Läuft auch offline.</p>
-          <p class="kiste-status load-rise" style="--i:3"><strong><span class="status-dot" aria-hidden="true"></span>Bald im App Store</strong><span>Gratis für iPhone und iPad. Früher «Pfisterkiste».</span></p>
-          <div class="kiste-actions load-rise" style="--i:4">
-            <a class="button primary" data-magnetic href="#spiele">Die Spiele <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
-          </div>
         </div>
-        <div class="kiste-play load-rise" style="--i:2" data-kiste-puzzle>
-          <div class="kiste-board" role="group" aria-label="Schiebepuzzle 3 × 3 zum Ausprobieren" aria-describedby="kiste-play-status">
-            <div class="kiste-well">
-              <button class="kiste-tile" type="button" data-tile="1" style="--x:0;--y:0" disabled>1</button>
-              <button class="kiste-tile" type="button" data-tile="2" style="--x:1;--y:0" disabled>2</button>
-              <button class="kiste-tile" type="button" data-tile="3" style="--x:2;--y:0" disabled>3</button>
-              <button class="kiste-tile" type="button" data-tile="4" style="--x:0;--y:1" disabled>4</button>
-              <button class="kiste-tile" type="button" data-tile="5" style="--x:1;--y:1" disabled>5</button>
-              <button class="kiste-tile" type="button" data-tile="6" style="--x:2;--y:1" disabled>6</button>
-              <button class="kiste-tile" type="button" data-tile="7" style="--x:0;--y:2" disabled>7</button>
-              <button class="kiste-tile" type="button" data-tile="8" style="--x:2;--y:2" disabled>8</button>
+        <div class="kiste-play" data-kiste-puzzle>
+          <div class="kiste-stage">
+            <span class="kiste-sun" aria-hidden="true"></span>
+            <div class="kiste-board" role="group" aria-label="Schiebepuzzle 3 × 3 zum Ausprobieren" aria-describedby="kiste-play-status">
+              <div class="kiste-well">
+                <button class="kiste-tile" type="button" data-tile="1" style="--x:0;--y:0" disabled>1</button>
+                <button class="kiste-tile" type="button" data-tile="2" style="--x:1;--y:0" disabled>2</button>
+                <button class="kiste-tile" type="button" data-tile="3" style="--x:2;--y:0" disabled>3</button>
+                <button class="kiste-tile" type="button" data-tile="4" style="--x:0;--y:1" disabled>4</button>
+                <button class="kiste-tile" type="button" data-tile="5" style="--x:1;--y:1" disabled>5</button>
+                <button class="kiste-tile" type="button" data-tile="6" style="--x:2;--y:1" disabled>6</button>
+                <button class="kiste-tile" type="button" data-tile="7" style="--x:0;--y:2" disabled>7</button>
+                <button class="kiste-tile" type="button" data-tile="8" style="--x:2;--y:2" disabled>8</button>
+              </div>
             </div>
           </div>
-          <div class="board-looks" role="group" aria-label="Spielbrett-Design">
-            <button type="button" data-look="classic" aria-pressed="true">Klassisch</button>
-            <button type="button" data-look="acrylic" aria-pressed="false">Acryl</button>
-            <button type="button" data-look="minimal" aria-pressed="false">Minimal</button>
+          <div class="kiste-console load-rise" style="--i:3">
+            <div class="board-looks" role="radiogroup" aria-label="Look der Seite">
+              <i class="look-handle" aria-hidden="true"></i>
+              <button type="button" role="radio" data-look="classic" aria-checked="true">Klassisch</button>
+              <button type="button" role="radio" data-look="acrylic" aria-checked="false" tabindex="-1">Acryl</button>
+              <button type="button" role="radio" data-look="minimal" aria-checked="false" tabindex="-1">Minimal</button>
+            </div>
+            <p class="kiste-play-status" id="kiste-play-status" role="status" aria-live="polite" data-kiste-status>Ein Zug bis zur Lösung<span class="kiste-hint">: Zieh die 8 nach links</span>.</p>
+            <button class="kiste-shuffle" type="button" data-kiste-shuffle>Mischen</button>
           </div>
-          <div class="kiste-play-bar">
-            <p class="kiste-play-status" id="kiste-play-status" role="status" aria-live="polite" data-kiste-status>Ein Zug bis zur Lösung, wie auf dem App-Icon.</p>
-            <button class="button small secondary" type="button" data-kiste-shuffle>Mischen</button>
-          </div>
+        </div>
+        <div class="kiste-foot">
+          <p class="kiste-status load-rise" style="--i:3"><img class="app-icon" data-transition-target="kiste" src="../assets/spielchischte-icon.webp" width="88" height="88" alt=""><strong>Bald im App Store</strong><span>Gratis für iPhone und iPad. Früher «Pfisterkiste».</span></p>
+          <a class="button primary load-rise" style="--i:4" data-magnetic href="#spiele">Die Spiele <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
         </div>
       </section>
 
       <section class="kiste-section" id="spiele" aria-labelledby="games-title">
         <p class="eyebrow reveal">21 Spiele, fünf Abteilungen</p>
-        <h2 id="games-title" class="reveal">Klein, aber mit Liebe gemacht.</h2>
+        <h2 id="games-title" class="reveal">Klein, aber <em>mit Liebe gemacht.</em></h2>
         <div class="kiste-games">
-          <article class="kiste-game panel reveal game-board">
-            <div class="game-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <article class="kiste-game game-board">
+            <div class="game-art" data-table="muehle" data-engine="../assets/tables.js?v=flug-8">
+              <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/tisch-muehle-hoch.avif?v=flug-2"><source media="(max-width:760px)" srcset="../assets/tisch-muehle-hoch.webp?v=flug-2"><source type="image/avif" srcset="../assets/tisch-muehle.avif"><img src="../assets/tisch-muehle.webp" width="1200" height="750" alt="" loading="lazy"></picture>
+              <button class="game-move" type="button" hidden>Mühle schliessen</button>
+            </div>
             <p class="eyebrow">01 / Brettspiele</p>
             <h3>Ein Gerät. Zwei Seiten.</h3>
             <p>Zu zweit an einem iPhone oder iPad, oder gegen den Computer. «Weiterreichen» dreht das Brett zu der Seite, die am Zug ist; «Gegenüber» ist fürs iPad flach auf dem Tisch. Tipp, Zug zurück, Zugliste und «Letzte Partien» inklusive.</p>
             <ul class="kiste-chips" aria-label="Spiele"><li>Schach</li><li>Mühle</li><li>Vier in einer Reihe</li><li>Tic-Tac-Toe klassisch &amp; ultimativ</li><li>Schiffe versenken</li></ul>
           </article>
-          <article class="kiste-game panel reveal game-chess">
-            <div class="game-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <article class="kiste-game game-chess">
+            <div class="game-art" data-table="schach">
+              <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/tisch-schach-hoch.avif?v=flug-2"><source media="(max-width:760px)" srcset="../assets/tisch-schach-hoch.webp?v=flug-2"><source type="image/avif" srcset="../assets/tisch-schach.avif"><img src="../assets/tisch-schach.webp" width="1200" height="750" alt="" loading="lazy"></picture>
+              <button class="game-move" type="button" data-again="Neu aufstellen" hidden>Schachmatt setzen</button>
+            </div>
             <p class="eyebrow">02 / Schach</p>
             <h3>Lernen und mit Freunden spielen.</h3>
             <p>Zwölf Computerstufen, über 14'000 Rätsel mit eigener Wertung, Eröffnungen Zug für Zug und eine Partie-Analyse, die dein Gerät selbst rechnet. Online spielst du mit Freunden über Lichess: mit Uhr, per Name oder Einladungslink.</p>
             <ul class="kiste-chips" aria-label="Funktionen"><li>Rätsel des Tages</li><li>Eröffnungen</li><li>Analyse</li><li>Online mit Uhr</li></ul>
           </article>
-          <article class="kiste-game panel reveal game-roll">
-            <div class="game-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <article class="kiste-game game-roll">
+            <div class="game-art" data-table="wuerfel">
+              <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/tisch-wuerfel-hoch.avif?v=flug-2"><source media="(max-width:760px)" srcset="../assets/tisch-wuerfel-hoch.webp?v=flug-2"><source type="image/avif" srcset="../assets/tisch-wuerfel-breit.avif?v=flug-2"><source srcset="../assets/tisch-wuerfel-breit.webp?v=flug-2"><img src="../assets/tisch-wuerfel.webp" width="1200" height="750" alt="" loading="lazy"></picture>
+              <button class="game-move" type="button" hidden>Würfel werfen</button>
+              <p class="sr-only" role="status" data-done="Gewürfelt: {}"></p>
+            </div>
             <p class="eyebrow">03 / Würfeln</p>
             <h3>Schütteln und hoffen.</h3>
             <p>Gewürfelt wird durch Schütteln, mit einem Wisch oder per Knopf. Mit Hausregeln, für die ganze Runde am Tisch oder gegen den Computer.</p>
             <ul class="kiste-chips" aria-label="Spiele"><li>Würfelblock</li><li>Zehntausend</li><li>Eile mit Weile</li><li>Meiern</li></ul>
           </article>
-          <article class="kiste-game panel reveal game-pool">
-            <div class="game-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <article class="kiste-game game-pool">
+            <div class="game-art" data-table="billard">
+              <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/tisch-billard-hoch.avif?v=flug-2"><source media="(max-width:760px)" srcset="../assets/tisch-billard-hoch.webp?v=flug-2"><source type="image/avif" srcset="../assets/tisch-billard.avif"><img src="../assets/tisch-billard.webp" width="1200" height="750" alt="" loading="lazy"></picture>
+              <button class="game-move" type="button" data-again="Neu aufbauen" hidden>Anstossen</button>
+            </div>
             <p class="eyebrow">04 / Geschick</p>
             <h3>Zielen, wischen, treffen.</h3>
             <p>Billard als 8-Ball und 9-Ball, solo den Tisch abräumen oder Trickstösse lösen, mit Effet und Zeitlupe. Minigolf auf drei Bahnen mit 27 Löchern. Dart mit einem Wisch, oder als Zähler für die echte Scheibe. Dazu vier Spiele für zwei Finger und ruhige Hände.</p>
             <ul class="kiste-chips" aria-label="Spiele"><li>Billard</li><li>Minigolf</li><li>Dart</li><li>Air-Hockey</li><li>Curling</li><li>Schnippbrett</li><li>Carrom</li></ul>
           </article>
-          <article class="kiste-game panel reveal game-party">
-            <div class="game-art" aria-hidden="true"><i></i><i></i><i></i></div>
+          <article class="kiste-game game-party">
+            <div class="game-art" data-table="solitaer">
+              <picture><source media="(max-width:760px)" type="image/avif" srcset="../assets/tisch-solitaer-hoch.avif?v=flug-2"><source media="(max-width:760px)" srcset="../assets/tisch-solitaer-hoch.webp?v=flug-2"><source type="image/avif" srcset="../assets/tisch-solitaer.avif"><img src="../assets/tisch-solitaer.webp" width="1200" height="750" alt="" loading="lazy"></picture>
+              <button class="game-move" type="button" data-again="Neu beginnen" hidden>Kugel springen lassen</button>
+            </div>
             <p class="eyebrow">05 / Knobeln und Party</p>
             <h3>Für Kopf, Finger und die ganze Runde.</h3>
             <p>Kopfsport mit neun Modi für Rechnen, Merken und Reagieren. Beim 15-Puzzle folgen die Steine dem Finger und rasten mit feinem Klick ein, auf Wunsch mit eigenem Foto. Solitär auf fünf Brettern. Und für den Abend: Stirnzettel und Hochstapler.</p>
@@ -128,49 +150,52 @@
 
       <section class="kiste-section" aria-labelledby="looks-title">
         <p class="eyebrow reveal">Drei Looks</p>
-        <h2 id="looks-title" class="reveal">Ein Griff, alles neu.</h2>
-        <ul class="kiste-looks">
-          <li class="kiste-look reveal"><span class="look-swatch look-classic" aria-hidden="true"><span class="look-board"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span></span><div><h3>Klassisch</h3><p>Schwarzer Klavierlack, Messing und glänzendes Elfenbein im warmen Spotlicht.</p></div></li>
-          <li class="kiste-look reveal"><span class="look-swatch look-acrylic" aria-hidden="true"><span class="look-board"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span></span><div><h3>Acryl</h3><p>Klare Steine über einem langsam fliessenden Farbverlauf von Indigo bis Türkis.</p></div></li>
-          <li class="kiste-look reveal"><span class="look-swatch look-minimal" aria-hidden="true"><span class="look-board"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i></span></span><div><h3>Minimal</h3><p>Warmes Papier, matte Steine, Schweizer Typografie und Signal-Orange.</p></div></li>
-        </ul>
+        <h2 id="looks-title" class="reveal">Ein Griff, <em>alles neu.</em></h2>
+        <div class="kiste-looks" role="radiogroup" aria-label="Look der Seite">
+          <div class="kiste-look"><button class="look-swatch look-classic" type="button" role="radio" data-look="classic" aria-checked="true" aria-labelledby="look-classic" aria-describedby="look-classic-text" disabled><span class="look-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><div><h3 id="look-classic">Klassisch</h3><p id="look-classic-text">Schwarzer Klavierlack, Messing und glänzendes Elfenbein im warmen Spotlicht.</p></div></div>
+          <div class="kiste-look"><button class="look-swatch look-acrylic" type="button" role="radio" data-look="acrylic" aria-checked="false" tabindex="-1" aria-labelledby="look-acrylic" aria-describedby="look-acrylic-text" disabled><span class="look-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><div><h3 id="look-acrylic">Acryl</h3><p id="look-acrylic-text">Klare Steine über einem langsam fliessenden Farbverlauf von Indigo bis Türkis.</p></div></div>
+          <div class="kiste-look"><button class="look-swatch look-minimal" type="button" role="radio" data-look="minimal" aria-checked="false" tabindex="-1" aria-labelledby="look-minimal" aria-describedby="look-minimal-text" disabled><span class="look-board" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></button><div><h3 id="look-minimal">Minimal</h3><p id="look-minimal-text">Warmes Papier, matte Steine, Schweizer Typografie und Signal-Orange.</p></div></div>
+        </div>
       </section>
 
-      <section class="kiste-section" aria-labelledby="facts-title">
+      <section class="leaf" id="support" aria-labelledby="support-title">
+        <div class="leaf-head">
+          <p class="eyebrow">Support</p>
+          <h2 id="support-title">Fragen, Fehler, <em>Wünsche?</em></h2>
+          <p>Schreib mir eine E-Mail. Hilfreich sind dein Gerät, die iOS-Version und was du gerade gespielt hast.</p>
+          <a class="kiste-mail" href="mailto:pfisterkiste@misterpfister.net?subject=Spielchischte%20Support">pfisterkiste@misterpfister.net</a>
+        </div>
+        <dl class="kiste-specs">
+          <div><dt>Geräte</dt><dd>iPhone und iPad mit iOS bzw. iPadOS 26 oder neuer</dd></div>
+          <div><dt>Bedienung</dt><dd>Dunkelmodus, grosse Schrift, «Bewegung reduzieren», VoiceOver in den Brettspielen; Haptik im Spiel abschaltbar</dd></div>
+          <div><dt>Sprache</dt><dd>Deutsch</dd></div>
+          <div><dt>Datenschutz</dt><dd>Die App erfasst keine Daten. Online-Partien laufen über Lichess und Game Center, der Import auch über chess.com. <a href="./datenschutz/">Datenschutzerklärung lesen</a></dd></div>
+        </dl>
+      </section>
+      <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Spielstände, Bestwerte und Einstellungen liegen auf deinem Gerät und in deinem eigenen Backup.</p>
+    </div>
+    <section class="kiste-end" aria-labelledby="facts-title">
+      <div class="game-art" data-table="kiste">
+        <picture><source media="(min-width:901px),(min-width:641px) and (orientation:landscape)" type="image/avif" srcset="../assets/tisch-kiste-breit.avif?v=flug-2" width="2000" height="1144"><source media="(min-width:901px),(min-width:641px) and (orientation:landscape)" srcset="../assets/tisch-kiste-breit.webp?v=flug-2" width="2000" height="1144"><source type="image/avif" srcset="../assets/tisch-kiste-hoch.avif?v=flug-2"><img src="../assets/tisch-kiste-hoch.webp?v=flug-2" width="1080" height="1200" alt="" loading="lazy"></picture>
+      </div>
+      <div class="wrap">
         <h2 id="facts-title" class="sr-only">Was die App nicht macht</h2>
-        <ul class="kiste-facts reveal">
+        <ul class="kiste-facts">
           <li><strong>Gratis</strong><span>Kein Abo, keine Käufe.</span></li>
           <li><strong>Ohne Werbung</strong><span>Nur die Spiele.</span></li>
           <li><strong>Ohne Konto</strong><span>Öffnen und loslegen. Nur online braucht es eines.</span></li>
           <li><strong>Ohne Tracking</strong><span>Keine Analyse, kein Server.</span></li>
           <li><strong>Offline</strong><span>Spielt überall, auch im Flugmodus.</span></li>
         </ul>
-      </section>
-
-      <section class="kiste-section" id="support" aria-labelledby="support-title">
-        <div class="kiste-support panel reveal">
-          <div class="kiste-support-copy">
-            <p class="eyebrow">Support</p>
-            <h2 id="support-title">Fragen, Fehler, Wünsche?</h2>
-            <p>Schreib mir eine E-Mail. Hilfreich sind dein Gerät, die iOS-Version und was du gerade gespielt hast.</p>
-            <a class="button secondary kiste-mail" href="mailto:pfisterkiste@misterpfister.net?subject=Spielchischte%20Support">pfisterkiste@misterpfister.net</a>
-          </div>
-          <dl class="kiste-specs">
-            <div><dt>Geräte</dt><dd>iPhone und iPad mit iOS bzw. iPadOS 26 oder neuer</dd></div>
-            <div><dt>Bedienung</dt><dd>Dunkelmodus, grosse Schrift, «Bewegung reduzieren», VoiceOver in den Brettspielen; Haptik im Spiel abschaltbar</dd></div>
-            <div><dt>Sprache</dt><dd>Deutsch</dd></div>
-            <div><dt>Datenschutz</dt><dd>Die App erfasst keine Daten. Online-Partien laufen über Lichess und Game Center. <a href="./datenschutz/">Datenschutzerklärung lesen</a></dd></div>
-          </dl>
-        </div>
-      </section>
-      <p class="privacy-line"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Spielstände, Bestwerte und Einstellungen bleiben auf deinem Gerät.</p>
-    </div>
+      </div>
+    </section>
   </main>
   <footer class="site-footer">
-    <div class="terminus" aria-hidden="true"><div class="express"></div></div>
+    <div class="terminus" data-view="rail" aria-hidden="true"><div class="express"></div></div>
     <div class="wrap footer-row">
       <span>© 2026 Kilian Pfister</span>
       <span class="footer-note">Kleine Tools. Ohne Umwege.</span>
+      <a href="../en/spielchischte/" lang="en" hreflang="en">English</a>
       <a href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
       <a class="footer-top" href="#main">Nach oben <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>

@@ -1,7 +1,6 @@
 // Coordinates follow the original 1440 × 650 landscape prints.
 function alpineWeather(scene, panoramic) {
   const view = scene.dataset.view;
-  const vehicle = scene.querySelector('.vehicle');
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
@@ -103,25 +102,6 @@ function alpineWeather(scene, panoramic) {
     }
   }
 
-  const portrait = matchMedia('(max-aspect-ratio: 3/4)');
-  function travel(t) {
-    if (view === 'flight') {
-      const dx = (portrait.matches ? 21 : 49) * sin(t * .24);
-      vehicle.style.translate = dx + '% ' + (18 + 15 * sin(t * .4) + 3 * cos(t * 1.2)) + '%';
-      vehicle.style.rotate = 3 * sin(t * .72) + 'deg';
-    } else if (view === 'pass') {
-      const distance = -(portrait.matches ? 43 : 101) * sin(t * .23) - 29;
-      vehicle.style.translate = distance + '% ' + -distance * .416 + '%';
-      vehicle.style.rotate = (sin(t * 2.3) * 1.5 + sin(t * .195)) + 'deg';
-    } else if (view === 'lake') {
-      vehicle.style.translate = 66 * sin(t * .19) + '% ' + 1.2 * sin(t * 2.1) + '%';
-      vehicle.style.rotate = 2.5 * sin(t * 1.6) + 'deg';
-    } else {
-      const x = 1440 - wrap(591 + t * 88, 1250);
-      vehicle.style.translate = (x - 849) / 3.62 + '% 0';
-    }
-  }
-
   function draw(t, fade) {
     ctx.clearRect(0, 0, 1440, 650);
     ctx.globalAlpha = 1;
@@ -134,5 +114,27 @@ function alpineWeather(scene, panoramic) {
     if (view === 'pass') snow(t, fade);
     if (view === 'lake' || view === 'flight') water(t, fade);
   }
-  return {draw, travel};
+  return {draw, travel: alpineTravel(scene)};
+}
+
+// The course of balloon, cabin, sail and train in the full-screen viewer: per cent of the vehicle and degrees.
+// The live picture blends it in from the place where the page showed the vehicle; without a time the vehicle rests.
+function alpineTravel(scene) {
+  const vehicle = scene.querySelector('.vehicle');
+  const {sin, cos} = Math;
+  const portrait = matchMedia('(max-aspect-ratio: 3/4)');
+  const course = {
+    flight: t => [(portrait.matches ? 21 : 49) * sin(t * .24), 18 + 15 * sin(t * .4) + 3 * cos(t * 1.2), 3 * sin(t * .72)],
+    pass: t => {
+      const down = (portrait.matches ? 43 : 101) * sin(t * .23) + 29;
+      return [-down, down * .416, sin(t * 2.3) * 1.5 + sin(t * .195)];
+    },
+    lake: t => [66 * sin(t * .19), 1.2 * sin(t * 2.1), 2.5 * sin(t * 1.6)],
+    rail: t => [(591 - (591 + t * 88) % 1250) / 3.62, 0, 0],
+  }[scene.dataset.view];
+  return (t, arrived = 1, from = [0, 0]) => {
+    const [x, y, turn] = t === null ? [0, 0, 0] : course(t);
+    vehicle.style.translate = `${from[0] + (x - from[0]) * arrived}% ${from[1] + (y - from[1]) * arrived}%`;
+    vehicle.style.rotate = turn * arrived + 'deg';
+  };
 }

@@ -1,5 +1,116 @@
 # Prüfprotokoll – digitaler Werkplatz
 
+## Ausbau: Landschaften, Bühnen und Instrumente (2026-12-24)
+
+Umbau aller Seiten in drei Runden, `15639c5` bis `59579c4`, geprüft vor der
+Veröffentlichung auf dem Zweig `claude/site-peak-20261223`. Danach folgten nur
+Versionsnummern der Dateien und diese Dokumentation. Die Website bleibt statisches
+HTML, CSS und JavaScript ohne Laufzeitpakete. Speicherschlüssel und -formate der
+Rechner sind dieselben.
+
+### Geänderte Bereiche
+
+- **Landschaften** (`alps.js`, `alps-paint.js`, `panorama.js`, `vista.js`): Die
+  vier Startbilder werden live gerechnet, mit stufenloser Tageszeit und der
+  Sonne als Griff. Beim Wechsel ziehen Nebelbänke zu. Das erste Scrollen ist ein
+  Kameraflug. Jede Seite endet in einer Landschaft. Panoramaansicht und Fokusmodus
+  öffnen aus dem laufenden Bild heraus. Standbilder bleiben der Rückfall.
+- **Billette** (`tickets.js`): gedruckte Karten mit eigenem Strichcode, von Hand
+  abreissbar.
+- **Labor** (`hero-gl.js`, `hero-demo.js`): Glasinstrumente vor dem grossen
+  Resultat, mit Schatten und Licht auf dem Papier, die Perle als zweiter Griff,
+  eine Leiste statt Schilder, Dock und HUD.
+- **Bühnen 03 bis 06** (`home.css`, `tables.js`, `conversion.js`,
+  `baseline.js`): Schlüsselbrett, Seide, Spieltablett und Baseline über das ganze
+  Fenster. Ab 901 px liegen sie als Stapel von Drucken aufeinander, hochkant bis
+  900 px sind es Plakate mit eigenen Kameras, die im Halt auf den Scroll
+  antworten. Das Formatbeispiel ist ein Zollformular aus zwei Abschnitten.
+- **Erster Besuch** (`motion.js`): Die Engines starten nacheinander und nur,
+  während die Seite ruht.
+- **Notenrechner**: gemalter Berg hinter dem Instrument, eingefügte Listen,
+  mehrere Schritte Undo, Zielplanung über bis zu fünf Prüfungen, Abstand zur 4.0
+  je Fach, Ausdruck auf A4.
+- **Schlafrechner**: Bergsee hinter dem Ring, dessen Himmel der Uhrzeit folgt,
+  Schlaf ab 10 Minuten, freiere Zeitangaben, «Jetzt ins Bett», Bogen und beide
+  Griffe ziehbar.
+- **Wisperpfister** (`silk.js`, `wisper.js`): das Beispiel als Bühne über die
+  ganze Breite, gerechnete Tasten, Halten mit Taste, Zeiger oder Daumen. Am
+  Schluss liegt ein Seidentuch über dem ganzen Fenster.
+- **Spielchischte** (`kiste-gl.js`, `tables.js`): Puzzle mit Ziehen und Wischen,
+  fünf Spieltische, drei Looks für die ganze Seite, am Schluss das Tablett mit den
+  fünf Zusagen der App.
+- **Seitenübergänge** (`transitions.js`): Billett zu Instrument, Taste samt
+  Seide und Zahlenbrett fliegen in beide Richtungen; das Fach im Tablett ist
+  solange leer, die Seite von Wisperpfister öffnet sich als Kreis um die Taste.
+  Beim Zurückgehen stellt das Skript Scrollposition und Kopfzeile selbst her
+  (`mp.places.v1`).
+- **iPhone**: Statusleiste und Safari-Leiste nehmen die Farbe der Seite an, bei den
+  Plakaten die des obersten. Die erste Bewegung des Fingers entscheidet, ob er
+  scrollt oder ein Objekt führt. Das Feld des Fokusmodus bleibt über der Tastatur.
+- **Suche, 404 und Schutz** (`finder.js`, `lost.js`): Suche als Billett aus
+  ihrem Knopf, Fallblattanzeige in beiden Sprachen, Content Security Policy beim
+  Laden gesetzt.
+- **Dateien**: Vorschaubilder unter sprechenden Namen, Manifeste und Icons für
+  beide Rechner, `favicon.ico`. Entfernt sind `assets/ascent.*` und die
+  Museumsschilder der Startseite.
+
+### Angepasste und neue Prüfungen
+
+Acht Suiten kamen dazu: `alps`, `grades`, `kiste`, `lab`, `meta`, `sleep`,
+`tables` und `wisper`. Der Workflow führt alle 17 Suiten auf, verteilt auf sechs
+Jobs. Dort fehlt eine GPU: `alps_review.py` rechnet die Landschaften mit
+`?gl=alps` trotzdem, `tables_review.py` prüft nur die Fotos der Spieltische.
+
+### Beobachtete Prüfungen
+
+Lokal auf macOS (Apple Silicon) am Stand `59579c4`: 30 Läufe, alle bestanden.
+
+- `math.test.js`: 84 541 Vergleiche.
+- `browser`: 1509 Prüfungen in Chromium, 1486 in WebKit.
+- `showcase` 565 und 558, `lab` 674 und 665, `meta` 631 und 571, `wisper` 251 und
+  239, `grades` je 50 Fälle, `sleep` 36 und 32, `kiste` 30 und 29, `tables` 24 und 23
+  (jeweils Chromium und WebKit).
+- `persistence`, `interaction` und `compatibility` (13 Adressen) in beiden Browsern.
+- `alps`, `alpine`, `cinema` und `summit` in Chromium. `contrast`: 4912 Textpaare,
+  der tiefste Kontrast 4.75:1.
+- **GitHub Actions** (Ubuntu ohne GPU, andere Schriften, UTC): alle sechs Jobs am
+  selben Stand bestanden, Lauf 51637438569. Drei Läufe davor waren rot. Echte Fehler
+  darunter: Mit den breiteren Ersatzschriften lief die Spielchischte über den Rand,
+  im Satz von Wisperpfister kreuzten sich Wörter, und im Schlafrechner brach bei
+  320 px ein Titel um. Der Rest lag an Prüfungen, die eine schnelle Maschine oder die
+  Schweizer Zeitzone voraussetzten.
+
+### Von Auge geprüft
+
+- **Desktop und Handy**, hell und dunkel: die Startseite von oben bis unten, die
+  Bühnen als Bildfolge in Schritten auch bei 1280 × 720, 2560 × 1440 und auf dem
+  quer gehaltenen Handy.
+- **Seitenenden** der Startseite, beider Rechner und beider App-Seiten, hell und
+  dunkel auf dem Desktop.
+- **App-Seiten**: Wisperpfister, Spielchischte in allen drei Looks,
+  Datenschutzseiten, dazu die 404-Seite.
+- **Bewegung** an Bildfolgen: Abreissen eines Billetts, Wechsel der Landschaft,
+  Übergänge von der Startseite zu beiden Rechnern und beiden Apps und zurück,
+  auf Desktop und Handy, Sprachwechsel.
+- **Safari im iOS-Simulator** (iPhone 17 Pro, iOS 26.5): Startseite und
+  Spielchischte in halben Fensterhöhen von oben bis unten, hell und dunkel, beide
+  Rechner hell, Wisperpfister dunkel. Flug der Taste hin und zurück als Bildfolge,
+  Billette, Labor, Rückkehr zur Startseite an die alte Stelle, Farbe von Statusleiste
+  und Safari-Leiste über allen Plakaten.
+
+### Bekannte Grenzen
+
+- **Firefox** wurde nicht geprüft.
+- **Kein physisches iPhone.** iOS-Safari lief nur im Simulator. Bildrate,
+  Vibration, Abreissen mit dem Daumen und die Flüge zwischen den Seiten sind auf
+  einem echten Gerät nicht belegt.
+- **Übergänge in WebKit:** Der headless Browser fotografiert laufende Übergänge
+  nicht; dort sind nur Lage und Deckkraft verglichen.
+- **Back/Forward-Cache:** Die Rückkehr aus dem Zwischenspeicher tritt in den
+  Testbrowsern nicht auf. Geprüft ist sie von Hand in Safari im iOS-Simulator.
+- **GitHub:** Mit `PATIENCE` haben die Prüfungen dort dreimal so viel Zeit. Über das
+  Tempo auf schwachen Geräten sagt ein grüner Lauf nichts.
+
 ## WebKit-Nachprüfung (2026-09-30)
 
 Playwright-WebKit 26.5 lokal installiert; erster WebKit-Lauf seit dem Neubau.

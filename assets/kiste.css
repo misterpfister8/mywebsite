@@ -1,133 +1,350 @@
-/* misterpfister.net · Werkplatz 5 · Pfisterkiste app pages (after core.css) */
+/* misterpfister.net · Werkplatz 5 · Spielchischte app pages (after core.css) */
 
-/* 1. Tokens: the board shows the app's "Klassisch" look in both themes */
+/* 1. Tokens: one look for the whole page, as in the app. The body names it, kiste.js changes it.
+   A look has its own ground, surfaces, type colours and sun, like a poster printed three times. */
+:root { --paper: var(--bg); } /* the ground of the site, for the landscape at the end */
 .kiste-page {
-  --accent-text: var(--warm);
-  --lacquer-a: #45454B; --lacquer-b: #121215;
-  --brass-a: #E9CB8E; --brass-b: #8E6B33;
-  --well: #070707;
-  --ivory-a: #FBF7EC; --ivory-b: #EADFC6; --ivory-edge: #A88E5F; --ivory-ink: #231F1A;
-  --kiste-shadow: 0 40px 80px -36px #000, 0 18px 36px -24px rgb(0 0 0 / .8);
+  --accent-text: var(--warm); --primary-bg: #F3C983; --primary-ink: #2A1B06; --primary-hover: #FFDDA6;
+  --surface: #17263A; --surface-2: #22324A; --surface-3: #2C3E58; --rule: #3A4152; --rule-strong: #857049;
+  --board: linear-gradient(160deg, #3A3A40, #0D0D10 55%); --board-side: #050506; --inlay: #C39A55; --floor: #070707;
+  --stone: linear-gradient(170deg, #FFFCF3, #F6EEDC 60%, #EBDFC6); --stone-side: #9C7434; --stone-ink: #231F1A; --stone-weight: 700; --tray: #131316; --tray-ink: #CFC5B2;
+  --ground: rgb(0 0 0 / .62); --sun: #E8A33C;
 }
-:root[data-theme=light] .kiste-page { --kiste-shadow: 0 40px 80px -36px rgb(40 48 30 / .55), 0 18px 36px -24px rgb(40 48 30 / .45); }
+:root[data-theme=light] .kiste-page {
+  --primary-bg: #1D1813; --primary-ink: #FFF4DD; --primary-hover: #3B2F22;
+  --surface: #FFFDF6; --surface-2: #F6F0E2; --surface-3: #EEE6D5; --rule: #E3D5B8; --rule-strong: #9A8656; --ground: rgb(52 44 22 / .5); --sun: #F2B14C;
+}
+.kiste-page[data-look=acrylic] {
+  --bg: #0B1D54; --glass: rgb(11 29 84 / .93);
+  --accent-text: #8FD8FF; --primary-bg: #7CCBF7; --primary-ink: #06243A; --primary-hover: #A6DFFF;
+  --surface: #142C6C; --surface-2: #1C3981; --surface-3: #264896; --rule: #2F4F9A; --rule-strong: #6C93DE;
+  --board: linear-gradient(140deg, #35288F, #2459B8 48%, #17A3AE); --board-side: #1B3C86; --inlay: #DCE9FA; --floor: linear-gradient(140deg, #2A1F7C, #1D4EA8 48%, #0F8D98);
+  --stone: linear-gradient(145deg, #E9ECFA, #C9DCF6 60%, #D5EFF2); --stone-side: #59B4EA; --stone-ink: #10133A; --tray: linear-gradient(100deg, #2F2486, #1D4EA8 52%, #0B6F7C); --tray-ink: #EAF3FF;
+  --ground: rgb(4 14 60 / .7); --sun: #2F7FD6;
+}
+:root[data-theme=light] .kiste-page[data-look=acrylic] {
+  --bg: #DCEAFB; --glass: rgb(220 234 251 / .93);
+  --accent-text: #1B4FA8; --primary-bg: #2050A8; --primary-ink: #FFFFFF; --primary-hover: #3468C8;
+  --surface: #F0F6FF; --surface-2: #E2ECFB; --surface-3: #D5E3F8; --rule: #B7CDEE; --rule-strong: #6D8FC6; --ground: rgb(24 44 120 / .45); --sun: #6DB9EE;
+}
+.kiste-page[data-look=minimal] {
+  --bg: #1F1B18; --glass: rgb(31 27 24 / .93);
+  --accent-text: #FF9A70; --primary-bg: #FF7F4D; --primary-ink: #2A0F04; --primary-hover: #FF9D75;
+  --surface: #2B2723; --surface-2: #37322D; --surface-3: #423C36; --rule: #4B443C; --rule-strong: #85786A;
+  --board: #EFE6D6; --board-side: #CDBFA6; --inlay: #F9F3E8; --floor: #DCCFB8;
+  --stone: #FFFDF8; --stone-side: #D8CBB4; --stone-ink: #B5350F; --stone-weight: 400; --tray: #DDD0B9; --tray-ink: #56452E; --ground: rgb(0 0 0 / .5); --sun: #E2521C;
+}
+:root[data-theme=light] .kiste-page[data-look=minimal] {
+  --bg: #E9E3D7; --glass: rgb(233 227 215 / .93);
+  --accent-text: #A8300C; --primary-bg: #C23F0D; --primary-ink: #FFFFFF; --primary-hover: #DA5423;
+  --surface: #F8F4EC; --surface-2: #F1EBDF; --surface-3: #E3DBCB; --rule: #D3C8B5; --rule-strong: #94866F; --ground: rgb(84 62 32 / .4); --sun: #F0703C;
+}
+/* The dark end of a picture and the text on it: for the dice in the look of the page, for every wing of the triptych in its own. */
+.kiste-page, .kiste-look:nth-child(1) { --shade: 10 4 3; --shade-ink: #FFF7EE; --shade-text: #E2D0BD; }
+.kiste-page[data-look=acrylic], .kiste-look:nth-child(2) { --shade: 12 16 86; --shade-ink: #FFFFFF; --shade-text: #DCE9FF; }
+.kiste-page[data-look=minimal], .kiste-look:nth-child(3) { --shade: 226 217 200; --shade-ink: #2A2119; --shade-text: #54473A; }
+/* The ground runs out into the paper of the site before the landscape begins, unless a picture ends the page. */
+.kiste-page .tool-main { position: relative; overflow-x: clip; }
+.kiste-page .tool-main:not(:has(.kiste-end))::before { content: ""; position: absolute; z-index: -2; inset: 0; background: linear-gradient(var(--bg) calc(100% - 720px), var(--paper) calc(100% - 60px)); }
+.kiste-page .site-footer { --bg: var(--paper); }
+.kiste-page .panel { background: var(--surface); border-color: var(--rule); }
+.kiste-page h2 em { font: italic 1.06em/.98 Georgia, serif; letter-spacing: -.05em; color: var(--accent-text); }
+@media (max-width: 760px) { .kiste-page :is(h1, h2) { line-height: 1.08; } }
 [data-transition-target=kiste] { view-transition-name: kiste-tool; }
 .app-icon { display: block; flex: none; width: 72px; height: 72px; border-radius: 22.5%; box-shadow: 0 1px 0 var(--glass-hi) inset, var(--shadow-float); }
 
-/* 2. Hero */
-.kiste-hero { display: grid; gap: 28px; padding-block: 8px 0; }
-.kiste-copy { display: grid; justify-items: start; gap: 18px; min-width: 0; }
-.kiste-title { display: flex; align-items: center; gap: 16px; }
-.kiste-title .eyebrow { margin: 0; }
-.kiste-copy h1 { font-size: clamp(40px, 6.4vw, 92px); }
-.kiste-lead { max-width: 30em; font-size: var(--fs-lead); line-height: 1.5; color: var(--muted); }
-.kiste-status { display: grid; gap: 2px; padding: 12px 16px 12px 14px; border-radius: var(--r-md); border: 1px solid var(--rule-strong); background: var(--surface); font-size: 14px; line-height: 1.4; color: var(--muted); }
-.kiste-status strong { display: flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; }
-.kiste-status strong .status-dot { background: var(--warm); box-shadow: 0 0 0 4px color-mix(in srgb, var(--warm) 22%, transparent); }
-.kiste-status > span { padding-left: 18px; }
-.kiste-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (min-width: 901px) {
-  .kiste-hero { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); align-items: center; gap: 56px; padding-block: 24px 8px; }
-  .app-icon { width: 88px; height: 88px; }
+/* 2. Hero: a poster on one screen. The board is as large as the window allows and carries its own controls.
+   Upright screens: title, board, text. Wide ones: name and ticket at the left, the board at the right, beyond the grid where there is room. */
+.kiste-hero { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-top: 8px; clip-path: inset(0 -100vw -100vh); } /* the sun ends at the header */
+.kiste-copy { display: contents; }
+.kiste-copy .eyebrow { display: block; }
+.kiste-copy h1 { margin-top: -4px; font-size: min(15.2vw, 8.4svh, 84px); }
+.kiste-lead { order: 1; max-width: 30em; margin-top: 14px; font-size: var(--fs-lead); line-height: 1.5; color: var(--muted); }
+.kiste-foot { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 8px; }
+.kiste-foot .button { min-height: 50px; }
+/* An admission ticket: the icon of the app on its stub, the perforation ends in two notches. */
+.kiste-status {
+  --stub: 5.7em;
+  position: relative; display: grid; align-content: center; gap: .15em; min-height: 5.7em; padding: .8em 1.5em .8em calc(var(--stub) + 1.3em);
+  border: 1px solid var(--rule-strong); border-radius: var(--r-print); background: var(--surface); font-size: clamp(14px, .35vw + 9px, 19px); line-height: 1.4; color: var(--muted);
+  mask: radial-gradient(circle at var(--stub) 0, transparent 7px, #000 7.8px), radial-gradient(circle at var(--stub) 100%, transparent 7px, #000 7.8px); mask-composite: intersect;
+}
+.kiste-status::before { content: ""; position: absolute; inset: 9px auto 9px calc(var(--stub) - 1px); border-left: 1px dashed var(--rule-strong); }
+.kiste-status .app-icon { position: absolute; left: .92em; top: calc(50% - 1.93em); width: 3.86em; height: 3.86em; box-shadow: 0 2px 6px -2px rgb(0 0 0 / .5); }
+.kiste-status strong { font-size: 1.14em; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+/* The whole game fits the first window, behind the bars of a phone as well: what is left between the name and the controls. */
+@media (max-width: 559px), (max-width: 760px) and (orientation: portrait) { .kiste-play { width: min(100%, (100svh - var(--header-h) - min(33.7vw, 18.15svh) - 182px) * 1.115); justify-self: center; } }
+@media (min-width: 761px) and (orientation: portrait) {
+  .kiste-hero { --board-width: clamp(420px, min(74vw, (100svh - var(--header-h) - 482px) / .95), 760px); grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; padding-top: 24px; }
+  .kiste-copy .eyebrow, .kiste-copy h1, .kiste-play { grid-column: 1 / -1; }
+  .kiste-copy h1 { margin-top: -18px; font-size: clamp(84px, 14vw, 150px); }
+  .kiste-play { justify-self: center; width: calc(var(--board-width) * 1.06); }
+}
+@media (min-width: 1101px), (min-width: 560px) and (orientation: landscape) {
+  .kiste-hero {
+    /* A phone held sideways: the board alone fills the height. */
+    --board-width: max(min(320px, 47vw, (100svh - var(--header-h) - 20px) / .9), min(41.5vw, (100svh - var(--header-h) - 154px) / .95, (100svh - var(--header-h) - 36px) / 1.12, 1060px));
+    --top: clamp(12px, (100svh - var(--header-h) - var(--board-width) * .95 - max(118px, var(--board-width) * .17)) / 2, 8svh);
+    grid-template: auto 1fr / minmax(0, 1fr) calc(var(--board-width) * 1.06); gap: clamp(16px, 3.2svh, 36px) clamp(20px, 2.6vw, 64px);
+    min-height: calc(100svh - var(--header-h)); margin-right: calc(-1 * max(0px, 50vw - var(--wrap-max) / 2 - 3.2vw)); padding-top: var(--top);
+  }
+  .kiste-copy { container-type: inline-size; display: grid; align-content: start; gap: clamp(8px, 2.4svh, 32px); }
+  .kiste-copy > * { margin-top: 0; }
+  .kiste-copy h1 { font-size: clamp(32px, min(17.2cqi, 17svh), 190px); }
+  .kiste-lead { font-size: clamp(16px, min(.6vw + 11.4px, 2.4svh), 26px); }
+  .kiste-play { grid-area: 1 / 2 / span 2; }
+  .kiste-foot { flex-wrap: nowrap; align-self: start; margin-top: 0; }
+  .kiste-foot .button { flex: none; min-height: max(50px, 2.2vw); font-size: clamp(15px, .35vw + 10px, 19px); }
+  .kiste-copy .eyebrow { font-size: clamp(12px, .2vw + 9px, 14px); }
+  @media (max-height: 500px) { .kiste-copy h1 { font-size: clamp(32px, min(16cqi, 17svh), 190px); } } /* keeps clear of the board in any font */
 }
 
-/* 3. Playable board: one position value per tile (--x, --y), hard stop, no overshoot */
-.kiste-play { display: grid; gap: 14px; justify-items: center; width: min(100%, 440px); margin-inline: auto; }
+/* 3. Playable board. The buttons lie on the tilted board; one position value per tile (--x, --y).
+   1cqi is a hundredth of the board. kiste-gl.js draws the same geometry, kiste.js the same perspective. */
+.kiste-play { container-type: inline-size; display: grid; justify-items: center; align-content: start; min-width: 0; }
+/* Seen from the front the near edge is 1.06 boards wide. It sets the width of the column. */
+.kiste-stage { container-type: inline-size; position: relative; isolation: isolate; width: calc(100% / 1.06); aspect-ratio: 1 / .95; }
 .kiste-board {
-  container-type: inline-size; width: 100%; aspect-ratio: 1; padding: 6.5%; border-radius: 15%;
-  background: linear-gradient(160deg, var(--lacquer-a), var(--lacquer-b) 55%);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -2px 0 rgb(0 0 0 / .5), var(--kiste-shadow);
+  position: absolute; top: -8.4cqi; left: 0; width: 100cqi; height: 100cqi; border-radius: 15cqi; background: var(--board); transform-style: preserve-3d;
+  transform: perspective(270cqi) rotateX(var(--rx, 26deg)) rotateY(var(--ry, 0deg)); -webkit-user-select: none; user-select: none;
+  box-shadow: inset 0 .3cqi 0 rgb(255 255 255 / .3), inset 0 0 .6cqi rgb(255 255 255 / .16), 0 4cqi 0 var(--board-side);
 }
-.kiste-well {
-  position: relative; height: 100%; padding: 3.2%; border-radius: 9%;
-  background: linear-gradient(var(--well), var(--well)) padding-box, linear-gradient(140deg, var(--brass-a), var(--brass-b) 45%, var(--brass-a) 80%, var(--brass-b)) border-box;
-  border: 3px solid transparent;
+.kiste-well { position: absolute; inset: 0; transform-style: preserve-3d; }
+/* Inlay and floor, then a reflection that goes with the light. */
+.kiste-well::before { content: ""; position: absolute; inset: 6.2%; border: .9cqi solid var(--inlay); border-radius: 10%; background: var(--floor); box-shadow: inset 0 1.6cqi 1.8cqi rgb(0 0 0 / .4); }
+.kiste-board::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--light-x, 30%) var(--light-y, 12%), rgb(255 255 255 / .3), transparent 46%);
 }
 .kiste-tile {
-  --size: calc((100% - 6.4%) / 3.08);
-  position: absolute; top: 3.2%; left: 3.2%; width: var(--size); height: var(--size); padding: 0 0 6%;
-  display: grid; place-items: center; border: 0; border-radius: 16%;
-  translate: calc(var(--x) * 104%) calc(var(--y) * 104%);
-  background: linear-gradient(180deg, #E4E0D6 0%, var(--ivory-a) 22%, var(--ivory-b) 100%);
-  box-shadow: inset 0 -6px 0 var(--ivory-edge), inset 0 1px 0 #fff, 0 3px 6px rgb(0 0 0 / .55);
-  color: var(--ivory-ink); font: 700 clamp(24px, 12cqi, 56px)/1 var(--font-display); letter-spacing: -.02em;
-  font-variant-numeric: tabular-nums; text-shadow: 0 1px 0 rgb(255 255 255 / .6);
-  transition: translate 200ms var(--ease-out), scale var(--t-press) var(--ease-out), filter var(--t-hover);
+  position: absolute; top: 37%; left: 37%; width: 26%; height: 26%; padding: 0; display: grid; place-items: center; border: 0; border-radius: 16%;
+  translate: calc((var(--x) - 1) * 103.846%) calc((var(--y) - 1) * 103.846%) calc((.032 + var(--z, 0)) * 100cqi);
+  background: var(--stone); color: var(--stone-ink); font: var(--stone-weight) 11.2cqi/1 var(--font-display); letter-spacing: -.02em;
+  box-shadow: inset 0 .2cqi .3cqi #fff, inset 0 -.4cqi .8cqi rgb(80 60 20 / .14), 0 1.8cqi 0 var(--stone-side), 0 2.6cqi 1.4cqi rgb(0 0 0 / .4);
 }
-.kiste-tile:disabled { cursor: default; }
-.kiste-tile:focus-visible { outline: 3px solid var(--brass-a); outline-offset: 2px; }
-.kiste-tile:not(:disabled):active { scale: .97; }
-@media (hover: hover) { .kiste-tile:not(:disabled):hover { filter: brightness(1.04); } }
-.kiste-play[data-solved] .kiste-tile { animation: kiste-wave 520ms var(--ease-out) calc((var(--x) + var(--y)) * 70ms + 80ms); }
-@keyframes kiste-wave { 40% { scale: 1.07; filter: brightness(1.08); } }
-.kiste-play-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; width: 100%; padding-inline: 4px; }
-.kiste-play-status { flex: 1 1 14em; min-width: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.kiste-tile:disabled { pointer-events: none; }
+[data-look=minimal] .kiste-tile[data-tile="1"] { --stone: #CC450F; --stone-ink: #FFF; --stone-side: #8E2E08; }
+/* Two rings, dark and light, stand out on every material. */
+.kiste-tile:focus-visible { outline: 3px solid #FFF; outline-offset: 3px; }
+.kiste-tile:focus-visible::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 3px #101820; }
+/* A sun printed on the page, in the perspective of the board: middle and radius in boards. Then the shadow the board throws on both. */
+.kiste-sun {
+  --sun-x: .32; --sun-y: -.06; --sun-r: .52;
+  position: absolute; z-index: -3; top: calc(41.6cqi - var(--sun-r) * 100cqi); left: calc(50cqi - var(--sun-r) * 100cqi); width: calc(var(--sun-r) * 200cqi); aspect-ratio: 1;
+  border-radius: 50%; background-color: var(--sun); pointer-events: none;
+  transform: perspective(270cqi) rotateX(26deg) translate3d(calc(var(--sun-x) * 100cqi), calc(var(--sun-y) * 100cqi), -9cqi);
+}
+@media (min-width: 761px) { .kiste-sun { --sun-x: .64; --sun-y: -.08; --sun-r: .66; } }
+@media (min-width: 1101px), (min-width: 560px) and (orientation: landscape) { .kiste-sun { --sun-x: .37; --sun-y: -.25; --sun-r: .79; } }
+.kiste-stage::after {
+  content: ""; position: absolute; z-index: -2; top: -8.4cqi; left: 0; width: 100cqi; height: 100cqi; border-radius: 15cqi; background: var(--ground); filter: blur(2cqi); pointer-events: none;
+  transform: perspective(270cqi) rotateX(26deg) translate3d(5cqi, 6cqi, -9cqi);
+}
+.kiste-canvas { position: absolute; z-index: -1; top: 0; left: 0; pointer-events: none; }
+/* With scripts the stage stays empty until kiste.js knows who paints the board, but never for long. */
+.js .kiste-play:not([data-ready]) .kiste-stage { animation: appear 1ms 3s backwards; }
+@keyframes appear { from { opacity: 0; } }
+@media (forced-colors: active) { .kiste-canvas, .kiste-sun, .kiste-stage::after { display: none; } }
+/* Painted by kiste-gl.js: the buttons stay on top for hands, keyboard and screen readers. */
+@media screen and (forced-colors: none) {
+  [data-lit] :is(.kiste-board, .kiste-tile) { background: none; color: transparent; box-shadow: none; }
+  [data-lit] .kiste-well::before, [data-lit] .kiste-board::after, [data-lit] .kiste-stage::after { display: none; }
+  [data-lit] .kiste-sun { visibility: hidden; }
+}
+@media (hover: hover) { .kiste-tile:not(:disabled) { cursor: grab; } }
+[data-drag] .kiste-tile { cursor: grabbing; }
+.kiste-play[data-solved] .kiste-tile { animation: kiste-wave 420ms var(--ease-out) calc((var(--x) + var(--y) * 3) * 100ms); }
+[data-lit] .kiste-tile { animation: none; }
+@keyframes kiste-wave { 40% { scale: .94; filter: brightness(1.2); } }
+/* The controls are made like the board, stand at its front edge and end with it: a tray with one stone for the looks, and a key. */
+.kiste-console { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; width: 100%; margin-top: max(26px, var(--board-width, 0px) * .048); }
+.board-looks, .kiste-shuffle { border: 0; border-radius: 14px; background: var(--tray); color: var(--tray-ink); box-shadow: inset 0 2px 5px rgb(0 0 0 / .34), inset 0 0 0 1px rgb(0 0 0 / .12), 0 0 0 1px color-mix(in srgb, var(--inlay) 45%, transparent); }
+.board-looks { position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 3px; }
+.board-looks button { position: relative; min-height: 46px; padding: 0 6px; border: 0; border-radius: 11px; background: none; color: inherit; font-size: 15px; font-weight: 550; }
+.board-looks [aria-checked=true] { color: var(--stone-ink); }
+.look-handle {
+  position: absolute; inset-block: 3px 5px; left: 3px; width: calc((100% - 6px) / 3); border-radius: 11px; background: var(--stone);
+  box-shadow: inset 0 1px 1px #fff, 0 2px 0 var(--stone-side), 0 4px 6px rgb(0 0 0 / .35);
+}
+[data-look=acrylic] .look-handle { left: calc(3px + (100% - 6px) / 3); }
+[data-look=minimal] .look-handle { left: calc(3px + (100% - 6px) / 1.5); }
+.kiste-shuffle { min-height: 46px; padding: 0 18px; font-size: 15px; font-weight: 600; white-space: nowrap; transition: transform var(--t-hover) var(--ease-out); }
+.kiste-shuffle:active { transform: scale(.97); }
+@media (hover: hover) {
+  .board-looks [aria-checked=false]:hover { background: color-mix(in srgb, var(--tray-ink) 12%, transparent); }
+  .kiste-shuffle:hover { background-image: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / .1)), var(--tray); }
+}
+.kiste-play-status { min-width: 0; font-size: 14px; line-height: 1.4; color: var(--muted); text-wrap: balance; }
 .kiste-play-status strong { color: var(--ink); font-weight: 600; }
-html:not(.js) .kiste-play-bar .button { visibility: hidden; }
-
-/* 4. Games */
-.kiste-section { padding-top: clamp(72px, 9vw, 128px); }
-.kiste-section > .eyebrow { margin-bottom: 14px; }
-.kiste-section > h2 { margin-bottom: clamp(24px, 3.5vw, 48px); }
-.kiste-games { display: grid; gap: 16px; }
-.kiste-game { display: grid; align-content: start; gap: 14px; border-radius: 28px; padding: clamp(20px, 3vw, 36px); }
-.kiste-game .eyebrow { color: var(--muted); }
-.kiste-game p:not(.eyebrow) { max-width: 32em; color: var(--muted); }
-.kiste-game svg { width: 120px; height: 120px; margin-bottom: 6px; }
-.kiste-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
-.kiste-chips li { padding: 6px 10px; border-radius: var(--r-pill); border: 1px solid var(--rule-strong); font: 500 12px/1.2 var(--font-mono); color: var(--muted); }
-@media (min-width: 761px) { .kiste-games { grid-template-columns: repeat(2, minmax(0, 1fr)); } .kiste-game:last-child:nth-child(odd) { grid-column: 1 / -1; } }
-@media (min-width: 1101px) { .kiste-games { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kiste-game:last-child:nth-child(odd) { grid-column: auto; } }
-
-/* 5. Looks: the same board as a still life in each material */
-.kiste-looks { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.kiste-look { display: grid; grid-template-columns: 124px minmax(0, 1fr); align-items: center; gap: 16px; padding: 12px; border-radius: var(--r-panel); border: 1px solid var(--rule); background: var(--surface); }
-.kiste-look h3 { font-size: 18px; }
-.kiste-look p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.look-swatch {
-  container-type: size; position: relative; isolation: isolate; overflow: clip; display: grid; place-items: center;
-  width: 124px; height: 124px; border-radius: 18px; background: var(--stage); view-timeline: --look;
+@media (max-width: 380px) { /* "Nochmal mischen" breaks, so the longest message stays beside it on three lines */
+  .kiste-play-status { font-size: 13px; line-height: 1.35; }
+  .kiste-play[data-solved] .kiste-shuffle { width: min-content; line-height: 1.2; white-space: normal; }
 }
-.look-swatch::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--light); pointer-events: none; }
-/* One unit is a tile's thickness. In this projection "down" on the screen is (-.5, .87) on the board. */
+@container (min-width: 440px) {
+  .board-looks { grid-column: 1; }
+  .board-looks button, .kiste-shuffle { min-height: max(46px, var(--board-width) * .066); font-size: clamp(15px, var(--board-width) * .024, 22px); }
+  .kiste-shuffle { grid-area: 1 / 2; align-self: stretch; min-width: 10em; }
+  .kiste-play-status { grid-column: 1 / -1; min-height: 1.4em; padding-inline: 4px; font-size: clamp(14px, var(--board-width) * .0225, 20px); }
+}
+html:not(.js) :is(.board-looks, .kiste-shuffle, .kiste-hint) { display: none; }
+
+/* 4. Games: five tables, photographed by tables.js. The live picture lies over the still one, which stays wherever the engine cannot run.
+   On a phone every table has the full width. From a tablet on the pictures stand two and two from edge to edge,
+   and the dice have the whole window between them. */
+.kiste-section { padding-top: clamp(72px, 9vw, 150px); }
+.kiste-section > .eyebrow { margin-bottom: 14px; }
+.kiste-section > h2 { margin-bottom: clamp(24px, 3.5vw, 60px); }
+.kiste-game .eyebrow { color: var(--muted); }
+.kiste-game p:not(.eyebrow) { max-width: 34em; color: var(--muted); }
+.kiste-chips { margin: 0; padding: 0; list-style: none; font: 500 13px/1.75 var(--font-mono); color: var(--muted); text-wrap: pretty; }
+.kiste-chips li { display: inline; }
+.kiste-chips li:not(:last-child)::after { content: "\a0/ "; color: var(--accent-text); } /* a line never begins with the stroke */
+.game-art { position: relative; isolation: isolate; overflow: clip; aspect-ratio: 8 / 5; background: #0C0706; cursor: pointer; }
+.game-art :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.game-art.is-flick { cursor: grab; -webkit-user-select: none; user-select: none; }
+.game-art.is-flick:active { cursor: grabbing; }
+.game-move { /* 44px to hit, 36px to see */
+  position: absolute; z-index: 1; right: 8px; bottom: 8px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: none; color: #FFFAF1;
+  font-size: 13px; font-weight: 600; letter-spacing: -.005em; transition: transform var(--t-hover) var(--ease-out);
+}
+.game-move::before {
+  content: ""; position: absolute; inset: 4px; z-index: -1; border-radius: 18px; background: #110D0BB8; box-shadow: inset 0 0 0 1px #FFFFFF2E;
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: background-color var(--t-hover);
+}
+.game-move:focus-visible { outline-color: #FFCF8A; outline-offset: -2px; }
+.game-move:active { transform: scale(.97); }
+@media (hover: hover) { .game-move:hover::before { background: #33261DE0; } }
+@media (max-width: 760px) {
+  /* The text rolls over a picture that lingers. Not pinned: Safari takes a sticky picture for a bar and paints its colour behind the toolbar. */
+  .kiste-games { margin-inline: calc(var(--gutter) * -1); }
+  .kiste-game { overflow: clip; }
+  .game-art { aspect-ratio: auto; height: min(108vw, 58svh); }
+  .kiste-game > :not(.game-art) { position: relative; padding: 0 var(--gutter) 12px; background: var(--bg); }
+  .kiste-game > .eyebrow { margin-top: -22px; padding-top: 26px; border-radius: var(--r-panel) var(--r-panel) 0 0; }
+  .kiste-game > .kiste-chips { padding-bottom: 44px; }
+  .kiste-game h3 { font-size: 24px; }
+  .game-move { bottom: 30px; }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .game-art { animation: table-lingers linear both; animation-timeline: view(block var(--header-h) 0px); animation-range: exit 0% exit 100%; }
+  } }
+}
+@keyframes table-lingers { to { translate: 0 62%; } }
+@media (min-width: 761px) {
+  .kiste-games { --seam: clamp(14px, 2.4vw, 56px); --half: calc(100% - 50vw); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kiste-game { display: grid; align-content: start; gap: 12px; }
+  .kiste-game > :not(.game-art) { margin-right: var(--seam); }
+  .kiste-game > .eyebrow { margin-top: 14px; }
+  .kiste-game h3 { font-size: min(2.35vw, var(--wrap-max) * .0245); letter-spacing: -.035em; }
+  .kiste-game p:not(.eyebrow) { font-size: clamp(16px, .35vw + 11px, 21px); }
+  .kiste-chips { margin-top: 4px; font-size: clamp(13px, .3vw + 8.7px, 17px); }
+  .game-board > .kiste-chips { margin-bottom: clamp(56px, 7vw, 120px); }
+  .kiste-game:nth-child(3n + 1) .game-art { margin-left: var(--half); }
+  .kiste-game:nth-child(3n + 2) .game-art { margin-right: var(--half); }
+  .kiste-game:nth-child(3n + 2) > :not(.game-art) { margin-inline: var(--seam) 0; }
+  .game-move { right: clamp(8px, 1.4vw, 28px); bottom: clamp(8px, 1.4vw, 28px); font-size: clamp(13px, .3vw + 9.7px, 16px); }
+  @supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+    .kiste-game:not(.game-roll) > :not(.game-art) { animation: reveal-up linear backwards; animation-timeline: view(); animation-range: entry 10% entry 93%; }
+  } }
+  /* The stage: always wider than 1.73:1, there tables.js moves the camera and leaves the left side to the text. */
+  .kiste-games .game-roll { grid-column: 1 / -1; position: relative; display: block; height: max(430px, min(80svh, 48vw)); margin-bottom: clamp(56px, 7vw, 120px); background: rgb(var(--shade)); }
+  .game-roll .game-art { position: absolute; inset: 0 calc(50% - 50vw); margin: 0; aspect-ratio: auto; }
+  .game-roll .game-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(var(--shade) / .82), rgb(var(--shade) / .5) 24%, transparent 48%); pointer-events: none; }
+  .game-roll > :not(.game-art) { position: relative; z-index: 1; width: min(24em, 31vw, 49vw - max(var(--gutter), (100vw - var(--wrap-max)) / 2)); margin-inline: 0; pointer-events: none; }
+  .game-roll > .eyebrow { padding-top: min(11svh, 5vw); }
+  .game-roll > .eyebrow, .game-roll > .kiste-chips, .game-roll > p:not(.eyebrow) { color: var(--shade-text); }
+  .game-roll h3 { margin-block: 14px 20px; font-size: clamp(44px, 5.4vw, 140px); line-height: .98; letter-spacing: -.045em; color: var(--shade-ink); }
+  .game-roll > .kiste-chips { margin-top: 16px; }
+  .game-roll .kiste-chips li::after { color: inherit; }
+  .game-roll .game-move { right: max(var(--gutter), (100vw - var(--wrap-max)) / 2); bottom: clamp(20px, 3svh, 40px); }
+}
+@media (forced-colors: active) { .game-move::before { border: 1px solid; } }
+
+/* 5. Looks: the same board as a still life in each material. A triptych over the whole window: one wing is open, the others make room.
+   kiste.js moves --a, --b and --c between 0 and 1. The wings are only shifted and uncovered, so nothing on the page moves,
+   and its camera steps back as a wing gets narrow: every board stays whole. On upright screens the triptych lies on its side. */
+.kiste-looks {
+  --a: 1; --b: 0; --c: 0; --grow: .4; --span: max(660px, min(190vw, 86svh));
+  --anchor-x: .97; --anchor-y: .5; --room-x: .74; --room-y: .88; /* the place of the board in its wing, and how much of the wing it may fill */
+  --all: calc(3 + var(--grow) * (var(--a) + var(--b) + var(--c))); --most: calc(var(--span) * (1 + var(--grow)) / (3 + var(--grow)));
+  position: relative; height: var(--span); margin-inline: calc(50% - 50vw); overflow: clip;
+}
+.kiste-look {
+  --cut: calc((var(--most) - var(--span) * (1 + var(--grow) * var(--open)) / var(--all)) / 2); --at: calc(var(--span) * var(--before) / var(--all) - var(--cut));
+  --cut-x: 0px; --cut-y: var(--cut);
+  position: absolute; inset: 0 0 auto; height: var(--most); translate: 0 var(--at); clip-path: inset(calc(var(--cut) - .5px) 0); background: rgb(var(--shade));
+}
+.kiste-look:nth-child(1) { --open: var(--a); --before: 0; }
+.kiste-look:nth-child(2) { --open: var(--b); --before: calc(1 + var(--grow) * var(--a)); }
+.kiste-look:nth-child(3) { --open: var(--c); --before: calc(2 + var(--grow) * (var(--a) + var(--b))); }
+/* The board stands on a corner: the name takes the free corner above it, the text the one below. */
+.kiste-look > div { position: absolute; z-index: 1; inset: 18px auto 18px var(--gutter); display: flex; flex-direction: column; justify-content: space-between; width: min(36vw, 19em); pointer-events: none; }
+.kiste-look h3 { translate: 0 var(--cut); }
+.kiste-look p { translate: 0 calc(var(--cut) * -1); }
+@media (min-width: 600px) { .kiste-look > div { justify-content: flex-end; gap: 10px; } .kiste-look h3 { translate: 0 calc(var(--cut) * -1); } }
+.kiste-look h3 { display: flex; align-items: center; gap: .32em; font-size: clamp(28px, 7.6vw, 60px); line-height: 1; letter-spacing: -.045em; color: var(--shade-ink); }
+/* A lamp marks the look in use. */
+.js .kiste-look h3::after { content: ""; flex: none; width: 13px; height: 13px; border: 1.5px solid; border-radius: 50%; opacity: .55; }
+.js [aria-checked=true] + div h3::after { background: radial-gradient(circle, currentColor 0 3.2px, transparent 3.8px); opacity: 1; }
+.kiste-look p { font-size: clamp(14px, 1.9vw, 18px); line-height: 1.4; color: var(--shade-text); }
+.look-swatch { container-type: size; position: absolute; inset: 0; isolation: isolate; overflow: clip; padding: 0; border: 0; background: var(--stage); view-timeline: --look; }
+/* The ring lies on the picture; an outline would be painted below it. */
+.look-swatch:focus-visible { outline: none; }
+html:not([data-by-hand]) .look-swatch:focus-visible::before { content: ""; position: absolute; z-index: 1; inset: calc(var(--cut-y) + 9px) calc(var(--cut-x) + 9px); border: 3px solid var(--shade-ink); border-radius: 6px; }
+.look-swatch::after { content: ""; position: absolute; inset: -1px; background: linear-gradient(90deg, rgb(var(--shade) / .84) 16%, rgb(var(--shade) / .6) 34%, transparent 52%); pointer-events: none; }
+/* The real thing, painted by kiste-gl.js. */
+.look-swatch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+[data-lit] .look-board { display: none; }
+@media (min-width: 1101px), (min-width: 761px) and (orientation: landscape) {
+  .kiste-looks { --grow: .75; --span: 100vw; --anchor-x: .5; --anchor-y: .16; --room-x: .98; --room-y: .78; height: clamp(380px, 80svh, 1040px); }
+  .kiste-look { --cut-x: var(--cut); --cut-y: 0px; --pad: clamp(18px, 3vw, 72px); inset: 0 auto 0 0; width: var(--most); height: auto; translate: var(--at) 0; clip-path: inset(0 calc(var(--cut) - .5px)); }
+  .kiste-look > div { inset: auto auto clamp(18px, 4.4svh, 56px) var(--pad); display: block; width: calc(100vw / 3.75 - var(--pad) * 1.6); translate: var(--cut) 0; }
+  .kiste-look :is(h3, p) { translate: none; }
+  .kiste-look h3 { font-size: clamp(30px, 3.6vw, 92px); }
+  .kiste-look p { max-width: 23em; min-height: 4.2em; margin-top: 8px; font-size: clamp(14px, .4vw + 9.8px, 21px); }
+  /* The shade can end one row of pixels before the picture: there the ground of the wing shows. */
+  .look-swatch { background-size: 100% calc(100% - 2px); background-repeat: no-repeat; }
+  .look-swatch canvas { clip-path: inset(0 0 2px); }
+  .look-swatch::after { background: linear-gradient(transparent 48%, rgb(var(--shade) / .74) 74%, rgb(var(--shade) / .94)); }
+}
+@media (min-width: 761px) and (max-height: 600px) { .kiste-looks { --room-y: .62; --anchor-y: .1; } }
+/* Without kiste-gl.js. One unit is a tile's thickness. In this projection "down" on the screen is (-.5, .87) on the board.
+   It has the size of the open wing and is only scaled and moved from there; tan(atan2()) divides two lengths. */
 .look-board {
-  --d: calc(min(94cqh, 70cqw) / 70);
-  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3.4%; width: min(94cqh, 70cqw); aspect-ratio: 1; padding: 5.5%; border-radius: 12%;
-  translate: 0 -5%; background: var(--board); border: calc(var(--d) * .7) solid var(--rim);
+  --free-x: calc(100cqw - 2 * var(--cut-x)); --free-y: calc(100cqh - 2 * var(--cut-y)); --s: min(var(--room-x) * 100cqw / 1.42, var(--room-y) * 100cqh / 1.02); --d: calc(var(--s) / 70);
+  --now: min(var(--room-x) * var(--free-x) / 1.42, var(--room-y) * var(--free-y) / 1.02);
+  position: absolute; top: 0; left: 0; scale: tan(atan2(var(--now), var(--s)));
+  translate: calc(var(--cut-x) + var(--anchor-x) * (var(--free-x) - 1.4 * var(--now)) + .7 * var(--now) - .5 * var(--s)) calc(var(--cut-y) + var(--anchor-y) * (var(--free-y) - var(--now)) + .5 * (var(--now) - var(--s)));
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); gap: 3.4%; width: var(--s); aspect-ratio: 1; padding: 5.5%; border-radius: 12%;
+  background: var(--board); border: calc(var(--d) * .7) solid var(--rim); counter-reset: stone;
   transform: perspective(900px) rotateX(calc(50deg - var(--tilt-y, 0) * 7deg)) rotateY(calc(var(--tilt-x, 0) * 7deg)) rotateZ(-30deg);
   box-shadow: calc(var(--d) * -.5) calc(var(--d) * .87) var(--side), calc(var(--d) * -1) calc(var(--d) * 1.74) var(--side), calc(var(--d) * -1.5) calc(var(--d) * 2.6) var(--side),
     calc(var(--d) * -2) calc(var(--d) * 3.5) var(--side), calc(var(--d) * -2.5) calc(var(--d) * 4.3) var(--side), calc(var(--d) * -7) calc(var(--d) * 12) calc(var(--d) * 9) var(--ground);
 }
+.look-board i::before { counter-increment: stone; content: counter(stone); }
 .look-board i {
-  display: grid; place-items: center; border-radius: 17%; background: var(--tile); color: var(--digit);
-  font: var(--digit-weight, 700) 14cqh/1 var(--font-display); font-size: min(17cqh, 12cqw); letter-spacing: -.03em;
+  display: grid; place-items: center; border-radius: 17%; background: var(--tile); color: var(--digit); font: var(--digit-weight, 700) calc(var(--s) * .17)/1 var(--font-display); letter-spacing: -.03em;
   box-shadow: inset 0 0 0 calc(var(--d) * .22) var(--gloss), calc(var(--d) * -.4) calc(var(--d) * .7) var(--edge), calc(var(--d) * -.8) calc(var(--d) * 1.4) var(--edge),
     calc(var(--d) * -1.2) calc(var(--d) * 2.1) var(--edge), calc(var(--d) * -1.6) calc(var(--d) * 2.8) var(--edge), calc(var(--d) * -2.6) calc(var(--d) * 4.4) calc(var(--d) * 1.6) var(--drop);
   transition: translate 420ms var(--ease-out);
 }
 .look-classic {
-  --stage: radial-gradient(ellipse 75% 90% at 58% 12%, #8a6a3f, #35281a 46%, #100c09 86%); --light: radial-gradient(ellipse 50% 60% at 62% 0, rgb(255 226 170 / .2), transparent);
+  --stage: radial-gradient(ellipse 75% 90% at 58% 12%, #8a6a3f, #35281a 46%, #100c09 86%);
   --board: linear-gradient(200deg, #3c3b42, #0b0b0d 62%); --rim: #b8904f; --side: #17130f; --ground: rgb(0 0 0 / .75);
   --tile: linear-gradient(200deg, #fffdf5, #efe3c8 70%, #dfcfad); --edge: #a4854f; --gloss: rgb(255 255 255 / .7); --drop: rgb(0 0 0 / .6); --digit: #231f1a;
 }
 .look-acrylic {
-  --stage: linear-gradient(140deg, #35288f, #2459b8 48%, #17a3ae); --light: radial-gradient(ellipse 46% 60% at 24% 4%, rgb(255 255 255 / .34), transparent);
+  --stage: linear-gradient(140deg, #35288f, #2459b8 48%, #17a3ae);
   --board: linear-gradient(200deg, rgb(255 255 255 / .3), rgb(255 255 255 / .1)); --rim: rgb(255 255 255 / .5); --side: rgb(26 48 140 / .38); --ground: rgb(10 14 80 / .55);
   --tile: linear-gradient(200deg, rgb(255 255 255 / .86), rgb(214 240 255 / .5) 55%, rgb(255 255 255 / .66)); --edge: rgb(120 190 240 / .62); --gloss: rgb(255 255 255 / .95); --drop: rgb(12 24 110 / .5); --digit: #10133a;
 }
 .look-minimal {
-  --stage: linear-gradient(160deg, #fbf7ee, #e2d9c8); --light: linear-gradient(120deg, rgb(255 255 255 / .5), transparent 45%);
+  --stage: linear-gradient(160deg, #fbf7ee, #e2d9c8);
   --board: #e9e1d2; --rim: #f7f2e8; --side: #cfc4b0; --ground: rgb(84 62 32 / .28);
   --tile: #fffdf8; --edge: #ddd2be; --gloss: transparent; --drop: rgb(84 62 32 / .22); --digit: #c8430f; --digit-weight: 400;
 }
 .look-minimal i:first-child { background: #e2521c; color: #fff; --edge: #a93a10; }
 /* One move is always left: the 8 slides into the gap. */
 @media (hover: hover) { .kiste-look:hover .look-board i:last-child { translate: 111% 0; } }
-@media (min-width: 901px) {
-  .kiste-looks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .kiste-look { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 14px 14px 20px; }
-  .kiste-look > div { padding-inline: 6px; }
-  .look-swatch { width: 100%; height: auto; aspect-ratio: 16 / 11; }
-}
 @media (prefers-reduced-motion: no-preference) {
   .look-board { transition: transform .6s var(--ease-out); }
   @supports (animation-timeline: view()) {
@@ -137,133 +354,119 @@ html:not(.js) .kiste-play-bar .button { visibility: hidden; }
   }
 }
 @keyframes set-tile { from { opacity: 0; transform: translate(55%, -96%); } }
-@media (forced-colors: active) { .look-swatch { display: none; } .kiste-look { grid-template-columns: minmax(0, 1fr); } }
 
-/* 6. Promises and support */
-.kiste-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 0; padding: 0; list-style: none; border-radius: var(--r-panel); overflow: clip; border: 1px solid var(--rule); background: var(--rule); }
-.kiste-facts li { display: grid; align-content: start; gap: 4px; padding: 18px; background: var(--surface); }
-.kiste-facts strong { font: 600 18px/1.2 var(--font-display); letter-spacing: -.02em; }
-.kiste-facts span { font-size: 14px; line-height: 1.4; color: var(--muted); }
-.kiste-facts li:last-child { grid-column: 1 / -1; }
-@media (min-width: 901px) { .kiste-facts { grid-template-columns: repeat(5, minmax(0, 1fr)); } .kiste-facts li:last-child { grid-column: auto; } }
-.kiste-support { display: grid; gap: 28px; border-radius: 28px; padding: clamp(20px, 4vw, 48px); }
-.kiste-support-copy { display: grid; justify-items: start; gap: 16px; }
-.kiste-support-copy p { max-width: 30em; color: var(--muted); }
-.kiste-mail { white-space: normal; overflow-wrap: anywhere; }
-.kiste-specs { display: grid; gap: 0; margin: 0; }
-.kiste-specs > div { display: grid; gap: 2px; padding: 12px 0; border-bottom: 1px solid var(--rule); }
-.kiste-specs > div:last-child { border-bottom: 0; }
+/* A new look is a new print of the page. It opens as a circle from the place that was touched, like a new theme (core.css), and can be caught at any time. */
+html.look-vt * { view-transition-name: none !important; }
+html.look-vt::view-transition-group(root), html.look-vt::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.look-vt::view-transition-new(root) { animation: theme-reveal var(--vt-t) var(--ease-in-out) both; mix-blend-mode: normal; }
+
+/* 6. Support, and privacy at Wisperpfister: ruled rows without a box, the facts on one axis */
+.leaf {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px clamp(28px, 3.4vw, 64px); margin-top: clamp(56px, 7vw, 112px); padding-top: clamp(20px, 2vw, 32px);
+  border-top: 1px solid var(--rule-strong); overflow-wrap: break-word;
+}
+.leaf-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: start; align-content: start; gap: 14px; }
+.leaf-head h2 { font-size: clamp(30px, 4.2vw, 60px); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
+.leaf-head > p:not(.eyebrow) { max-width: 30em; font-size: clamp(16px, 1.2vw, 20px); line-height: 1.5; color: var(--muted); }
+.leaf > :is(ul, dl) > * { padding-block: clamp(14px, 1.3vw, 22px); border-top: 1px solid var(--rule); font-size: clamp(16px, 1.2vw, 20px); line-height: 1.5; color: var(--ink); }
+.leaf > :is(ul, dl) > :last-child { padding-bottom: 0; }
+.kiste-mail { display: inline-flex; align-items: center; min-height: 44px; font-size: clamp(17px, 1.75vw, 28px); font-weight: 600; letter-spacing: -.02em; overflow-wrap: anywhere; color: var(--ink); text-decoration-color: var(--accent-text); text-decoration-thickness: 2px; text-underline-offset: .28em; }
+@media (hover: hover) { .kiste-mail:hover { color: var(--accent-text); } }
+.kiste-specs { margin: 0; }
+.kiste-specs > div { display: grid; gap: 4px; }
 .kiste-specs dt { font-family: var(--font-mono); font-size: var(--fs-label); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.kiste-specs dd { margin: 0; color: var(--ink); }
-@media (min-width: 901px) { .kiste-support { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; } }
+.kiste-specs dd { margin: 0; }
+.leaf .kiste-specs dd a { display: inline-block; padding-block: 13px; margin-block: -13px; }
+@media (min-width: 901px) {
+  .leaf { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+  .leaf > :is(ul, dl) > :first-child { padding-top: 0; border-top: 0; }
+}
 
-/* 7. Privacy policy */
-.kiste-legal-intro { display: flex; align-items: center; gap: 16px; padding-block: 8px 24px; }
-.kiste-legal-intro .app-icon { width: 56px; height: 56px; }
-.kiste-legal-intro .eyebrow { margin-bottom: 8px; }
-.kiste-legal { max-width: 46rem; border-radius: 28px; padding: clamp(20px, 4vw, 48px); }
-.kiste-legal h2 { margin: 32px 0 8px; font-size: var(--fs-h3); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
+.leaf + .privacy-line { justify-content: flex-start; margin-block: clamp(28px, 3vw, 48px) 0; padding: 14px 0 0; border-top: 1px solid var(--rule-strong); text-align: left; }
+
+/* 7. The end: the tray of the app with everything back in its place, as wide as the window, and what the app does without at poster size.
+   Beside the tray the picture is dark (tables.js moves the camera), there the words stand on the axis of the rows above. */
+.kiste-end { position: relative; isolation: isolate; margin-top: clamp(56px, 7vw, 112px); background: rgb(var(--shade)); color: var(--shade-ink); }
+.kiste-end .game-art { aspect-ratio: auto; height: min(84vw, 56svh); background: none; }
+.kiste-end img { object-position: 50% 0; } /* the upright print hangs from its upper edge, like the live picture */
+.kiste-end > .wrap { position: relative; z-index: 1; margin-top: -14vw; padding-block: 8vw 72px; pointer-events: none; }
+.kiste-end > .wrap::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(50% - 50vw); background: linear-gradient(transparent, rgb(var(--shade)) 16vw); } /* on phones the words roll over the tray */
+.kiste-facts { margin: 0; padding: 0; list-style: none; }
+.kiste-facts li { display: grid; gap: 6px; padding-block: 16px 18px; border-top: 1px solid color-mix(in srgb, var(--shade-ink) 30%, transparent); }
+.kiste-facts strong { font: 600 clamp(40px, 12.6vw, 96px)/.96 var(--font-display); letter-spacing: -.055em; }
+.kiste-facts span { font-size: clamp(16px, 2.3vw, 18px); line-height: 1.45; color: var(--shade-text); }
+@media (min-width: 901px), (min-width: 641px) and (orientation: landscape) {
+  .kiste-end { display: grid; min-height: min(100svh - var(--header-h), 56vw); }
+  .kiste-end .game-art { position: absolute; inset: 0; height: auto; }
+  .kiste-end img { object-position: 50%; }
+  .kiste-end .game-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgb(var(--shade) / .88) 36%, rgb(var(--shade) / .62) 43%, transparent 56%); pointer-events: none; }
+  .kiste-end > .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 0 clamp(28px, 3.4vw, 64px); align-content: center; margin-top: 0; padding-block: clamp(28px, 3.6vw, 72px); }
+  .kiste-end > .wrap::before { display: none; }
+  .kiste-facts { grid-column: 2; }
+  .kiste-facts li { gap: 4px; padding-block: clamp(9px, 1vw, 20px) clamp(10px, 1.1vw, 22px); }
+  .kiste-facts li:first-child { border-top: 0; }
+  .kiste-facts strong { font-size: clamp(36px, min(4.5vw, var(--wrap-max) * .056), 110px); }
+  .kiste-facts span { font-size: clamp(15px, 1.15vw, 21px); }
+}
+/* A phone held sideways: tighter, so that the stage stays wide enough for its camera */
+@media (min-width: 641px) and (max-width: 900px) and (orientation: landscape) {
+  .kiste-end > .wrap { padding-block: 16px; }
+  .kiste-facts li { gap: 2px; padding-block: 6px 7px; }
+  .kiste-facts strong { font-size: 4.1vw; }
+  .kiste-facts span { font-size: 14px; }
+}
+/* What still moves up while it comes into view must not hold the page in its place: Safari would scroll after it. */
+.kiste-game > *, .kiste-facts li { overflow-anchor: none; }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  .kiste-facts li { animation: reveal-up linear backwards; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+} }
+/* Two links beside the note: the row wraps, as on the home page. */
+@media (max-width: 680px) {
+  .kiste-page .footer-row { display: flex; gap: 0 8px; }
+  .kiste-page .footer-row > span { width: 100%; }
+  .kiste-page .footer-note { margin-bottom: 6px; }
+}
+
+/* 8. Privacy policy */
+.kiste-legal { border-radius: var(--r-panel); padding: clamp(20px, 4vw, 48px); }
+.kiste-legal h2 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 .kiste-legal h2:first-of-type { margin-top: 20px; }
 .kiste-legal p { color: var(--muted); }
 .kiste-legal p + p { margin-top: 12px; }
 .kiste-legal .kiste-summary { color: var(--ink); font-size: var(--fs-lead); }
 .kiste-legal a:not([class]) { overflow-wrap: anywhere; }
+/* A ruled table: the headings hang in their own column as soon as there is room. */
+.kiste-legal { margin-bottom: 48px; }
+.kiste-legal h2 { margin: 28px 0 8px; padding-top: 28px; border-top: 1px solid var(--rule); }
+@media (min-width: 901px) {
+  .kiste-legal { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 9fr); }
+  .kiste-legal > p { grid-column: 2; max-width: 44rem; }
+  .kiste-legal > .fineprint { grid-column: 1 / -1; max-width: none; }
+  .kiste-legal h2 { grid-column: 1; margin-bottom: 0; padding-right: 40px; }
+  .kiste-legal h2 + p { max-width: none; margin-top: 28px; padding: 28px max(0px, 100% - 44rem) 0 0; border-top: 1px solid var(--rule); }
+}
 
 @media (forced-colors: active) {
-  .kiste-tile { forced-color-adjust: none; }
-  .kiste-board, .kiste-well { border: 2px solid CanvasText; }
+  .kiste-tile, .kiste-look, .kiste-end { forced-color-adjust: none; } /* pictures of real boards, with the text on them */
+  .kiste-board, .kiste-well::before { border: 2px solid CanvasText; }
+  .look-handle { display: none; }
+  .board-looks button, .kiste-shuffle { border: 1px solid ButtonText; }
+  .board-looks [aria-checked=true] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
 }
-@media print { .kiste-play-bar, .kiste-actions { display: none !important; } }
-
-/* Board skins change presentation only. Keep the same accessible puzzle. */
-.board-looks {display:flex;padding:3px;border-radius:14px;background:var(--surface-3)}
-html:not(.js) .board-looks {display:none}
-.board-looks button {min-height:44px;border:0;padding:0 clamp(10px,3vw,20px);border-radius:11px;font-size:14px;color:var(--muted);background:none}
-.board-looks [aria-pressed=true] {background:var(--surface);color:var(--ink);box-shadow:var(--shadow-press)}
-[data-style=acrylic] .kiste-board {background:linear-gradient(140deg,#272366,#2552a8 50%,#178697)}
-[data-style=acrylic] .kiste-well {background:#10256526;border-color:#fff5}
-[data-style=acrylic] .kiste-tile {background:linear-gradient(145deg,#fff9,#fff5);box-shadow:inset 0 1px 3px white,0 5px 14px #0d175566;color:#080d34}
-[data-style=minimal] .kiste-board {background:#eae3d7;box-shadow:inset 0 0 0 1px #d8d0c0}
-[data-style=minimal] .kiste-well {background:#ded5c4;border-color:transparent}
-[data-style=minimal] .kiste-tile {background:#fffdf6;color:#b5350f;font-weight:400;box-shadow:0 2px 4px #33110024;padding:0}
-[data-style=minimal] .kiste-tile:focus-visible {outline-color:#923312}
-@media(min-width:1101px){
-  .kiste-games {grid-template-columns:repeat(6,minmax(0,1fr))}
-  .kiste-game {grid-column:span 2}
-  .kiste-game:nth-last-child(2),.kiste-game:last-child:nth-child(odd){grid-column:span 3}
+/* On paper: the texts. Cards stay in one piece. */
+@media print {
+  .skip-link, .kiste-play, .kiste-foot .button, .game-art, .look-swatch { display: none; }
+  .kiste-page .reveal { animation: none; clip-path: none; }
+  .kiste-games, .kiste-look { display: block; }
+  .kiste-game, .kiste-look { margin-bottom: 16px; }
+  .kiste-page .kiste-section { padding-top: 36px; }
+  .kiste-games .kiste-game, .kiste-look, .kiste-end, .kiste-end > .wrap { display: block; height: auto; min-height: 0; margin-top: 0; padding-block: 0; background: none; break-inside: avoid; }
+  .kiste-end { --shade-ink: var(--ink); --shade-text: var(--muted); }
+  .kiste-facts strong { font-size: var(--fs-h3); }
+  .kiste-games, .kiste-looks { height: auto; margin: 0; overflow: visible; }
+  .kiste-page .kiste-look, .kiste-look > div { position: static; width: auto; height: auto; translate: none; clip-path: none; }
+  .kiste-page .kiste-games .kiste-game > *, .kiste-page .kiste-games li, .kiste-page .kiste-look :is(h3, p) { width: auto; min-height: 0; margin: 0; padding: 0; color: var(--ink); translate: none; }
+  .kiste-page :is(.kiste-game, .kiste-look) h3 { font-size: var(--fs-h3); line-height: 1.3; letter-spacing: -.02em; }
+  .kiste-page .kiste-legal { break-inside: auto; }
+  .kiste-page h2 { break-after: avoid; }
 }
-
-/* The board casts light in the selected material's own colour. */
-.kiste-page .tool-main {overflow-x:clip}
-.kiste-play {position:relative;isolation:isolate;--halo:#ef9d30}
-.kiste-play[data-style=acrylic] {--halo:#21b8f1}
-.kiste-play[data-style=minimal] {--halo:#ff724f}
-.kiste-play::before {
-  content:"";position:absolute;z-index:-1;width:min(138%,100vw);aspect-ratio:1;top:0;left:50%;translate:-50% -14%;
-  pointer-events:none;border-radius:50%;color:var(--halo);
-  background:repeating-radial-gradient(closest-side,transparent 0 83%,currentColor 83.2% 83.4%,transparent 83.6% 88%),
-    radial-gradient(closest-side,currentColor 38%,transparent 95%);opacity:.42;
-}
-.kiste-play[data-solved]::before {animation:win-light .95s ease-out}
-@keyframes win-light {30%{scale:1.13;opacity:.85}}
-
-/* Miniature still lifes. Each piece moves at its own depth. */
-.game-art {
-  display:grid;place-items:center;isolation:isolate;overflow:hidden;position:relative;
-  height:clamp(148px,14vw,192px);border-radius:16px;perspective:480px;margin-bottom:8px;
-  background:radial-gradient(ellipse at 45% 20%,var(--felt,#448878),#081826);
-}
-.game-art::before{
-  content:"";position:absolute;inset:-100%;z-index:-1;
-  background:conic-gradient(#fff1 25%,#0002 0 50%,#fff1 0 75%,#0002 0) center/80px 80px;
-  transform:rotateX(56deg) rotateZ(21deg);
-}
-.game-art i {
-  --depth:1;--face:#fff3cf;--edge:#bd8556;
-  grid-area:1/1;position:relative;display:grid;place-items:center;height:44%;aspect-ratio:1;
-  border-radius:21%;font:700 36px/1 var(--font-display);color:#27172c;
-  background:linear-gradient(135deg,white,var(--face) 24%,var(--edge) 170%);
-  box-shadow:inset 0 2px 3px #fff8,0 6px var(--edge),0 14px 15px #0007;
-}
-.game-art i:first-child {--depth:-.75;translate:-108% 14%;rotate:-18deg}
-.game-art i:nth-child(2) {--depth:-.52;translate:104% -24%;rotate:20deg}
-.game-art i:last-child {rotate:9deg;scale:1.25}
-.game-board .game-art i {border-radius:50%;rotate:x 45deg}
-.game-board i::before {content:"";width:72%;height:72%;border-radius:50%;box-shadow:inset 0 3px 5px #0004,0 2px #fff8}
-.game-board i:last-child,.game-roll i:last-child {--face:#ff6042;--edge:#8b1d20;color:white}
-.game-chess {--felt:#9378b6}
-.game-chess i {
-  height:54%;width:min(19%,76px);border-radius:0;box-shadow:none;background:none;
-}
-.game-chess i::before {content:"";position:absolute;top:3%;width:53%;height:32%;border-radius:50%;background:radial-gradient(ellipse at 35% 22%,white,#ffeac5 35%,#ad7452 72%,#fff1cc)}
-.game-chess i:nth-child(-n+2)::after{content:"";position:absolute;inset:33% 6% 0;background:linear-gradient(90deg,#765345,#fff7dc 24%,#b8794e 85%,#ffead7);clip-path:polygon(23% 0,77% 0,77% 12%,62% 15%,70% 58%,91% 75%,91% 82%,100% 87%,100% 100%,0 100%,0 87%,9% 82%,9% 75%,30% 58%,38% 15%,23% 12%)}
-.game-chess i:last-child {rotate:-7deg;clip-path:polygon(8% 0,26% 0,26% 11%,42% 11%,42% 0,58% 0,58% 11%,74% 11%,74% 0,92% 0,92% 24%,76% 32%,70% 36%,76% 74%,90% 80%,90% 86%,100% 91%,100% 100%,0 100%,0 91%,10% 86%,10% 80%,24% 74%,30% 36%,24% 32%,8% 24%);background:linear-gradient(90deg,#130f20,#645c75 19%,#29273c 34%,#0c0b14 80%,#89799e)}
-.game-chess i:last-child::before {inset:25% 0 auto;width:100%;height:55%;border-radius:0;background:none;border-block:3px solid #efc786}
-.game-roll {--felt:#9c3b2a}
-.game-roll i::before {content:"";width:15%;aspect-ratio:1;border-radius:50%;background:currentColor;box-shadow:-16px -16px,16px 16px}
-.game-roll i:nth-child(2)::before {box-shadow:none}
-.game-roll i:last-child::before {box-shadow:-16px -16px,16px 16px,16px -16px,-16px 16px}
-.game-pool {--felt:#00747b}
-.game-pool::before {background:linear-gradient(90deg,transparent 49.8%,#ffffff55 50% 50.2%,transparent 50.4%)}
-.game-pool i {--face:#e75027;border-radius:50%;box-shadow:0 15px 15px #0009;background:radial-gradient(ellipse at 33% 18%,#fffc,transparent 20%),radial-gradient(ellipse at 42% 27%,var(--face) 18%,#0009 72%,#fff4),var(--face)}
-.game-pool i:nth-child(2){--face:#3653e5}
-.game-pool i:last-child{--face:#242434;rotate:24deg}
-.game-pool i::before {content:"3";border-radius:50%;width:46%;aspect-ratio:1;background:ivory;display:grid;place-items:center;font-size:22px}
-.game-pool i:nth-child(2)::before {content:"2"}
-.game-pool i:last-child::before {content:"8"}
-.game-party {--felt:#b65a92}
-.game-party i:first-child::before {content:"13"}
-.game-party i:nth-child(2)::before {content:"15"}
-.game-party i:last-child::before {content:"14"}
-@media(prefers-reduced-motion:no-preference){
-  .game-art i{
-    transform:translate3d(calc(var(--tilt-x,0) * var(--depth) * 18px),calc(var(--tilt-y,0) * var(--depth) * 18px),0) rotateZ(calc(var(--tilt-x,0) * var(--depth) * 24deg));
-    transition:transform .6s var(--ease-out);
-  }
-  @supports (animation-timeline:view()) {
-    .game-art {view-timeline:--pieces}
-    .game-art i{animation:place-piece linear backwards;animation-timeline:--pieces;animation-range:entry 0% entry 98%}
-  }
-}
-@keyframes place-piece{from{opacity:0;transform:translateY(-75%) rotate(-28deg)}}
-@media print, (forced-colors:active){.game-art,.kiste-play::before{display:none}}

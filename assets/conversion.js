@@ -35,10 +35,30 @@
   }
   function output() {
     if (selected === 'json') {
-      const items = rows.map(row => ({ name: row.name, login: { username: row.username, uris: [{ uri: row.url }] } }));
-      return '{"items":[\n' + items.map(item => '  ' + JSON.stringify(item)).join(',\n') + '\n]}';
+      const items = rows.map(row => [` {"name": "${row.name}",`, '  "login": {', `   "username": "${row.username}",`, '   "uris": [{', `    "uri": "${row.url}"`, '   }]}}'].join('\n'));
+      return '{"items": [\n' + items.join(',\n') + '\n]}';
     }
     return 'name,url,username\n' + rows.map(row => [row.name, row.url, row.username].join(',')).join('\n');
+  }
+  // One element per line, so that the output can be printed line by line, in the same time for either format.
+  function print() {
+    const lines = output().split('\n');
+    example.style.setProperty('--beat', `${330 / lines.length}ms`);
+    example.replaceChildren(...lines.flatMap((text, index) => {
+      const line = document.createElement('span');
+      line.className = 'code-line'; line.style.setProperty('--line', index);
+      line.append(...text.match(/[^,]+,?/g).flatMap(part => [part, document.createElement('wbr')]));
+      return index ? ['\n', line] : [line];
+    }));
+  }
+  // The way every value travels: from its line in the export, which lies beside or above the target.
+  function route() {
+    const starts = demo.querySelectorAll('.conversion-source b');
+    demo.querySelectorAll('.conversion-field-value').forEach((value, index) => {
+      const start = starts[index], inset = parseFloat(getComputedStyle(value).paddingLeft);
+      value.style.setProperty('--dx', `${start.offsetLeft - value.offsetLeft - inset}px`);
+      value.style.setProperty('--dy', `${start.offsetTop + start.offsetHeight / 2 - value.offsetTop - value.offsetHeight / 2}px`);
+    });
   }
   function stage(name, announce = true) {
     demo.dataset.conversionStage = name;
@@ -49,18 +69,20 @@
       else step.removeAttribute('aria-current');
     });
     const messages = EN ? {
-      export: '1 / Export · loading two made-up entries.',
-      mapping: '2 / Map · title, address and login become target fields.',
-      output: `3 / Output · two sample records as ${selected === 'json' ? 'Bitwarden JSON' : 'CSV'}.`,
+      export: 'Loading two made-up entries.',
+      mapping: 'Title, address and login become target fields.',
+      output: `Two sample records as ${selected === 'json' ? 'Bitwarden JSON' : 'CSV'}.`,
     } : {
-      export: '1 / Export · zwei erfundene Einträge laden.',
-      mapping: '2 / Zuordnen · Titel, Adresse und Anmeldung werden Zielfelder.',
-      output: `3 / Ausgabe · zwei Beispieldatensätze als ${selected === 'json' ? 'Bitwarden JSON' : 'CSV'}.`,
+      export: 'Zwei erfundene Einträge laden.',
+      mapping: 'Titel, Adresse und Anmeldung werden Zielfelder.',
+      output: `Zwei Beispieldatensätze als ${selected === 'json' ? 'Bitwarden JSON' : 'CSV'}.`,
     };
     pending.textContent = name === 'export' ? (EN ? 'Loading sample export …' : 'Beispiel-Export laden …') : (EN ? 'Mapping fields …' : 'Felder neu zuordnen …');
     example.setAttribute('aria-hidden', String(name !== 'output'));
     // Initial paint must not generate a live-region announcement.
     if (announce || document.hidden) status.textContent = messages[name];
+    // The key rack next to it (tables.js) moves its keys along with the fields.
+    if (playing) demo.dispatchEvent(new CustomEvent('conversionstage', { bubbles: true, detail: name }));
   }
   function complete(announce = true) {
     playing = false;
@@ -69,10 +91,9 @@
     stage('output', announce);
   }
   function play() {
-    cancel();
-    example.textContent = output();
+    cancel(); print();
     if (reduced.matches || document.hidden) { complete(); return; }
-    playing = true;
+    route(); playing = true;
     demo.dataset.conversionPlaying = 'true';
     run.textContent = EN ? 'Restart' : 'Neu starten';
     stage('export');
@@ -89,9 +110,8 @@
     demo.querySelectorAll('[data-conversion-key]').forEach(key => {
       key.textContent = key.dataset.conversionKey === 'url' && name === 'json' ? 'uri' : key.dataset.conversionKey;
     });
-    example.textContent = output();
     if (restart) { play(); return; }
-    complete();
+    print(); complete();
     if (!reduced.matches) {
       format.classList.add('is-flipping');
       later(() => format.classList.remove('is-flipping'), 500);
@@ -115,6 +135,5 @@
     if (document.hidden) { cancel(); complete(false); }
   });
   format.addEventListener('animationend', () => format.classList.remove('is-flipping'));
-  example.textContent = output();
   complete(false);
 })();

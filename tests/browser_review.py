@@ -32,7 +32,9 @@ RESIZE_SETTLED = '''async ({width, height}) => {
   throw new Error('Viewport layout did not settle within 2 seconds');
 }'''
 BENCH_EVENTS = "window.__bench = []; addEventListener('benchselect', event => __bench.push(event.detail), true);"
-# Focusable elements must never sit inside aria-hidden or role=img (tabindex=-1 labels in .scene are the documented exception).
+# The number on the page behind the glass, read from its drums, and what the bar says next to it.
+FIGURE = "[...document.querySelectorAll('.lab-figure.on')].map(line => [...line.children].map(drum => drum.firstElementChild.textContent).join('')).join(' ')"
+# Focusable elements must never sit inside aria-hidden or role=img.
 HIDDEN_FOCUSABLES = '''() => [...document.querySelectorAll('a[href], button, input, select, textarea, summary, [tabindex]')]
   .filter(el => el.tabIndex >= 0 && !el.disabled && el.closest('[aria-hidden="true"], [role="img"]'))
   .map(el => el.id || el.className || el.tagName)'''
@@ -51,10 +53,12 @@ BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-d
   .filter(id => !document.getElementById(id))'''
 # Cache versions differ per file: only a changed asset gets a new one.
 ASSET_VERSIONS = {
-    **dict.fromkeys(('flight.js', 'weather.js', 'hero-gl.js'), 'flug-3'),
-    **dict.fromkeys(('baseline.css', 'baseline.js', 'finder.js'), 'flug-5'),
-    **dict.fromkeys(('conversion.css', 'conversion.js', 'core.css', 'grades.css', 'grades.js', 'home.css', 'kiste.css',
-                     'motion.js', 'panorama.js', 'sleep.js', 'wisper.css'), 'flug-7'),
+    **dict.fromkeys(('alps.js', 'baseline.css', 'baseline.js', 'conversion.css', 'conversion.js', 'core.css',
+                     'finder.js', 'flight.js', 'grades.css', 'grades.js', 'hero-demo.css', 'hero-demo.js',
+                     'hero-gl.js', 'home.css', 'kiste-gl.js', 'kiste.css', 'kiste.js', 'lost.js', 'motion.js',
+                     'panorama.js', 'silk.js', 'sleep.css', 'sleep.js', 'tables.js', 'theme.js', 'tickets.js',
+                     'tool-math.js', 'tool-storage.js', 'transitions.js', 'vista.js', 'weather.js', 'wisper.css',
+                     'wisper.js', 'workbench.js'), 'flug-8'),
 }
 
 
@@ -64,9 +68,6 @@ def versioned_asset(url):
 
 
 ASSET_URLS = "[...document.querySelectorAll('link[rel=stylesheet], script[src]')].map(el => el.getAttribute('href') || el.getAttribute('src'))"
-# The live result of each page; decorative count-ups must refuse it (spec §4.5: result numbers never tween).
-LIVE_RESULT = {'home': '#hero-title', 'home-fallback': '#hero-title', 'grade': '#average', 'sleep': '#sleepResultTime', 'wisper': '[data-wisper-status]', 'kiste': '#kiste-title', 'privacy': 'h1', 'wisper-privacy': 'h1',
-               'en-home': '#hero-title', 'en-wisper': '[data-wisper-status]', 'en-kiste': '#kiste-title'}
 # Touch targets on phones: at least 44px high; icon-only controls also 44px wide.
 SMALL_TARGETS = '''() => {
   const icon = '.icon-button, .theme-toggle, .brand, [data-scene-link], .dial-handle';
@@ -76,10 +77,25 @@ SMALL_TARGETS = '''() => {
     .filter(el => { const r = el.getBoundingClientRect(); return r.height < 43.5 || (el.matches(icon) && r.width < 43.5); })
     .map(el => { const r = el.getBoundingClientRect(); return `${el.id || el.className || el.tagName} ${Math.round(r.width)}x${Math.round(r.height)}`; });
 }'''
+# Header and footer links: 44px in both directions, nothing over them, and the whole header inside the window without overlaps.
+NARROW_LINKS = '''() => {
+  const seen = el => el.checkVisibility() && el.getBoundingClientRect().width > 0, name = el => el.textContent.trim() || el.getAttribute('aria-label');
+  const row = [...document.querySelectorAll('.site-header a, .site-header button')].filter(seen).map(el => [name(el), el.getBoundingClientRect()]).sort((a, b) => a[1].left - b[1].left);
+  const out = row.filter(([, r], i) => r.left < 0 || r.right > innerWidth || i && row[i - 1][1].right > r.left + .6).map(([text]) => `${text} has no room`);
+  for (const el of [...document.querySelectorAll('.main-nav a, .find-trigger, .footer-row a')].filter(seen)) {
+    el.scrollIntoView({block: 'center', behavior: 'instant'});
+    const r = el.getBoundingClientRect(), free = [r.top + 1, r.bottom - 1].every(y => el.contains(document.elementFromPoint(r.left + r.width / 2, y)));
+    if (r.width < 43.9 || r.height < 43.9 || !free) out.push(`${name(el)} ${Math.round(r.width)}x${Math.round(r.height)}${free ? '' : ' covered'}`);
+  }
+  return out;
+}'''
 # A clip-path cuts into its element unless it is 'none' or an inset() with no positive edge (inset(-120px) only widens the box).
 BITES = "const bites = clip => clip !== 'none' && !(/^inset\\(/.test(clip) && clip.slice(6, -1).split(/\\s+round\\s+/)[0].trim().split(/\\s+/).every(v => parseFloat(v) <= 0));"
 # Hero text that must never look half-drawn once the load has settled (spec §5.3).
-HERO_TEXT = '.hero .eyebrow, .hero h1 .line > span, .hero-description, .hero-actions > *, .hero-note, .scene-hud > span, .scene-note, .scene-switches button'
+# How far below the first screen the tools start. The flight adds scroll distance, not distance on the page.
+FIRST_CARD = """(() => { const hero = document.querySelector('.hero'), flight = hero.offsetHeight - hero.querySelector('.deck').offsetHeight;
+  return document.querySelector('.tool-card').getBoundingClientRect().top + scrollY - flight - innerHeight; })()"""
+HERO_TEXT = '.hero .eyebrow, .hero h1 .line > span, .hero-description, .hero-actions > *, .hero-note, .scene-note, .scene-switches button, .lab-bar :is(label, output, [data-scene-link])'
 # Visible elements that are cut: a clip-path biting into the box, a clipping ancestor it pokes out of, or opacity below 1 on it or an ancestor.
 CUT_TEXT = '''selector => { ''' + BITES + '''
   return [...document.querySelectorAll(selector)].filter(el => el.getClientRects().length).flatMap(el => {
@@ -96,13 +112,13 @@ CUT_TEXT = '''selector => { ''' + BITES + '''
     return out; }); }'''
 # The load choreography frozen at the given times: lead, CTAs and note may move, but no clip-path may slice them.
 FROZEN_LOAD = '''times => { ''' + BITES + '''
-  const els = [...document.querySelectorAll('.hero-description, .hero-actions > *, .hero-note')], sliced = [];
+  const els = [...document.querySelectorAll('.hero-description, .hero-actions > *, .hero-note')].filter(el => el.getClientRects().length), sliced = [];
   const animated = els.filter(el => el.getAnimations().some(a => a.timeline === document.timeline)).length;
   for (const t of times) {
     document.getAnimations().filter(a => a.timeline === document.timeline).forEach(a => { a.pause(); a.currentTime = t; });
     for (const el of els) if (bites(getComputedStyle(el).clipPath)) sliced.push(`${el.textContent.trim().slice(0, 20)} at ${t} ms: ${getComputedStyle(el).clipPath}`);
   }
-  return {animated, sliced}; }'''
+  return {shown: els.length, animated, sliced}; }'''
 # The focused element after a Tab press: visible (or its label is), at least 8x8 px and scrolled into view. null/'again' end the walk.
 TAB_STOP = '''async () => {
   const el = document.activeElement;
@@ -144,6 +160,7 @@ CSS_CHECK = '''items => {
   for (const [kind, file, line, a, b] of items) {
     const at = `${file}:${line}`;
     if (kind === 'junk') bad.push(`${at} unparsable text "${a.slice(0, 60)}"`);
+    else if (kind === 'property') { if (!parses(`${a}{${b}}`)) bad.push(`${at} rejected ${a}{${b}}`); }
     else if (kind === 'decl' && !a.startsWith('--')) {
       const value = resolve(b.replace(/\\s*!important$/i, ''));
       if (value === null) { skipped++; continue; }
@@ -169,11 +186,14 @@ CSS_ALLOWED = re.compile(r'^\S+ (unknown property (hanging-punctuation|-webkit-b
 def css_items(text):
     """Every at-rule prelude, style-rule selector and declaration of a stylesheet as (kind, line, a, b); comments are stripped."""
     items, stack, buf, start, line, i = [], [], [], None, 1, 0
+    descriptors = []
     def flush():
         raw = ''.join(buf).strip(); buf.clear()
         top = stack[-1] if stack else '@'
         if not raw or top.startswith('@view-transition'):
             return  # descriptors, not declarations
+        if top.startswith('@property'):
+            return descriptors.append(raw)  # one wrong descriptor and Chromium drops the rule: they are checked together
         if top.startswith('@') and not top.startswith('@frame'):
             items.append(('at' if raw.startswith('@') else 'junk', start or line, raw, ''))  # statements (or stray text) outside a rule
         elif ':' in raw:
@@ -211,8 +231,9 @@ def css_items(text):
         elif c in ';}':
             flush(); start = None
             if c == '}':
-                if stack: stack.pop()
-                else: items.append(('junk', line, '}', ''))
+                if not stack: items.append(('junk', line, '}', ''))
+                elif stack.pop().startswith('@property'):
+                    items[-1] = ('property', *items[-1][1:3], ';'.join(descriptors)); descriptors.clear()
         else:
             if start is None and not c.isspace(): start = line
             if c == '\n': line += 1
@@ -319,7 +340,7 @@ def run(review):
     p.locator('[data-select="sleep"]').click()
     r.check(p.locator('[data-workbench]').get_attribute('data-selection') == 'sleep', 'Hero sleep selection')
     r.check(p.locator('[data-scene-link]').get_attribute('href') == './sleepcalculator/', 'Hero links to sleep route')
-    r.check(p.locator('[data-hud-channel]').text_content() == 'CH 02 · SCHLAF' and p.locator('[data-hud-data]').text_content() == '22:50 → 07:00 · 8 h', 'Hero HUD follows the selection')
+    r.check(p.evaluate(FIGURE) == '22:50' and r.text('[data-demo-note=sleep]') == 'Beispiel: 22:50 ins Bett, 10 min Einschlafen, 8 h Schlaf bis 07:00.', f'Number and caption follow the selection: {p.evaluate(FIGURE)}')
     r.check(p.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', 'Glass object mirrors the selected form')
     p.locator('[data-select="sleep"]').press('ArrowRight')
     r.check(p.locator('[data-select="code"]').get_attribute('aria-pressed') == 'true', 'Hero arrow-key selection')
@@ -336,7 +357,7 @@ def run(review):
     p = r.open('sechserrechner/')
     r.check(p.locator('html').get_attribute('data-theme') == 'light', 'Theme state retained across pages')
     p.locator('[data-theme-toggle]').click()
-    r.check(r.text('#average') == '-.--' and p.locator('#average').get_attribute('data-state') == 'empty', 'Empty grades have no fake result')
+    r.check(r.text('#average') == '–' and p.locator('#average').get_attribute('data-state') == 'empty', 'Empty grades have no fake result')
     p.locator('.grade-grade').nth(0).fill('4,5'); p.locator('.grade-grade').nth(1).fill('6'); p.locator('.grade-weight').nth(1).fill('2')
     r.check(r.text('#average') == '5.50', 'Weighted grades accept decimal comma')
     p.locator('#targetAverage').fill('5.50')
@@ -349,10 +370,10 @@ def run(review):
     p.locator('#scenarioGrade').fill('6')
     r.check(r.text('#scenarioResult') == '5.63', 'Scenario changes weighted result')
     p.locator('#scenarioGrade').fill('5.25')
-    r.check(r.text('#scenarioResult') == '-.--', 'Scenario rejects a value outside the selected grade steps')
+    r.check(r.text('#scenarioResult') == '–', 'Scenario rejects a value outside the selected grade steps')
     p.locator('#scenarioGrade').fill('5.5')
     p.locator('.grade-grade').nth(0).fill('7')
-    r.check(r.text('#average') == '-.--' and p.locator('.grade-grade').nth(0).get_attribute('aria-invalid') == 'true', 'Invalid grade clears stale result')
+    r.check(r.text('#average') == '–' and p.locator('.grade-grade').nth(0).get_attribute('aria-invalid') == 'true', 'Invalid grade clears stale result')
     p = r.open('sechserrechner/')
     r.check(p.locator('.grade-grade').nth(0).input_value() == '7', 'Unfinished/invalid local draft survives reopening')
     p.locator('.grade-grade').nth(0).fill('4.5')
@@ -387,9 +408,9 @@ def run(review):
     p.locator('#saveGrades').uncheck()
     r.check(p.evaluate("localStorage.getItem('misterpfister-grades-v2')") is None, 'Turning off saving removes grade data')
     p = r.open('sechserrechner/')
-    r.check(r.text('#average') == '-.--' and not p.locator('#saveGrades').is_checked(), 'Saving opt-out persists without retaining grades')
+    r.check(r.text('#average') == '–' and not p.locator('#saveGrades').is_checked(), 'Saving opt-out persists without retaining grades')
     p.locator('#pointsEarned').fill('30'); r.check(r.text('#pointsResult') == '3.50', 'Points conversion reacts immediately')
-    p.locator('#pointsEarned').fill('61'); r.check(r.text('#pointsResult') == '-.--', 'Points outside maximum rejected')
+    p.locator('#pointsEarned').fill('61'); r.check(r.text('#pointsResult') == '–', 'Points outside maximum rejected')
     flags = "['pointsEarned', 'pointsMax', 'pointsMinGrade', 'pointsMaxGrade'].map(id => document.getElementById(id).getAttribute('aria-invalid'))"
     r.check(p.evaluate(flags) == ['true', 'false', 'false', 'false'] and r.text('#pointsError') == 'Erreichte Punkte: 0 bis 60.', f'Only the wrong points field is marked and named: {p.evaluate(flags)} {r.text("#pointsError")!r}')
     r.check(r.text('#pointsNeeded') == '36 von 60', 'Needed points stay independent of the points earned')
@@ -400,7 +421,7 @@ def run(review):
     r.check(r.text('#sleepResultTime') == '22:50' and p.locator('#sleepLatency').input_value() == '10', 'Sleep initial result with 10 minutes to fall asleep')
     p.locator('#anchorTime').fill('06:45'); r.check(r.text('#sleepResultTime') == '22:35', 'Wake time updates immediately')
     invalid = lambda: p.locator('#anchorTime').get_attribute('aria-invalid') == 'true'
-    for typed, expected in [('7:00', '22:50'), ('7.00', '22:50'), ('7,30', '23:20'), ('700', '22:50'), ('7', '22:50'), ('24:00', '—:—'), ('7:7', '—:—'), ('99', '—:—')]:
+    for typed, expected in [('7:00', '22:50'), ('7.00', '22:50'), ('7,30', '23:20'), ('700', '22:50'), ('7', '22:50'), ('24:00', '15:50'), ('24:30', '—:—'), ('7:7', '—:—'), ('99', '—:—')]:
         p.locator('#anchorTime').fill(typed)
         r.check(r.text('#sleepResultTime') == expected and invalid() == (expected == '—:—'), f'Lenient 24-hour input: {typed} -> {expected}')
     # A half-typed time that can still become one waits while typing: no error flash, no re-render, no save. Leaving the field decides.
@@ -446,10 +467,10 @@ def run(review):
     p.locator('#saveSleep').uncheck(); r.check(p.evaluate("localStorage.getItem('misterpfister-sleep-v2')") is None, 'Sleep opt-out removes stored data')
     p = r.open('sleepcalculator/', blocked=True)
     p.locator('#anchorTime').fill('06:45')
-    r.check(r.text('#sleepResultTime') == '22:35' and 'nicht lesbar' in r.text('#sleepSaveStatus'), 'Sleep still works when Storage is blocked')
+    r.check(r.text('#sleepResultTime') == '22:35' and 'nicht möglich' in r.text('#sleepSaveStatus') and 'nicht möglich' in r.text('#saveFault'), 'Sleep still works when Storage is blocked')
     p = r.open('sechserrechner/', blocked=True)
     p.locator('#loadExample').click()
-    r.check(r.text('#average') == '5.25' and 'nicht lesbar' in r.text('#saveStatus'), 'Grades still work when Storage is blocked')
+    r.check(r.text('#average') == '5.25' and 'nicht möglich' in r.text('#saveStatus') and 'nicht möglich' in r.text('#saveFault'), 'Grades still work when Storage is blocked')
     extended(r)
     workflow(r)
     hero(r)
@@ -458,7 +479,7 @@ def run(review):
     static_fallbacks(r)
     hero_load(r)
     home_layout(r)
-    card_counts(r)
+    card_numbers(r)
     wisper_page(r)
     reveals(r)
     kiste(r)
@@ -481,13 +502,13 @@ def run(review):
             r.check(p.evaluate("""!performance.getEntriesByType('resource').some(e => /hero-gl|workbench/.test(e.name))"""),
                     f'No home scripts on the tool page: {name}')
             if name in ('wisper', 'en-wisper'):
-                r.check(p.evaluate("""document.querySelectorAll('canvas').length === 1 &&
-                        !!document.querySelector('.sound-silk canvas')?.getContext('2d')"""),
-                        f'Only the 2D voice illustration is loaded: {name}')
+                r.check(p.evaluate("""(() => { const all = [...document.querySelectorAll('canvas')], silk = all.filter(el => el.closest('.sound-silk'));
+                        return silk.length === 1 && silk[0].width > 0 && ['gl', 'flat'].includes(silk[0].parentElement.dataset.silk) &&
+                          all.every(el => el.closest('.sound-silk, .keycap, .platform-icon')); })()"""),
+                        f'Only the voice illustration and the keycaps are drawn: {name}')
             else:
-                r.check(p.locator('canvas').count() == 0, f'No canvas on the tool page: {name}')
-        live, shown = LIVE_RESULT[name], r.text(LIVE_RESULT[name])
-        r.check(p.evaluate(f"Motion.countUp(document.querySelector('{live}'), {{to: 9}})") is False and r.text(live) == shown, f'Decorative count-up refuses the live result: {name}')
+                r.check(p.evaluate("[...document.querySelectorAll('canvas')].every(c => c.closest('[data-table], .kiste-stage, .look-swatch'))"),
+                        f'No canvas on the tool page but the tables and boards of Spielchischte: {name}')
         for motion in ['reduce', 'no-preference']:
             p.emulate_media(reduced_motion=motion)
             for theme in ['dark', 'light']:
@@ -507,14 +528,14 @@ def run(review):
                     if name == 'home' and width in [320, 375, 402]:
                         r.check(p.locator('.main-nav a:not(.lang-link)').evaluate_all('els => els.length === 3 && els.every(el => el.checkVisibility())'), f'All three home links stay in the phone header: {width}')
                         r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, f'Direct links before 400px: {width}')
-                        r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, f'Panorama keeps the first tool card within 950px: {width}')
+                        r.check(0 < p.evaluate(FIRST_CARD) < 100, f'Tool cards start right below the first screen: {width}')
                         band = p.locator('.hero-visual').bounding_box()
-                        r.check(p.locator('.glass-stage').is_visible() and band and width * .58 <= band['height'] <= width * .66, f'Phone stage leaves room to rotate the specimen next to its dock: {width}')
+                        r.check(p.locator('.glass-stage').is_visible() and band and abs(band['height'] - min(width * .98, viewport['height'] * .52)) < 1 and band['width'] >= width - 1, f'Phone stage leaves room to rotate the specimen from edge to edge: {width} {band}')
                     if width == 402:
                         if name == 'home':
                             r.check(p.locator('.hero-actions').bounding_box()['y'] < 400, 'Direct links before 400px')
-                            r.check(p.locator('.scene').is_hidden() and p.locator('.scene-dock').is_visible(), 'Phones replace spatial cards with an accessible specimen dock')
-                            r.check(p.locator('.tool-card').first.bounding_box()['y'] < 950, 'Panorama keeps the first tool card within 950px')
+                            tops = p.locator('.lab .hero-grid > *').evaluate_all('els => els.map(el => el.getBoundingClientRect().top)')
+                            r.check(len(tops) == 3 and tops == sorted(tops) and p.locator('.lab-bar').is_visible(), f'Phones show words, object and bar in the order of the document: {tops}')
                         if name == 'grade':
                             r.check(p.locator('.grade-grade').first.bounding_box()['y'] < 700, 'First grade in first mobile screen')
                         if name == 'sleep':
@@ -528,6 +549,10 @@ def run(review):
                     if width in (320, 402) and motion == 'reduce' and theme == 'dark':
                         small = p.evaluate(SMALL_TARGETS)
                         if small: small_targets[f'{name} {width}px'] = small
+                    if width < 681 and motion == 'reduce' and theme == 'dark':
+                        cramped = p.evaluate(NARROW_LINKS)
+                        if cramped: small_targets[f'{name} {width}px links'] = cramped
+                        p.evaluate("scrollTo({top: 0, behavior: 'instant'})")
                 r.check(p.evaluate(INFINITE_ANIMATIONS) == 0, f'No infinite animation: {name} {theme} {motion}')
     r.check(not r.errors, 'No JavaScript errors: ' + repr(r.errors))
     r.check(not r.network_errors, 'No failed assets: ' + repr(r.network_errors))
@@ -549,16 +574,16 @@ def workflow(r):
     p.keyboard.press('Enter')
     r.check(p.locator('.grade-row').count() == 3, 'Enter in an empty last row adds no further rows')
     r.check(r.text('#average') == '4.75', 'Keyboard entry computes the average')
-    # A pointer deletion keeps the phone keyboard closed; a keyboard deletion continues in the next row.
+    # A deletion leads to "Rückgängig" (the phone keyboard stays closed); undoing it returns to where the user was.
     p.locator('.grade-row').nth(2).locator('button').click()
     r.check(p.evaluate("document.activeElement.tagName") != 'INPUT', 'Pointer deletion does not focus an input')
     r.check(p.evaluate('document.activeElement.id') == 'undoAction', 'Pointer deletion focuses "Rückgängig"')
     p.locator('#undoAction').click()
     r.check(p.locator('.grade-row').count() == 3 and p.evaluate('document.activeElement.id') == 'addEntry', 'Pointer undo focuses "Note hinzufügen", never <body>')
     p.locator('.grade-row').nth(1).locator('button').focus(); p.keyboard.press('Enter')
-    r.check(p.evaluate(focused) == 'Note 2', 'Keyboard deletion focuses the next grade')
-    p.locator('#undoAction').focus(); p.keyboard.press('Enter')
-    r.check(p.locator('.grade-row').count() == 3 and p.evaluate(focused) == 'Note 1', 'Keyboard undo restores the row and focuses the first grade')
+    r.check(p.evaluate('document.activeElement.id') == 'undoAction', 'Keyboard deletion focuses "Rückgängig" as well')
+    p.keyboard.press('Enter')
+    r.check(p.locator('.grade-row').count() == 3 and p.evaluate(focused) == 'Note 2', 'Keyboard undo restores the row and focuses its grade')
     # The overview appears once there are two subjects.
     r.check(p.locator('#overviewPanel').is_hidden(), 'Overview hidden with a single subject')
     p.locator('#addSubject').click(); p.keyboard.press('Escape')
@@ -616,11 +641,11 @@ def extended(r):
     p.locator('.grade-grade').nth(0).fill('4,5'); p.locator('.grade-grade').nth(1).fill('6'); p.locator('.grade-weight').nth(1).fill('2')
     p.locator('#scenarioGrade').fill('6'); p.locator('#nextWeight').fill('2')
     r.check(r.text('#scenarioResult') == '5.70' and r.text('#scenarioWeightLabel') == 'mit Gewicht 2', 'Simulation uses the weight of the next grade')
-    p.locator('#nextWeight').fill('0')
-    r.check(r.text('#scenarioResult') == '-.--' and 'prüfen' in r.text('#targetResult'), 'Invalid next weight clears simulation and plan')
+    p.locator('#nextWeight').fill('0'); p.locator('#nextWeight').press('Tab')
+    r.check(r.text('#scenarioResult') == '–' and 'prüfen' in r.text('#targetResult'), 'Invalid next weight clears simulation and plan')
     p.locator('#nextWeight').fill('1')
-    p.locator('.grade-weight').first.fill('')
-    p.reload(); r.check(r.text('#average') == '-.--' and p.locator('.grade-grade').nth(1).input_value() == '6', 'Incomplete weight draft survives real reload without losing other grades')
+    p.locator('.grade-weight').first.fill('0')
+    p.reload(); r.check(r.text('#average') == '–' and p.locator('.grade-grade').nth(1).input_value() == '6', 'Incomplete weight draft survives real reload without losing other grades')
     p.locator('.grade-weight').first.fill('1')
     r.check(r.text('#average') == '5.50', 'Draft completes after reload')
     p.locator('.settings-details').nth(1).locator('summary').click()
@@ -639,7 +664,7 @@ def extended(r):
     p.locator('#importFile').set_input_files({'name':'replace.json','mimeType':'application/json','buffer':json.dumps(replacement).encode()})
     p.wait_for_timeout(100)
     r.check(r.text('#subjectSelect option:checked') == 'Testfach', 'Cancelled replacement import keeps subjects')
-    for content in [b'not json', b' ' * (512*1024+1), json.dumps({'type':'misterpfister-grades','version':1,'subjects':[]}).encode()]:
+    for content in [b'not json', b' ' * (2*1024*1024+1), json.dumps({'type':'misterpfister-grades','version':1,'subjects':[]}).encode()]:
         p.locator('#importFile').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':content})
         p.wait_for_timeout(100)
         r.check(r.text('#average') == '5.50', 'Invalid/oversize import cannot destroy grades')
@@ -647,7 +672,7 @@ def extended(r):
     p.locator('#importFile').set_input_files({'name':'range.json','mimeType':'application/json','buffer':json.dumps(invalid).encode()})
     p.wait_for_timeout(100); r.check('zwischen 1 und 6' in r.text('#toastMessage'), 'Import validates grade bounds')
     for id_, value in [('pointsMax','0'),('pointsMax','-1'),('pointsEarned','-1')]:
-        p.locator('#'+id_).fill(value); r.check(r.text('#pointsResult') == '-.--', 'Invalid points clear result')
+        p.locator('#'+id_).fill(value); r.check(r.text('#pointsResult') == '–', 'Invalid points clear result')
     # Delayed undo must not silently overwrite newer edits.
     p.locator('#loadExample').click()
     names = p.locator('#subjectSelect option').all_text_contents()
@@ -698,7 +723,7 @@ def extended(r):
         r.check(p.locator(f'[data-select="{name}"]').get_attribute('aria-pressed') == 'true' and p.locator('[data-workbench]').get_attribute('data-selection') == name, 'Keyboard selects '+name)
     p.locator('[data-select=code]').press('Home'); r.check(p.locator('[data-select=grade]').get_attribute('aria-pressed') == 'true', 'Home key selects first preview')
     p.locator('[data-select=grade]').press('End'); r.check(p.locator('[data-select=code]').get_attribute('aria-pressed') == 'true', 'End key selects last preview')
-    r.check(p.locator('.scene').get_attribute('aria-hidden') == 'true' and p.locator('[data-module][tabindex="-1"]').count() == 3, 'Spatial cards stay out of the tab order and accessibility tree')
+    r.check(p.locator('.glass-stage').get_attribute('aria-hidden') == 'true' and p.locator('.glass-stage :is(a, button, input, [tabindex])').count() == 0, 'Number and object stay out of the tab order and accessibility tree')
     # Motion allowed: magnetic primary button, decorative count-up, format flip (all finite, text stays synchronous).
     # Switching to motion mid-page starts the load choreography; hover once the buttons have settled.
     waits(p, "[...document.querySelectorAll('.hero-actions a')].every(el => el.getAnimations().length === 0)", 3000)
@@ -708,8 +733,6 @@ def extended(r):
     r.check(len(offset) == 2 and 0 < abs(offset[0]) <= 8 and abs(offset[1]) <= 6, f'Magnetic primary button follows the pointer within 8/6px: {offset}')
     p.mouse.move(5, 500)
     r.check(waits(p, "!document.querySelector('.hero-actions a').style.getPropertyValue('--mag-x')"), 'Magnetic offset resets when the pointer leaves')
-    p.locator('.card-grade').scroll_into_view_if_needed()
-    r.check(waits(p, "[...document.querySelectorAll('.tool-card [data-count-to]')].every(el => el.textContent === el.dataset.countTo)", 3000), 'Decorative card numbers count up to their final values')
     flip = p.locator('[data-conversion-format]')
     flip.evaluate("el => { window.__flip = false; window.__flipLog = []; new MutationObserver(() => { window.__flipLog.push(el.className); if (el.classList.contains('is-flipping')) window.__flip = true; }).observe(el, {attributes: true, attributeFilter: ['class']}); }")
     before = p.evaluate("[document.querySelector('[data-format=\"json\"]').getAttribute('aria-pressed'), matchMedia('(prefers-reduced-motion: reduce)').matches, document.querySelectorAll('[data-conversion-format]').length]")
@@ -722,11 +745,13 @@ def extended(r):
     r.check(state[0] is True and state[1][:1] == ['conversion-file converted is-flipping'] and not state[2], f'Format badge flips once and cleans up (before {before}, after {state})')
     p.locator('[data-format="csv"]').click(); p.evaluate('scrollTo(0, 0)')
     p.locator('[data-select=grade]').click()
-    p.locator('.module-sleep').click(position={'x': 150, 'y': 60}); p.wait_for_timeout(100)
-    r.check(p.url == args.base_url.rstrip('/')+'/' and p.locator('[data-workbench]').get_attribute('data-selection') == 'sleep', 'A card behind the front card comes forward first')
-    p.locator('.module-sleep').click(position={'x': 150, 'y': 60}); p.wait_for_url('**/sleepcalculator/')
-    r.check(p.locator('#sleepClock').is_visible(), 'The front card opens its tool')
+    p.locator('[data-select=sleep]').click(); p.wait_for_timeout(100)
+    r.check(p.url == args.base_url.rstrip('/')+'/' and p.locator('[data-workbench]').get_attribute('data-selection') == 'sleep', 'The switch only brings the other instrument to the bench')
+    r.check(p.locator('[data-scene-link]').inner_text() == 'Schlafrechner öffnen', 'The link says where it leads')
+    p.locator('[data-scene-link]').click(); p.wait_for_url('**/sleepcalculator/')
+    r.check(p.locator('#sleepClock').is_visible(), 'The link of the bar opens the chosen tool')
     p.go_back(); p.wait_for_url(args.base_url.rstrip('/')+'/')
+    waits(p, "!document.documentElement.classList.contains('vt-arrival')", 15000) # the picture of the way back covers the page until it is over
     p.locator('.hero-actions a').first.click(); p.wait_for_url('**/sechserrechner/')
     r.check(p.locator('h1').inner_text() == 'Notenrechner', 'Native hero navigation')
     p.go_back(); p.wait_for_url(args.base_url.rstrip('/')+'/')
@@ -764,35 +789,34 @@ def numbers(value):
 
 
 def hero(r):
-    """Hero engine tiers, DOM state contract, HUD and selection events (spec §5.4, §5.5, §5.6)."""
+    """Hero engine tiers, DOM state contract, number and selection events (spec §5.4, §5.5, §5.6)."""
     p = r.open(init=BENCH_EVENTS)
     glass = r.settle()
     r.check(glass['api'] == [glass['state'], glass['tier']], f'HeroGL API mirrors the DOM state contract: {glass}')
     r.check(glass['form'] == 'grade' and p.locator('[data-workbench]').get_attribute('data-selection') == 'grade', 'A fresh visit without referrer starts on grade')
     r.check(p.evaluate('__bench') == [{'name': 'grade', 'source': 'init'}], 'Workbench announces its initial selection once, as init')
-    hud = lambda: (p.locator('[data-hud-channel]').text_content(), p.locator('[data-hud-data]').text_content())
-    r.check(hud() == ('CH 01 · NOTEN', 'Ø 5.40 · nächste 6.00'), 'HUD starts on the grade channel with the projected sample average')
+    r.check(p.evaluate(FIGURE) == '5.40' and r.text('[data-demo-note=grade]') == 'Beispiel: 4 Noten mit Schnitt 5.25 + eine 6.00 → neuer Schnitt 5.40', f'The number starts as the projected sample average, the caption explains it: {p.evaluate(FIGURE)}')
     r.disclosure_is_instant('details.story-details', 'the project story details')
     p.evaluate('scrollTo(0, 0)')
     structure = p.evaluate('''() => ({
-      outside: !document.querySelector('[data-workbench] .glass-stage, [data-workbench] canvas, [data-workbench] .glass-fallback, [data-workbench] .orb-captions'),
+      outside: !document.querySelector('[data-workbench] .glass-stage, [data-workbench] canvas, [data-workbench] .glass-fallback, [data-workbench] .lab-figure'),
       canvas: document.querySelectorAll('.hero-visual .glass-stage canvas.glass-canvas').length,
       fallback: [...document.querySelectorAll('.glass-fallback svg[data-form]')].map(el => el.dataset.form),
-      captions: [...document.querySelectorAll('.orb-captions li[data-form]')].map(el => el.dataset.form),
+      figures: [...document.querySelectorAll('.glass-stage .lab-figure')].map(el => el.dataset.figure),
       stageHidden: document.querySelector('.glass-stage').getAttribute('aria-hidden')})''')
-    r.check(structure == {'outside': True, 'canvas': 1, 'fallback': ['grade', 'sleep', 'code'], 'captions': ['grade', 'sleep', 'code'], 'stageHidden': 'true'}, f'Canvas, fallback specimens and captions sit outside the workbench: {structure}')
+    r.check(structure == {'outside': True, 'canvas': 1, 'fallback': ['grade', 'sleep', 'code'], 'figures': ['grade', 'sleep', 'code', 'code'], 'stageHidden': 'true'}, f'Canvas, fallback specimens and numbers sit outside the bar: {structure}')
     about = p.evaluate("({labelled: document.querySelector('#hintergrund').getAttribute('aria-labelledby'), heading: document.querySelector('#about-title').innerText, words: document.querySelectorAll('#about-title .w').length})")
     r.check(about == {'labelled': 'about-title', 'heading': 'Hoi, ich bin\nKilian.', 'words': 2}, f'About section is labelled by its heading; the word spans keep the text: {about}')
     frames = glass['frames']
     p.locator('[data-select="code"]').click()
     r.check(p.evaluate('__bench')[-1] == {'name': 'code', 'source': 'user'}, 'A dock selection dispatches benchselect from the user')
-    r.check(hud() == ('CH 03 · DATEN', '.spass → .csv / .json · lokal') and p.locator('.hero-visual').get_attribute('data-glass-form') == 'code', 'HUD and glass form follow the data preview')
+    r.check(p.evaluate(FIGURE) == '.csv .json' and p.locator('.hero-visual').get_attribute('data-glass-form') == 'code', 'The two formats and the glass form follow the data preview')
     link = p.locator('[data-scene-link]')
     r.check(link.get_attribute('target') == '_blank' and 'noopener' in (link.get_attribute('rel') or '') and link.get_attribute('href').startswith('https://github.com/'), 'The data preview opens GitHub in a new tab without opener access')
     if glass['tier'] == 'still':
         r.check(waits(p, f'HeroGL.stats.frames > {frames}'), 'Still tier redraws the selected form without an animation loop')
     p.locator('[data-select="grade"]').click()
-    r.check(link.get_attribute('target') is None and link.get_attribute('rel') is None and hud()[0] == 'CH 01 · NOTEN', 'Tool previews open in the same tab again')
+    r.check(link.get_attribute('target') is None and link.get_attribute('rel') is None and link.inner_text() == 'Notenrechner öffnen', 'Tool previews open in the same tab again')
     frames = p.evaluate(GLASS)['frames']
     p.locator('[data-theme-toggle]').click()
     r.check(p.locator('html').get_attribute('data-theme') == 'light', 'Theme toggle on the hero page')
@@ -812,7 +836,7 @@ def hero(r):
     opacity = lambda selector: p.locator(selector).evaluate('el => getComputedStyle(el).opacity')
     r.frames()
     r.check(p.locator('.glass-fallback svg[data-form=grade]').is_visible() and opacity('.glass-fallback') == '1' and opacity('.glass-fallback svg[data-form=grade]') == '1' and opacity('.glass-fallback svg[data-form=sleep]') == '0', 'Fallback shows the grade specimen')
-    r.check(opacity('.glass-canvas') == '0' and opacity('.glass-placeholder') == '0', 'Fallback hides the canvas and the droplet placeholder')
+    r.check(opacity('.glass-canvas') == '0', 'Fallback hides the canvas')
     p.locator('[data-select="sleep"]').click()
     waits(p, "getComputedStyle(document.querySelector('.glass-fallback svg[data-form=sleep]')).opacity === '1'")
     r.check(p.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep' and opacity('.glass-fallback svg[data-form=sleep]') == '1' and opacity('.glass-fallback svg[data-form=grade]') == '0', 'Fallback crossfades to the sleep specimen on selection')
@@ -850,7 +874,7 @@ def instruments(r):
     p.locator('#pointsEarned').fill('30')
     r.check(p.locator('#pointsFormula').text_content() == '1 + (30 ÷ 60) × 5 = 3.50' and abs(r.number('.points-meter:not(.is-need)', '--p') - .5) < 1e-3, 'Points formula and meter follow the input')
     p.locator('#pointsEarned').fill('61')
-    r.check(p.locator('#pointsFormula').text_content() == '–' and r.text('#pointsResult') == '-.--', 'Invalid points clear the formula')
+    r.check(p.locator('#pointsFormula').text_content() == '–' and r.text('#pointsResult') == '–', 'Invalid points clear the formula')
     p.locator('#pointsEarned').fill('45')
     p.locator('#loadExample').click()
     r.check(p.locator('#gradeToast').evaluate('el => getComputedStyle(el).position') == 'fixed', 'Undo notice floats on wide screens')
@@ -874,9 +898,9 @@ def instruments(r):
     sizes = {}
     for w, h in [(1440, 900), (1151, 900), (1150, 900), (901, 900), (768, 1024), (402, 874), (360, 800)]:
         p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
-        sizes[w] = p.evaluate("() => ({slider: Math.round(document.querySelector('#scenarioSlider').getBoundingClientRect().width), next: Math.round(document.querySelector('.next-panel').getBoundingClientRect().top), name: Math.round(document.querySelector('.grade-name').getBoundingClientRect().width), bar: [...new Set([...document.querySelectorAll('#addSubject, #openSubjectSettings')].map(el => Math.round(el.getBoundingClientRect().top)))].length})")
+        sizes[w] = p.evaluate("() => ({slider: Math.round(document.querySelector('#scenarioSlider').getBoundingClientRect().width / document.querySelector('.next-panel').clientWidth * 100), next: Math.round(document.querySelector('.next-panel').getBoundingClientRect().top), name: Math.round(document.querySelector('.grade-name').getBoundingClientRect().width), bar: [...new Set([...document.querySelectorAll('#addSubject, #openSubjectSettings')].map(el => Math.round(el.getBoundingClientRect().top)))].length})")
     p.set_viewport_size({'width': 1440, 'height': 1000}); r.frames()
-    r.check(all(sizes[w]['slider'] >= 400 for w in (1440, 1151, 768)), f'The simulation slider gets the panel width: {[(w, v["slider"]) for w, v in sizes.items()]}')
+    r.check(all(sizes[w]['slider'] >= 60 for w in (1440, 1151, 768)), f'The simulation slider gets the panel width, in per cent of the card: {[(w, v["slider"]) for w, v in sizes.items()]}')
     r.check(sizes[1440]['next'] < 900, f'The planning panel starts in the first 1440x900 screen ({sizes[1440]["next"]}px)')
     r.check(sizes[901]['name'] >= 150 and sizes[1150]['name'] >= 150, f'Rows at 901-1150px keep a usable exam name field: {sizes[901]["name"]}/{sizes[1150]["name"]}px')
     r.check(all(v['bar'] == 1 for v in sizes.values()), f'The subject icon buttons share one row: {[(w, v["bar"]) for w, v in sizes.items()]}')
@@ -1004,12 +1028,12 @@ def dial(r):
     r.check(value('#sleepHours') == '9' and value('#sleepMinutes') == '0' and value('#durationSlider') == '540' and end.get_attribute('aria-valuenow') == '540', 'End handle PageUp adds an hour of sleep')
     p.keyboard.press('End'); r.check(value('#sleepHours') == '16' and value('#sleepMinutes') == '0', 'End handle End sets 16 h')
     p.keyboard.press('ArrowRight'); r.check(value('#sleepHours') == '16' and value('#sleepMinutes') == '0', 'End handle clamps at 16 h')
-    p.keyboard.press('Home'); r.check(value('#sleepHours') == '1' and value('#sleepMinutes') == '0', 'End handle Home sets 1 h')
-    p.keyboard.press('ArrowRight'); r.check(value('#sleepHours') == '1' and value('#sleepMinutes') == '5', 'End handle ArrowRight adds 5 minutes')
-    p.keyboard.press('Shift+ArrowLeft'); r.check(value('#sleepMinutes') == '4', 'End handle Shift+ArrowLeft removes 1 minute')
-    p.keyboard.press('PageDown'); r.check(value('#sleepHours') == '1' and value('#sleepMinutes') == '0', 'End handle clamps at 1 h')
+    p.keyboard.press('Home'); r.check(value('#sleepHours') == '0' and value('#sleepMinutes') == '10', 'End handle Home sets the shortest nap, 10 minutes')
+    p.keyboard.press('ArrowRight'); r.check(value('#sleepHours') == '0' and value('#sleepMinutes') == '15', 'End handle ArrowRight adds 5 minutes')
+    p.keyboard.press('Shift+ArrowLeft'); r.check(value('#sleepMinutes') == '14', 'End handle Shift+ArrowLeft removes 1 minute')
+    p.keyboard.press('PageDown'); r.check(value('#sleepHours') == '0' and value('#sleepMinutes') == '10', 'End handle clamps at 10 minutes')
     p.locator('#sleepHours').fill('8'); p.locator('#sleepMinutes').fill('0')
-    r.check(r.text('#sleepResultTime') == '22:50' and abs(r.number('#durationSlider', '--p') - 420 / 900) < 1e-3, 'Duration slider progress follows the length')
+    r.check(r.text('#sleepResultTime') == '22:50' and abs(r.number('#durationSlider', '--p') - 470 / 950) < 1e-3, 'Duration slider progress follows the length')
     # Pointer drag: 1:1 while dragging, one storage write on release.
     r.frames()
     ring = p.locator('.sleep-clock-wrap').bounding_box(); cx, cy, half = ring['x'] + ring['width'] / 2, ring['y'] + ring['height'] / 2, ring['width'] / 2
@@ -1028,6 +1052,7 @@ def dial(r):
         during = p.evaluate(drag_state)
         p.mouse.up(); r.frames()
         return during
+    r.check(waits(p, "document.querySelector('#sleepSummary').textContent.startsWith('Ins Bett um 22:50')", 1500), 'The summary has caught up with the typed plan before the drag')
     summary = p.locator('#sleepSummary').text_content()
     during = drag(anchor, [100, 95, 90])
     r.check(during['writes'] == 0 and during['dragging'] and value('#anchorTime') == '06:00', f'Anchor follows the pointer without storage writes during the drag: {during}')
@@ -1110,15 +1135,15 @@ def dial(r):
     r.check(visual.evaluate('el => getComputedStyle(el).position') == 'sticky' and header <= top <= header + 24, f'The night panel stays under the header at 1440x1000 ({top:.0f}px)')
     r.check(p.locator('#sleepCompact').is_hidden(), 'Wide screens need no sleep compact bar')
     # Short desktops: sticky while the panel fits (measured), otherwise the compact bar takes over.
-    for w, h in [(1366, 657), (1024, 600)]:
+    for w, h in [(1366, 657), (1024, 600), (1280, 560)]:
         p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
         natural = visual.evaluate('el => el.getBoundingClientRect().top + scrollY'); bar = p.locator('.site-header').bounding_box()['height']
         p.evaluate(f'scrollTo(0, {natural - bar + 64})'); r.frames()
         box = visual.bounding_box()
         r.check(visual.evaluate('el => getComputedStyle(el).position') == 'sticky' and bar <= box['y'] <= bar + 24 and box['y'] + box['height'] <= h and p.locator('#sleepCompact').is_hidden(), f'The night panel stays sticky and whole at {w}x{h}: {box["y"]:.0f}..{box["y"] + box["height"]:.0f}')
-    p.set_viewport_size({'width': 1280, 'height': 560}); p.evaluate('scrollTo(0, 0)'); r.frames()
+    p.set_viewport_size({'width': 1280, 'height': 540}); p.evaluate('scrollTo(0, 0)'); r.frames()
     p.locator('.sleep-tuning').scroll_into_view_if_needed(); p.evaluate('scrollBy(0, 300)')
-    r.check(visual.evaluate('el => getComputedStyle(el).position') != 'sticky' and waits(p, "!document.querySelector('#sleepCompact').hidden") and compact.is_visible(), 'At 1280x560 the panel no longer fits: the compact bar appears instead of a sticky panel')
+    r.check(visual.evaluate('el => getComputedStyle(el).position') != 'sticky' and waits(p, "!document.querySelector('#sleepCompact').hidden") and compact.is_visible(), 'At 1280x540 the panel no longer fits: the compact bar appears instead of a sticky panel')
     p.set_viewport_size({'width': 1440, 'height': 1000}); p.evaluate('scrollTo(0, 0)')
 
 
@@ -1128,7 +1153,7 @@ def hero_load(r):
     for viewport in [{'width': 1440, 'height': 1000}, {'width': 1024, 'height': 768}, {'width': 390, 'height': 844}]:
         p = r.open(init=freeze, media={'reduced_motion': 'no-preference'}, viewport=viewport)
         frozen = p.evaluate(FROZEN_LOAD, [0, 100, 250, 400, 550, 700, 900])
-        r.check(frozen['animated'] == 4 and not frozen['sliced'], f'The load choreography never slices the lead, the CTAs or the note: {viewport["width"]}px {frozen}')
+        r.check(frozen['animated'] == frozen['shown'] >= (4 if viewport['width'] > 680 else 3) and not frozen['sliced'], f'The load choreography never slices the lead, the CTAs or the note (phones do without the note): {viewport["width"]}px {frozen}')
         p.evaluate('document.getAnimations().forEach(a => a.play())')
         r.settle()
         r.check(waits(p, "!document.getAnimations().some(a => a.timeline === document.timeline && a.playState === 'running')", 5000), 'The load choreography finishes')
@@ -1137,18 +1162,17 @@ def hero_load(r):
 
 
 def home_layout(r):
-    """Hero fold and front label on short laptop screens, the story badge on narrow phones (spec §5.2, §5.7)."""
+    """Hero fold and the whole laboratory on short laptop screens, the story badge on narrow phones (spec §5.2, §5.7)."""
     p = r.open(); r.settle()
     box = "s => { const b = document.querySelector(s).getBoundingClientRect(); return {left: b.left, top: b.top, right: b.right, bottom: b.bottom}; }"
     for w, h in [(1280, 720), (1366, 768), (1440, 790), (1536, 730), (1100, 700), (1024, 600), (1366, 657), (901, 1000), (1000, 1000), (1100, 1000), (1200, 1000), (1440, 1000)]:
         p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
         r.check(p.evaluate(box, '.hero-actions')['bottom'] <= h, f'Both tool links above the fold at {w}x{h}')
-        p.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
-        dock, note, label = p.evaluate(box, '.scene-dock'), p.evaluate(box, '.scene-note'), p.evaluate(box, '.module-grade')
-        r.check(dock['bottom'] <= h and note['bottom'] <= h, f'Dock and preview note in the lab viewport at {w}x{h}: {dock["bottom"]:.0f}/{note["bottom"]:.0f}')
-        # The front label may sit next to the dock but not on it (2px of anti-aliased shadow allowed).
-        apart = dock['top'] - label['bottom'] >= -2 or min(dock['right'], label['right']) <= max(dock['left'], label['left'])
-        (r.check if h == 1000 else r.soft)(apart, f'The front label clears the dock at {w}x{h} (gap {dock["top"] - label["bottom"]:.0f}px)')
+        # Below the header stand heading, number, bar and caption, every word of them free
+        p.evaluate("() => { const lab = document.querySelector('.lab').getBoundingClientRect(); scrollBy({top: lab.top - document.querySelector('.site-header').offsetHeight, behavior: 'instant'}); }"); r.frames()
+        header, title, figure, bar, note = (p.evaluate(box, s) for s in ('.site-header', '.lab .eyebrow', '.lab-figure.on', '.lab-bar', '.scene-note:not([hidden])'))
+        r.check(title['top'] >= header['bottom'] and note['bottom'] <= h - 8, f'The whole laboratory stands on one screen at {w}x{h}: {title["top"]:.0f}..{note["bottom"]:.0f}')
+        r.check(note['top'] >= bar['bottom'] and (bar['top'] >= figure['bottom'] - (figure['bottom'] - figure['top']) * .2 or bar['right'] <= figure['left']), f'The number clears the bar at {w}x{h}: {figure} {bar}')
     for w in [320, 340, 360, 390]:
         p.set_viewport_size({'width': w, 'height': 844})
         for fmt in ['json', 'csv']:
@@ -1158,22 +1182,28 @@ def home_layout(r):
     p.set_viewport_size({'width': 1440, 'height': 1000})
 
 
-def card_counts(r):
-    """Decorative card numbers on a page loaded with motion (spec §4.5): they count once in view, from data-count-from, and the mini gauge follows every frame."""
-    p = r.open(media={'reduced_motion': 'no-preference'})
-    p.evaluate('''() => { window.__counts = []; window.__gauge = [];
-      const gauge = document.querySelector('.card-grade .mini-gauge'), mean = document.querySelector('.card-grade [data-count-to]');
-      for (const el of document.querySelectorAll('.tool-card [data-count-to]')) new MutationObserver(() => {
-        __counts.push([el.dataset.countFrom || '0', el.textContent]);
-        if (el === mean) __gauge.push([el.textContent, gauge.style.getPropertyValue('--v'), gauge.querySelector('.g-value').textContent]);
-      }).observe(el, {childList: true, characterData: true, subtree: true}); }''')
-    p.locator('.card-grade').scroll_into_view_if_needed()
-    r.check(waits(p, "[...document.querySelectorAll('.tool-card [data-count-to]')].every(el => el.textContent === el.dataset.countTo)", 3000), 'With motion the card numbers count up to their final values')
-    counts, gauge = p.evaluate('[__counts, __gauge]')
-    follows = [(text, v) for text, v, shown in gauge if shown != text or abs(float(v) - min(1, max(0, (float(text) - 1) / 5))) > 1e-3]
-    r.check(len(gauge) > 3 and not follows, f'The card gauge follows the counting number in every frame ({len(gauge)} frames, off: {follows[:3]})')
-    below = [value for start, value in counts if float(value) < float(start)]
-    r.soft(counts and not below, f'Card grades count up from data-count-from and never show a value below the 1-6 scale ({len(counts)} frames, below: {below[:4]})')
+def card_numbers(r):
+    """The example tickets show their real numbers at every scroll position; only the needle and the arc of the gauge move with the page."""
+    p = r.open(media={'reduced_motion': 'no-preference'}); seen, marks = set(), []
+    top = p.locator('.card-grade .mini-gauge').evaluate('e => e.getBoundingClientRect().top + scrollY')
+    for part in (1.05, .9, .75, .6, .45, .3):
+        p.evaluate("y => scrollTo({top: y, behavior: 'instant'})", top - 1000 * part); r.frames()
+        seen.add(p.evaluate("[...document.querySelectorAll('.card-grade .preview-stats strong, .card-grade .g-value')].map(e => e.textContent).join(' ')"))
+        marks.append(p.evaluate("Number(getComputedStyle(document.querySelector('.mini-gauge')).getPropertyValue('--mark'))"))
+    r.check(seen == {'5.25 5.40'}, f'The grade ticket never shows a grade in between: {seen}')
+    r.check(marks == sorted(marks) and abs(marks[-1] - .85) < 1e-3, f'The needle climbs to the average and stays there: {marks}')
+
+
+def lettering(r):
+    """The name is drawn as a mask. Where that cannot be (paper, forced colours), its letters are type and must fit the same box."""
+    for label, media in (('print', {'media': 'print'}), ('forced colours', {'forced_colors': 'active'})):
+        p = r.open(media=media)
+        for w in (320, 680, 794, 1280):
+            p.set_viewport_size({'width': w, 'height': 900}); r.frames()
+            off = p.evaluate("""() => { const box = document.querySelector('.masthead').getBoundingClientRect();
+              return [...document.querySelectorAll('.hero h1 .line > span')].map(line => { const text = document.createRange(); text.selectNodeContents(line);
+                const letters = text.getBoundingClientRect(), clip = line.parentElement.getBoundingClientRect(); return Math.max(letters.right - box.right, letters.right - clip.right); }); }""")
+            r.check(len(off) == 2 and max(off) <= .5, f'The name fits its box in {label} at {w}px: {off}')
 
 
 def wisper_page(r):
@@ -1270,16 +1300,23 @@ def tab_order(r):
 
 def stylesheets(r):
     """Chromium accepts every declaration, selector and condition of the site's stylesheets (apart from deliberate cross-engine CSS)."""
-    checked = set()
+    checked, nulls, twice = set(), set(), set()
     for route in ['', 'sechserrechner/', 'sleepcalculator/', 'wisperpfister/', 'spielchischte/']:
         p = r.open(route)
         items = []
         for href in p.evaluate("[...document.querySelectorAll('link[rel=stylesheet]')].map(link => link.href)"):
             name = href.split('/')[-1].split('?')[0]; checked.add(name)
-            items += [(kind, name, line, a, b) for kind, line, a, b in css_items(p.evaluate('url => fetch(url).then(response => response.text())', href))]
+            text = p.context.request.get(href).text() # the pages themselves may not fetch anything (content policy)
+            items += [(kind, name, line, a, b) for kind, line, a, b in css_items(text)]
+            names = re.findall(r'@keyframes\s+([\w-]+)', text); twice |= {f'{name} {one}' for one in names if names.count(one) > 1}
+            for frames in re.finditer(r'@keyframes\s+([\w-]+)\s*\{(?:[^{}]*\{[^{}]*\})*', text):
+                if re.search(r'(?<![\w-])(?:translate|rotate|scale)\s*:\s*none', frames[0]): nulls.add(f'{name} {frames[1]}')
         result = p.evaluate(CSS_CHECK, items)
         rejected = [item for item in result['bad'] if not CSS_ALLOWED.match(item)]
         r.check(result['tested'] > 1000 and not rejected, f'Chromium accepts every stylesheet rule: {route or "home"} ({result["tested"]} declarations, {result["skipped"]} with scoped variables untested) {rejected}')
+    # Between two such keyframes Safari 26 on the iPhone does not only drop the animation, the whole browser crashes.
+    r.check(not nulls, f'No keyframe sets translate, rotate or scale to none: {sorted(nulls)}')
+    r.check(not twice, f'No stylesheet names two animations alike, the later one would win for both: {sorted(twice)}')
     r.check(checked == {'core.css', 'home.css', 'baseline.css', 'hero-demo.css', 'conversion.css', 'grades.css', 'sleep.css', 'wisper.css', 'kiste.css'}, f'All nine stylesheets were checked: {sorted(checked)}')
 
 
@@ -1295,10 +1332,10 @@ def static_fallbacks(r):
     page.goto(base, wait_until='networkidle')
     style = lambda selector, prop: page.locator(selector).evaluate(f'el => getComputedStyle(el).{prop}')
     r.check(page.locator('h1').inner_text().split() == ['Kilian', 'Pfister'] and page.locator('.tool-card').count() == 2 and page.locator('.tool-card').first.is_visible(), 'Without JavaScript the home content is complete')
-    r.check(page.locator('.hero-visual').get_attribute('data-glass-state') == 'boot' and style('.glass-fallback', 'opacity') == '1' and (style('.glass-placeholder', 'display') == 'none' or style('.glass-placeholder', 'opacity') == '0'), 'Without JavaScript the specimen replaces the droplet placeholder')
+    r.check(page.locator('.hero-visual').get_attribute('data-glass-state') == 'boot' and style('.glass-fallback', 'opacity') == '1' and page.locator('.lab-figure.on').inner_text().split() == list('5.40'), 'Without JavaScript the drawn specimen stands in front of its number')
     for route, heading in [('sechserrechner/', 'Notenrechner'), ('sleepcalculator/', 'Schlafrechner')]:
         page.goto(base + route, wait_until='networkidle')
-        r.check(page.locator('h1').inner_text() == heading and page.locator('.noscript').is_visible(), f'Without JavaScript {route} explains what is missing')
+        r.check(page.locator('h1').inner_text() == heading and page.locator('noscript .noscript').is_visible(), f'Without JavaScript {route} explains what is missing')
         if route == 'sechserrechner/':
             r.check(page.locator('.calculator-layout').is_hidden() and page.locator('.points-cards').is_hidden(), 'Without JavaScript the grade calculator and the points cards stay hidden')
     context.close()
@@ -1309,7 +1346,7 @@ def static_fallbacks(r):
     page.goto(base, wait_until='networkidle')
     r.check(page.locator('.hero-visual').get_attribute('data-glass-state') == 'boot', 'A missing engine leaves the hero in boot')
     page.wait_for_timeout(4300)
-    r.check(page.locator('.glass-fallback').evaluate('el => getComputedStyle(el).opacity') == '1' and page.locator('.glass-placeholder').evaluate('el => getComputedStyle(el).opacity') == '0', 'CSS failsafe reveals the specimen when the engine never starts')
+    r.check(page.locator('.glass-fallback').evaluate('el => getComputedStyle(el).opacity') == '1' and page.evaluate(FIGURE) == '5.40', 'CSS failsafe reveals the specimen when the engine never starts')
     r.check(page.locator('[data-look-panel]').is_hidden(), 'Material controls stay hidden when the rendering engine is missing')
     page.close()
 

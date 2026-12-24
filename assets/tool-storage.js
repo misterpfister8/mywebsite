@@ -1,15 +1,24 @@
 /* Browser storage is optional. Never replace an unreadable backup implicitly. */
 (() => {
   'use strict';
+  const NONE = 'Speichern nicht möglich. Sitzung bleibt nutzbar.';
   globalThis.WorkshopStorage = function (key, preference, validate) {
-    let unreadable = false;
+    let unreadable = false, seen = '';
+    // What is stored right now; `seen` keeps the state this page last read or wrote itself.
+    const stamp = () => { try { return `${localStorage.getItem(preference)}\n${localStorage.getItem(key)}`; } catch { return ''; } };
     return {
       load() {
         let enabled = true;
+        unreadable = false;
+        seen = stamp();
+        let raw = null;
         try {
           enabled = localStorage.getItem(preference) !== 'false';
-          const raw = enabled ? localStorage.getItem(key) : null;
-          if (raw && raw.length > 512 * 1024) throw new Error('size');
+          if (enabled) raw = localStorage.getItem(key);
+        } catch {
+          return { enabled, data: null, error: NONE };
+        }
+        try {
           return { enabled, data: raw ? validate(JSON.parse(raw)) : null, error: '' };
         } catch {
           unreadable = true;
@@ -30,8 +39,19 @@
           localStorage.setItem(preference, 'true');
           return { text: 'Lokal gespeichert', error: false };
         } catch {
-          return { text: enabled ? 'Speichern nicht möglich. Sitzung bleibt nutzbar.' : 'Löschen nicht möglich. Browser-Speicherzugriff prüfen.', error: true };
+          return { text: enabled ? NONE : 'Löschen nicht möglich. Browser-Speicherzugriff prüfen.', error: true };
+        } finally {
+          seen = stamp();
         }
+      },
+      // Another tab may have stored newer data. Checked on its storage event, when this page returns from the
+      // back/forward cache, and when it becomes visible: suspended phone tabs miss events.
+      // `apply` receives the result of load() and must not write it back.
+      watch(apply) {
+        const check = () => { if (stamp() !== seen) apply(this.load()); };
+        addEventListener('storage', (e) => { if (e.key === null || e.key === key || e.key === preference) check(); });
+        addEventListener('pageshow', (e) => { if (e.persisted) check(); });
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
       },
     };
   };

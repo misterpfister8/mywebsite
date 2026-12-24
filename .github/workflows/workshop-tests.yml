@@ -1,15 +1,32 @@
 name: Workshop regression tests
 on:
   push:
-    branches: [main, codex/interactive-workbench-20260905]
+    branches: [main, 'claude/**', 'codex/**']
   pull_request:
     branches: [main]
 permissions:
   contents: read
 jobs:
   browser:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: core
+            suites: browser
+          - part: calculators
+            suites: persistence grades sleep
+          - part: apps
+            suites: kiste wisper tables
+          - part: motion
+            suites: showcase lab
+          - part: landscapes
+            suites: cinema summit alpine alps
+          - part: everywhere
+            suites: contrast interaction compatibility meta
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -24,12 +41,16 @@ jobs:
           node tests/math.test.js
           python -m http.server 8000 > /tmp/workshop-http.log 2>&1 &
           for i in $(seq 1 20); do curl -sf http://127.0.0.1:8000/ >/dev/null && break; sleep 1; done
-          python tests/browser_review.py
-          python tests/persistence_review.py
-          python tests/showcase_review.py
+          failed=
+          for suite in ${{ matrix.suites }}; do
+            echo "::group::$suite"
+            python tests/${suite}_review.py || failed="$failed $suite"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "Failed:$failed"; exit 1; fi
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: workshop-browser-report
+          name: workshop-browser-report-${{ matrix.part }}
           path: output/playwright/
           retention-days: 7

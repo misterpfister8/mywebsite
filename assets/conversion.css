@@ -1,64 +1,154 @@
-/* SpasstoCSV: finite, user-triggered field transfer. */
-[data-conversion-demo]{--flow-gap:26px}
-[data-conversion-demo] .demo-tag{margin-left:0}
-[data-conversion-demo] .conversion{padding-block:22px 18px}
-[data-conversion-demo] .conversion-line :is(i,svg){animation:none}
-.conversion-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;list-style:none;padding:0;margin:0 var(--demo-pad) 18px}
-.conversion-progress li{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;padding:10px 4px;border-radius:10px;border:1px solid var(--rule);background:var(--surface-2);color:var(--muted);font:600 12px/1.2 var(--font-sans);transition:color 240ms,border-color 240ms,background 240ms}
-.conversion-progress span{font:500 10px/1 var(--font-mono);color:var(--muted)}
-.conversion-progress [data-state=current]{color:var(--data-text);border-color:color-mix(in srgb,var(--data-gfx) 48%,var(--rule-strong));background:var(--data-soft)}
+/* SpasstoCSV as a customs form: two stubs of printed card joined by a perforation. While the example plays, its three values cross the holes.
+   Small windows show the stubs side by side between the button that starts it and the output, so that the whole way is in view.
+   The card is the one of the key tags and lies in the same light, so it keeps its colours in both themes. */
+.story-form{
+  --paper:#f4ead6;--ink:#1a2521;--muted:#4b564f;--line:#1a25213d;--rule:var(--line);--data-text:#0b5f53;--focus:#a3281a;--surface-3:#33433d;--pad:16px;--row:42px;
+  position:relative;z-index:1;color-scheme:light;color:var(--ink);margin-block:30px var(--section-gap);
+}
+/* The mask would cut the shadow off, so a plate below throws it, and darkens the ground behind the holes. */
+.story-form::before{content:"";position:absolute;z-index:-1;inset:18px 14px 14px;border-radius:var(--r-print);background:#0000004d;box-shadow:0 18px 40px -8px #0007,0 3px 10px #0003}
+.story-demo{position:relative;isolation:isolate;display:grid;grid-template:repeat(9,auto)/repeat(6,minmax(0,1fr));scroll-margin-top:12px}
+:is(.story-demo,.conversion-progress)::before,.story-demo::after{content:"";z-index:-1;background:var(--paper)}
+/* Three pieces of paper: head, the two stubs with the holes between them, foot. They overlap by a pixel, or their edges would show as lines. */
+.story-demo::before{grid-area:1/1/4/-1;border-radius:var(--r-print) var(--r-print) 0 0}
+.story-demo::after{
+  grid-area:4/1/6/-1;margin-top:-1px;
+  mask:radial-gradient(circle,#0000 1.9px,#000 2.6px) 50% 0/12px 9px no-repeat round,linear-gradient(#000 0 0) 0 0/calc(50% - 5px) 100% no-repeat,linear-gradient(#000 0 0) 100% 0/calc(50% - 5px) 100% no-repeat;
+}
+.conversion-progress::before{grid-area:6/1/-1/-1;margin-top:-1px}
+.conversion-progress{display:contents;list-style:none}
+.conversion-progress li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;padding-top:13px;font:600 13px/1.2 var(--font-sans);color:var(--muted);transition:color 240ms}
+.conversion-progress span{display:grid;place-items:center;width:20px;height:20px;border:1px solid;border-radius:2px;font:600 12px/1 var(--font-mono);transition:background-color 240ms,color 240ms}
 .conversion-progress [data-state=done]{color:var(--ink)}
-.conversion-flow{position:relative;height:192px;margin:0 var(--demo-pad) 16px;isolation:isolate}
-.conversion-bays{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--flow-gap)}
-.conversion-bay{min-width:0;padding:15px 12px;border-radius:14px;border:1px dashed var(--rule-strong);background:linear-gradient(150deg,var(--surface-2),var(--field));transition:border-color 420ms,background 420ms}
-.conversion-bay>span{font:500 10px/1.2 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-/* Empty slots show where the fields came from and where they go */
-.conversion-bay{position:relative}
-.conversion-bay::after{--slot:color-mix(in srgb,var(--rule-strong) 34%,transparent);content:"";position:absolute;inset:43px 9px auto;height:40px;border-radius:9px;background:var(--slot);box-shadow:0 46px var(--slot),0 92px var(--slot)}
-.conversion-bay-target{background:linear-gradient(150deg,var(--data-soft),var(--field))}
-.conversion-fields{position:absolute;inset:0;pointer-events:none}
-.conversion-field{--row:0;position:absolute;left:10px;top:calc(44px + var(--row) * 46px);width:calc((100% - var(--flow-gap)) / 2 - 20px);min-height:40px;padding:7px 9px;border:1px solid var(--rule-strong);border-radius:9px;background:var(--surface);box-shadow:0 4px 12px rgb(0 0 0 / .12);transform:translateX(0);transition:transform 680ms var(--ease-out),border-color 480ms,box-shadow 480ms;transition-delay:calc(var(--row) * 80ms);overflow-wrap:anywhere}
-.conversion-field:nth-child(2){--row:1}
-.conversion-field:nth-child(3){--row:2}
-.conversion-field-key{position:relative;display:grid;grid-template-areas:'key';margin-bottom:4px;font:500 9px/1 var(--font-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-.conversion-field-key>span{grid-area:key;transition:opacity 280ms}
-.conversion-field-key [data-conversion-key]{opacity:0;color:var(--data-text)}
-.conversion-field-value{display:block;font:500 11px/1.2 var(--font-mono);color:var(--ink)}
-.conversion-flow::before{content:'→';position:absolute;left:50%;top:50%;translate:-50% -50%;font:400 17px/1 var(--font-mono);color:var(--data-text)}
-[data-conversion-stage=mapping] .conversion-field,[data-conversion-stage=output] .conversion-field{transform:translateX(calc(100% + var(--flow-gap) + 20px));border-color:color-mix(in srgb,var(--data-gfx) 42%,var(--rule-strong));box-shadow:0 4px 16px color-mix(in srgb,var(--data-gfx) 9%,transparent)}
-:is([data-conversion-stage=mapping],[data-conversion-stage=output]) .conversion-field-key>span:first-child{opacity:0}
-:is([data-conversion-stage=mapping],[data-conversion-stage=output]) .conversion-field-key [data-conversion-key]{opacity:1}
-[data-conversion-stage=mapping] .conversion-bay-target{border-color:var(--data-gfx)}
-.conversion-controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-inline:var(--demo-pad)}
-[data-conversion-demo] .demo-tabs{margin:0;max-width:100%}
-[data-conversion-demo] .demo-tabs button{padding-inline:14px;font-size:13px}
-.conversion-run{display:none;flex:1 1 auto;justify-content:center;min-height:44px;padding:10px 14px;border:1px solid var(--control-rule);border-radius:var(--r-pill);background:var(--surface-2);color:var(--ink);font:600 13px/1.2 var(--font-sans);transition:background 200ms,border-color 200ms}
-.js .conversion-run{display:inline-flex;align-items:center}
-@media (hover:hover){.conversion-run:hover{background:var(--data-soft);border-color:var(--data-gfx)}}
-.conversion-status{min-height:2.8em;padding:0;margin:14px var(--demo-pad) 0;color:var(--muted);font:500 11px/1.4 var(--font-mono)}
-.conversion-output{position:relative}
-[data-conversion-demo] .code-example{margin-top:8px;padding:14px;font-size:12px;line-height:1.6;transition:opacity 280ms,transform 280ms;border-color:color-mix(in srgb,var(--data-gfx) 25%,var(--rule));}
-.conversion-pending{position:absolute;inset:0 var(--demo-pad);display:flex;align-items:center;justify-content:center;padding:18px;text-align:center;font:500 12px/1.5 var(--font-mono);color:var(--muted);opacity:0;transition:opacity 180ms;pointer-events:none}
-[data-conversion-stage=export] .code-example,[data-conversion-stage=mapping] .code-example{opacity:0;transform:translateY(7px)}
-[data-conversion-stage=export] .conversion-pending,[data-conversion-stage=mapping] .conversion-pending{opacity:1}
-[data-conversion-demo] .fineprint{padding-top:12px;font-size:12px}
-@media (max-width:480px){
-[data-conversion-demo]{--demo-pad:14px;--flow-gap:20px}
-.conversion-field{padding:7px 6px}
-.conversion-field-value{font-size:9px}
-.conversion-bay{padding-inline:10px}
-.conversion-bay>span{font-size:9px;letter-spacing:0}
-.conversion-progress li{flex-direction:column;gap:5px;font-size:11px}
-[data-conversion-demo] .demo-tabs{width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}
-[data-conversion-demo] .demo-tabs button{padding-inline:6px;font-size:12px}
-.conversion-run{width:100%}
-.conversion-status{font-size:10px;min-height:4.2em}
-[data-conversion-demo] .code-example{font-size:10.5px;padding:12px}
+.conversion-progress [data-state=current]{color:var(--data-text)}
+.conversion-progress [data-state=current] span{background:var(--data-text);border-color:var(--data-text);color:var(--paper)}
+.conversion-progress li:nth-child(1){grid-area:1/1/2/3;padding-left:var(--pad)}
+.conversion-progress li:nth-child(2){grid-area:1/3/2/5;justify-self:center}
+.conversion-progress li:nth-child(3){grid-area:1/5/2/7;justify-self:end;padding-right:var(--pad)}
+.conversion-file{display:flex;flex-direction:column;gap:3px;padding:11px 14px 7px var(--pad);grid-area:4/1/5/4;border-top:1px solid var(--line);font:600 25px/1 var(--font-mono);letter-spacing:-.05em}
+.conversion-file small{font:500 13px/1.2 var(--font-sans);letter-spacing:0;color:var(--muted)}
+.conversion-file.converted{grid-area:4/4/5/7;padding-inline:14px var(--pad);transform-origin:50% 100%}
+.is-flipping{animation:fmt-flip 420ms var(--spring)}
+@keyframes fmt-flip{from{transform:perspective(500px) rotateX(90deg)}}
+/* The lines of the form. The value on the right is the one that travels: --dx and --dy lead back to its line in the export. */
+.conversion-source{grid-area:5/1/6/4;padding:0 14px 9px var(--pad)}
+.conversion-fields{grid-area:5/4/6/7;padding:0 var(--pad) 9px 14px}
+:is(.conversion-source,.conversion-fields) p{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;gap:3px;min-height:var(--row);border-top:1px solid var(--line);font:500 14px/1.15 var(--font-mono);--n:0}
+:is(.conversion-source,.conversion-fields) p:last-child{box-sizing:content-box}
+:is(.conversion-source,.conversion-fields) p:nth-child(2){--n:1}
+:is(.conversion-source,.conversion-fields) p:nth-child(3){--n:2}
+:is(.conversion-source,.conversion-fields) span{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+:is(.conversion-source,.conversion-fields) b{justify-self:start;font-weight:600;overflow-wrap:anywhere}
+.conversion-field b{margin:-6px -8px;padding:6px 8px;border-radius:3px}
+.conversion-field [data-conversion-key]{color:var(--data-text)}
+[data-conversion-stage=export] .conversion-source b{animation:type 420ms steps(11) calc(var(--n) * 130ms) backwards}
+[data-conversion-stage=export] .conversion-field b{visibility:hidden}
+[data-conversion-stage=mapping] .conversion-field b{animation:cross 720ms cubic-bezier(.55,0,.2,1) calc(var(--n) * 140ms) backwards}
+@keyframes type{from{clip-path:inset(0 100% 0 0)}}
+@keyframes cross{
+  from{translate:var(--dx,0) var(--dy,0);background:#fffdf6;box-shadow:0 0 0 #0000}
+  45%{scale:1.14;rotate:-3deg;background:#fffdf6;box-shadow:0 14px 18px -4px #1a25215c}
+  92%{background:#fffdf6}
+}
+/* Boxes to tick */
+.demo-tabs{grid-area:6/1/7/7;display:flex;flex-wrap:wrap;gap:0 22px;margin-inline:var(--pad);border-top:1px solid var(--line)}
+.demo-tabs button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;font:600 14px/1.2 var(--font-sans);color:var(--muted);transition:color var(--t-ui)}
+.demo-tabs [aria-pressed=true]{color:var(--ink)}
+@media (hover:hover){.demo-tabs button:hover{color:var(--ink)}}
+.demo-tabs button::before{content:"";flex:none;width:19px;height:19px;border:1.5px solid;border-radius:2px}
+.demo-tabs [aria-pressed=true]::before{
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%230b5f53' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M4 4.6C8 8 12 12 16.4 15.6M15.8 3.9C12 8 8.2 11.6 3.8 16.2'/%3E%3C/svg%3E") center/100%;
+}
+.conversion-run{
+  display:none;grid-area:2/1/3/7;align-items:center;justify-content:center;gap:10px;position:relative;overflow:clip;min-height:46px;margin:11px var(--pad) 0;padding:0 20px 0 18px;border:0;border-radius:var(--r-inner);
+  background:var(--ink);color:#fff8ea;font:600 14px/1.2 var(--font-sans);transition:background-color 200ms,transform 160ms var(--ease-out);
+}
+.js .conversion-run{display:inline-flex}
+.conversion-run::before{content:"";width:9px;height:11px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+.conversion-run::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:#ffd591;transform:scaleX(0);transform-origin:0 50%}
+[data-conversion-playing=true] .conversion-run::after{animation:run-bar 1900ms linear}
+@keyframes run-bar{to{transform:none}}
+@media (hover:hover){.conversion-run:hover{background:var(--data-text)}}
+.conversion-status{grid-area:3/1/4/7;padding:7px var(--pad) 9px;font-size:13px;line-height:1.3;color:var(--muted)}
+/* Printed line by line, one property each. A narrow form breaks a CSV line after a comma. */
+.conversion-output{--top:4px;position:relative;grid-area:7/1/8/7;padding:var(--top) var(--pad) 0}
+.code-example{margin:0;font:12px/16px var(--font-mono);color:var(--data-text);white-space:pre-wrap}
+.code-line{display:inline-block;vertical-align:top;padding-left:2ch;text-indent:-2ch;clip-path:inset(0);transition:clip-path 260ms steps(26) calc(var(--line,0) * var(--beat,110ms))}
+@starting-style{.code-line{clip-path:inset(0 100% 0 0)}}
+:is([data-conversion-stage=export],[data-conversion-stage=mapping]) .code-line{clip-path:inset(0 100% 0 0);transition:none}
+.conversion-pending{position:absolute;inset:var(--top) auto auto var(--pad);font:12px/16px var(--font-mono);color:var(--muted);visibility:hidden}
+:is([data-conversion-stage=export],[data-conversion-stage=mapping]) .conversion-pending{visibility:visible}
+/* A rubber stamp, set when the form is filled in */
+.demo-tag{
+  grid-area:8/1/9/7;justify-self:end;align-self:start;margin:7px calc(var(--pad) + 2px) 0;width:11.4em;padding:7px 12px 6px;border:2px solid;border-radius:4px;rotate:-6deg;
+  font:700 13px/1.25 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;text-align:center;color:#a3281a;mix-blend-mode:multiply;
+}
+:is([data-conversion-stage=export],[data-conversion-stage=mapping]) .demo-tag{visibility:hidden}
+[data-conversion-stage=output] .demo-tag{animation:stamp 300ms cubic-bezier(.3,0,.9,.6) 620ms backwards}
+@keyframes stamp{from{scale:1.9;opacity:0;rotate:-13deg}70%{opacity:1}}
+.demo-title{grid-area:8/1/9/7;align-self:end;max-width:calc(100% - 13.5em);padding:0 0 0 var(--pad);font:500 12px/1.4 var(--font-mono);color:var(--muted)}
+.story-demo .fineprint{grid-area:9/1/10/7;padding:5px var(--pad) 13px;font-size:12px;line-height:1.45;color:var(--muted)}
+/* The back of the form */
+.story-details{position:relative;margin-top:-1px;padding:0 var(--pad);border-top:1px solid var(--line);border-radius:0 0 var(--r-print) var(--r-print);background:var(--paper)}
+.story-details>summary{padding-block:12px}
+.story-steps{display:grid;gap:24px;padding:6px 0 24px}
+.story-steps>div{display:grid;gap:6px;align-content:start}
+.story-steps span{font:500 12px/1.4 var(--font-mono);letter-spacing:.09em;color:var(--data-text)}
+.story-steps h3{font-size:19px;letter-spacing:-.02em}
+.story-steps p{font-size:15px;line-height:1.5;color:var(--muted)}
+@media (max-width:359px){
+  .story-form{--pad:14px} /* the longest line of the output fits by a letter, in every engine */
+  .conversion-status{min-height:calc(2.6em + 16px)} /* room for its longest sentence */
+  .conversion-progress li{gap:5px;letter-spacing:-.02em}
+}
+@media (min-width:600px){
+  .conversion-run{grid-area:2/1/3/4;margin-bottom:12px}
+  .conversion-status{grid-area:2/4/3/7;align-self:center;padding-block:0;padding-left:0}
+}
+@media screen and (min-width:901px){
+  .story-form{--pad:clamp(16px,1.6vw,26px);--row:38px;margin-top:calc(-1 * var(--lap));margin-bottom:0;padding-bottom:36px}
+  .story-form::before{bottom:50px;box-shadow:0 22px 44px #000a,0 4px 14px #0007}
+  .story-demo{grid-template:auto auto auto 1fr auto/minmax(0,31fr) minmax(0,33fr) minmax(0,42fr);scroll-margin-top:max(0px,100svh - var(--header-h) - 500px)}
+  .conversion-progress::before{content:none}
+  .story-demo::before{
+    --hole:radial-gradient(circle at 100% 50%,#0000 1.9px,#000 2.6px);--notch:#0000 9px,#000 9.8px;
+    grid-area:1/1/6/2;padding:20px 0 0;border-radius:var(--r-print) 0 0;
+    mask:radial-gradient(circle at 100% 0,var(--notch)) 100% 0/12px 21px no-repeat,var(--hole) 100% 0/12px 9px no-repeat round content-box,linear-gradient(#000 0 0) 0 0/calc(100% - 11px) 100% no-repeat;
+  }
+  .story-demo::after{
+    --hole:radial-gradient(circle at 0 50%,#0000 1.9px,#000 2.6px);--notch:#0000 9px,#000 9.8px;
+    grid-area:1/2/6/4;margin:0 0 0 -1px;padding:20px 0 0;border-radius:0 var(--r-print) 0 0;
+    mask:radial-gradient(circle at 0 0,var(--notch)) 0 0/12px 21px no-repeat,var(--hole) 0 0/12px 9px no-repeat round content-box,linear-gradient(#000 0 0) 100% 0/calc(100% - 11px) 100% no-repeat;
+  }
+  .conversion-progress li:nth-child(n){justify-self:auto;flex-wrap:nowrap;align-items:end;gap:8px;min-height:40px;padding:0 var(--pad)}
+  .conversion-progress li:nth-child(1){grid-area:1/1}
+  .conversion-progress li:nth-child(2){grid-area:1/2}
+  .conversion-progress li:nth-child(3){grid-area:1/3}
+  .conversion-file{flex-flow:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px;border:0;font-size:30px;grid-area:2/1}
+  .conversion-file.converted{grid-area:2/2}
+  .conversion-file:nth-child(n){padding:12px var(--pad) 13px}
+  .conversion-source{grid-area:3/1}
+  .conversion-fields{grid-area:3/2}
+  :is(.conversion-source,.conversion-fields){padding:0}
+  :is(.conversion-source,.conversion-fields) p{grid-template-columns:7em 1fr;align-items:center;gap:0;height:var(--row);margin-inline:var(--pad);line-height:1}
+  :is(.conversion-source,.conversion-fields) p:last-child{border-bottom:1px solid var(--line)}
+  :is(.conversion-source,.conversion-fields) b{white-space:nowrap}
+  .conversion-run{grid-area:4/1;justify-self:start;margin:14px var(--pad) 0;align-self:start}
+  .demo-tabs{grid-area:4/2;margin:0;border:0;padding:15px var(--pad) 0;align-self:start}
+  .conversion-status{grid-area:1/3;align-self:end;padding:8px var(--pad) 0 calc(var(--pad) + 110px);text-align:right;text-wrap:balance}
+  .conversion-output{--top:12px;grid-area:2/3/5/4;min-height:calc(14 * 16px + 12px)}
+  .demo-tag{grid-area:2/3/5/4;align-self:end;margin:0 calc(var(--pad) + 2px) 14px}
+  @media (max-width:1249px){.conversion-output{padding-bottom:34px}} /* room for the stamp below the longest line */
+  .demo-title{grid-area:5/1;align-self:auto;max-width:none;padding:11px var(--pad)}
+  .story-demo .fineprint{grid-area:5/2/6/4;padding-block:10px 12px}
+  .story-steps{grid-template-columns:31fr 33fr 42fr;gap:32px;padding-bottom:30px}
 }
 @media (prefers-reduced-motion:reduce){
-[data-conversion-demo] *,[data-conversion-demo] *::before{animation:none !important;transition:none !important}
+  [data-conversion-demo] *,[data-conversion-demo] *::before,[data-conversion-demo] *::after{animation:none !important;transition:none !important}
 }
+@media (prefers-contrast:more){.story-form{--line:var(--ink);--muted:var(--ink)}}
 @media (forced-colors:active){
-.conversion-field,.conversion-bay,.conversion-progress [data-state=current]{border-color:CanvasText}
-.conversion-field-key [data-conversion-key],.conversion-flow::before{color:CanvasText}
+  .story-demo,.story-details{border:1px solid}
+  .conversion-run{border:1px solid}
+  .conversion-run::before,.conversion-run::after{forced-color-adjust:none;background:CanvasText}
 }

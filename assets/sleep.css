@@ -3,20 +3,29 @@
   --accent-text: var(--sleep-text);
   --sun-gfx: var(--warm);
   --track: color-mix(in srgb, var(--sleep-gfx) 9%, var(--surface-3));
-  --dial: clamp(220px, 62vw, 280px);
+  --dial: clamp(228px, 72vw, 300px);
+  --case-a: #55697f; --case-b: #1b2a3d; --ring-night: #15223a; --ring-day: #22374e; --groove: #0a1322;
+  --sky-a: #14223a; --sky-b: #0b1424; --tick: #7286a0; --trail: #d9d2ff; --glare: #ffe6bd; --sheen: #b9c6ff; --shade: rgb(0 0 0 / .7); --gleam: #c6b9ff61; --pit: rgb(0 0 0 / .6);
+  --glaze-a: #eeeaff; --glaze-b: #c6b9ff; --glaze-c: #9d8cf0; --cut: #7f6bda; --cut-lit: #fff; --bead-on: #1d1830; --bead-hollow: #17142c;
+  --glaze: linear-gradient(var(--glaze-b), var(--glaze-a) 38%, var(--glaze-b) 64%, var(--glaze-c));
+  --knob: radial-gradient(circle at 36% 26%, color-mix(in srgb, var(--bead-hollow), var(--sleep-gfx) 26%), var(--bead-hollow) 62%);
+  --knob-shadow: inset 0 0 0 2px var(--sleep-gfx), 0 0 0 2px var(--groove), 0 2px 3px 1px rgb(0 0 0 / .5), 0 5px 9px rgb(0 0 0 / .45);
   --i-sun: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='4.1'/%3E%3Cpath d='M12 2.5v2.4M12 19.1v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7'/%3E%3C/svg%3E");
   --i-moon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 13a8.1 8.1 0 0 1-9-9 8.5 8.5 0 1 0 9 9Z'/%3E%3C/svg%3E");
+  --i-crescent: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20.5 13.2a8.6 8.6 0 0 1-9.7-9.7 9 9 0 1 0 9.7 9.7Z'/%3E%3C/svg%3E");
 }
-:root[data-theme=light] .sleep-page { --sun-gfx: #C06A00; }
-.sleep-page .tool-main { padding-top: 16px; }
-.sleep-page .film-text { background-position: 72% 0; }
+:root[data-theme=light] .sleep-page {
+  --sun-gfx: #C06A00;
+  --case-a: #ffffff; --case-b: #cfc9da; --ring-night: #ebe7f5; --ring-day: #fffdf7; --groove: #d9d3e8;
+  --sky-a: #fffefb; --sky-b: #f6f3fb; --tick: #a39fb0; --trail: #6a55c8; --glare: #f0b468; --sheen: #8d7fc4; --shade: rgb(45 35 80 / .38); --gleam: #6a55c833; --pit: rgb(58 44 110 / .4);
+  --glaze-a: #9484e4; --glaze-b: #6a55c8; --glaze-c: #4c39a6; --cut: #3f2e93; --cut-lit: #b7abf5; --bead-on: #ffffff; --bead-hollow: #ffffff;
+}
 
 /* Wann? → Deine Nacht → Feintuning; DOM order = visual order */
 .sleep-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
 @media (min-width: 681px) {
-  .sleep-page .tool-main { padding-top: 28px; }
   .sleep-layout { gap: 20px; }
-  .sleep-page { --dial: 320px; }
+  .sleep-page { --dial: clamp(320px, 52vw, 440px); }
 }
 @media (min-width: 901px) {
   .sleep-page { --dial: clamp(220px, 100svh - 410px, 340px); }
@@ -26,7 +35,7 @@
   .sleep-tuning { grid-area: tuning; }
 }
 @media (min-width: 1025px) {
-  .sleep-page { --dial: clamp(220px, min(32vw, 100svh - 410px), 460px); }
+  .sleep-page { --card: calc((min(var(--wrap-max), 100vw - 2 * var(--gutter)) - 24px) * 7 / 12); --dial: clamp(220px, min(var(--card) * .65, 100svh - 456px), 760px); }
   .sleep-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 }
 /* Sticky only while the whole panel fits (sleep.js measures); short screens drop the hint and tighten */
@@ -39,14 +48,14 @@
   .sleep-visual .clock-legend { margin-top: 10px; }
   .sleep-visual .sleep-timeline { margin-top: 12px; }
 }
-@media (min-width: 1025px) and (max-height: 760px) { .sleep-page { --dial: clamp(220px, min(32vw, 100svh - 380px), 460px); } }
+@media (min-width: 1025px) and (max-height: 760px) { .sleep-page { --dial: clamp(220px, min(var(--card) * .65, 100svh - 400px), 460px); } }
 
 /* Core workaround: hit-testable radio (tests use .check()) */
 .sleep-page .segmented input { pointer-events: auto; }
 .sleep-anchor .segmented { margin-bottom: 18px; }
 .anchor-time { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0 12px; }
 .anchor-time .field { flex: 1 1 0; min-width: 0; }
-#anchorTimeLabel, #timeHint { white-space: nowrap; line-height: 20px; }
+#anchorTimeLabel { white-space: nowrap; line-height: 20px; }
 #anchorTimeLabel { color: var(--ink); font-weight: 600; font-size: 15px; }
 .sleep-page #anchorTime {
   height: 56px; padding-inline: 16px; font: 500 28px/1 var(--font-display); letter-spacing: -.02em;
@@ -54,13 +63,13 @@
 }
 .sleep-page #anchorTime[aria-invalid=true] { padding-right: 44px; }
 .now-button { flex: none; height: 56px; margin-top: 28px; padding-inline: 18px; }
-/* The error replaces the limits line in the same slot, so it never moves the layout */
-.anchor-foot { display: grid; margin-top: 10px; }
-.anchor-foot > * { grid-area: 1 / 1; min-width: 0; }
-#sleepError:not(:empty) + .anchor-limits { visibility: hidden; }
+/* An error takes the place of the hint below its fields, so it never moves the layout */
+.field-foot { display: grid; margin-top: 8px; }
+.field-foot > * { grid-area: 1 / 1; min-width: 0; }
+.field-foot > .form-message:not(:empty) + .fineprint { visibility: hidden; }
+.now-button[aria-pressed=true] { background: var(--tool-fill); border-color: var(--tool-fill); color: var(--tool-on); }
 /* Small phones: "Jetzt" stays beside the time (the rest is read, not shown) */
 @media (max-width: 360px) {
-  .sleep-page .tool-intro { padding-block: 4px 12px; }
   .sleep-layout { gap: 10px; }
   .sleep-anchor .segmented { margin-bottom: 12px; }
   .sleep-page .sleep-visual .panel-heading { margin-bottom: 4px; }
@@ -69,34 +78,92 @@
   .now-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* Visual panel */
+/* Visual panel. Everything on the dial turns in step; when the page opens the night passes once, from bedtime to the set hour */
+.sleep-visual { --turn: 520ms var(--spring); --pad: clamp(16px, 2.2vw, 28px); }
+.sleep-visual:has([data-dawn]) { --turn: 1400ms cubic-bezier(.5, 0, .1, 1); }
 .sleep-page .sleep-visual { background: linear-gradient(165deg, var(--sleep-panel-a), var(--sleep-panel-b)); }
-.sleep-page .sleep-visual:focus-within { background: linear-gradient(165deg, var(--sleep-panel-a), var(--sleep-panel-b)) padding-box, var(--film) border-box; }
 .sleep-visual .panel-heading { margin-bottom: 8px; }
 @media (max-width: 440px) { .sleep-visual .panel-heading .tag { display: none; } }
 .sleep-clock-wrap {
   position: relative; width: min(var(--dial), 100%); aspect-ratio: 1; margin: 12px auto 0;
   container-type: inline-size; -webkit-user-select: none; user-select: none;
 }
-.sleep-clock { width: 100%; height: 100%; overflow: visible; transition: filter var(--t-ui), opacity var(--t-ui); }
-.clock-inner { fill: var(--surface); stroke: var(--rule); stroke-width: 1px; vector-effect: non-scaling-stroke; }
-.clock-stars circle { fill: var(--ink); opacity: .3; }
-:root[data-theme=light] .clock-stars { display: none; }
-.clock-ticks path { fill: none; stroke: var(--rule-strong); stroke-width: 1px; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.clock-ticks .is-major { stroke: var(--faint); stroke-width: 1.5px; }
-.clock-track { fill: none; stroke: var(--track); stroke-width: 18; }
-.clock-arc, .latency-arc { fill: none; stroke-linecap: butt; transition: stroke-dasharray 520ms var(--spring); }
-.clock-arc { stroke: var(--sleep-gfx); stroke-width: 18; }
-:root:not([data-theme=light]) .clock-arc { filter: drop-shadow(0 0 7px #c6b9ff61); }
-.latency-arc { stroke: var(--data-gfx); stroke-width: 10; }
-.arc-rotation { transform-origin: 180px 180px; transition: transform 520ms var(--spring); }
+/* The case: polished bezel, hour ring with a night and a day half, a groove for the night, the sky under glass */
+.sleep-page .sleep-clock-wrap { background: none; box-shadow: none; }
+.dial-case, .dial-case *, .dial-case ::before, .dial-case ::after, .dial-case::before { position: absolute; border-radius: 50%; }
+/* It clips its children: the turned square of the light would reach past a phone's edge */
+.dial-case {
+  inset: 0; overflow: hidden; background: linear-gradient(165deg, var(--case-a), var(--case-b) 36% 64%, var(--case-a));
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .3), 0 4px 9px -3px var(--shade), 0 24px 40px -22px var(--shade);
+}
+.dial-case::before {
+  content: ""; inset: 2.4%; background: linear-gradient(var(--ring-night) 40%, var(--ring-day) 60%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .09);
+}
+.dial-groove {
+  inset: 11.4%; background: var(--groove);
+  box-shadow: inset 0 4px 10px var(--pit), inset 0 0 0 1px rgb(0 0 0 / .22), 0 1px 0 rgb(255 255 255 / .1);
+}
+.dial-groove::after {
+  content: ""; inset: 9.2%; background: radial-gradient(circle at 50% 42%, var(--sky-a), var(--sky-b) 72%);
+  box-shadow: 0 3px 8px var(--pit), inset 0 1px 0 rgb(255 255 255 / .13), inset 0 0 0 1px rgb(255 255 255 / .04);
+}
+/* Light on the metal comes from the sun bead */
+.dial-light { inset: 0; transform: rotate(342.5deg); transition: transform var(--turn); }
+.dial-light::before {
+  content: ""; inset: 0;
+  background: conic-gradient(var(--glare), color-mix(in srgb, var(--glare) 22%, transparent) 16deg, transparent 52deg 146deg, color-mix(in srgb, var(--sheen) 40%, transparent) 180deg, transparent 214deg 308deg, color-mix(in srgb, var(--glare) 22%, transparent) 344deg, var(--glare));
+  mask: radial-gradient(closest-side, transparent 62.6%, #000 62.9% 63.5%, transparent 63.8% 76.8%, #000 77.1% 77.7%, transparent 78% 97.3%, #000 97.7%);
+}
+
+.sleep-clock { position: relative; width: 100%; height: 100%; overflow: visible; touch-action: pan-y pinch-zoom; transition: filter var(--t-ui), opacity var(--t-ui); }
+.sleep-clock * { pointer-events: none; }
+.clock-ticks path { fill: none; stroke: var(--tick); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+.clock-ticks .is-minor { opacity: .55; }
+.clock-ticks .is-major { stroke: var(--ink); stroke-width: 1.5px; }
+.star-trails { fill: none; stroke: var(--trail); stroke-linecap: round; stroke-dasharray: 0 1440; transition: stroke-dasharray var(--turn); }
+.star-trails .s1 { stroke-width: .6; opacity: .28; }
+.star-trails .s2 { stroke-width: .8; opacity: .46; }
+.star-trails .s3 { stroke-width: 1.1; opacity: .75; }
+@media (max-width: 680px) { .star-trails .is-inner, .clock-ticks .is-minor { display: none; } }
+.night-arc { fill: none; transition: stroke-dasharray var(--turn); }
+.latency-arc, .latency-mark { fill: none; stroke: var(--data-gfx); transition: stroke-dasharray var(--turn); }
+.clock-arc { stroke-width: var(--arc, 18); transition: stroke-width var(--t-ui) var(--ease-out); }
+.glaze-edge { stop-color: var(--glaze-c); }
+.glaze-body { stop-color: var(--glaze-b); }
+.glaze-light { stop-color: var(--glaze-a); }
+/* Its glow is a second stroke with a soft gradient: a filter would be computed again for every frame of a drag */
+.arc-glow { stroke-width: 46; opacity: var(--glow, .5); transition: opacity var(--t-ui); }
+#sleepGlow stop { stop-color: var(--gleam); }
+.sleep-clock-wrap[data-arc] { --arc: 21; --glow: 1; }
+@media (hover: hover) { .sleep-clock-wrap:has(.arc-grip:hover) { --arc: 21; --glow: 1; } }
+/* The knurl in its middle says "take me here" and shows that the night turns */
+.arc-rotation.arc-knurl { opacity: 0; transition: transform var(--turn), opacity var(--turn); }
+.arc-knurl path { fill: none; stroke: var(--cut); stroke-width: 1.5; stroke-linecap: round; }
+.arc-knurl .is-lit { stroke: var(--cut-lit); stroke-width: .8; }
+.latency-arc { stroke-width: 7; }
+/* Up to 24 minutes hide under the bead, so they also light up the foot of the scale beside it */
+.latency-mark { stroke-width: 2.6; }
+.arc-rotation { transform-origin: 180px 180px; transition: transform var(--turn); }
 .clock-labels text {
-  fill: var(--muted); font: 500 calc(12px * var(--k, 1)) var(--font-mono); letter-spacing: .04em;
+  fill: var(--muted); font: 500 max(calc(12px * var(--k, 1)), 9.4px) var(--font-mono); letter-spacing: .04em;
   text-anchor: middle; dominant-baseline: central;
 }
-.clock-labels .minor { fill: var(--faint); font-size: calc(10px * var(--k, 1)); }
-.clock-hit { fill: none; stroke: transparent; stroke-width: 81; pointer-events: stroke; }
-@media (pointer: fine) { .clock-hit { cursor: pointer; } }
+.clock-labels .minor { fill: var(--faint); font-size: max(calc(10px * var(--k, 1)), 7.8px); }
+/* 5-minute marks around the bead that is hovered, focused or moved; they rise towards it and jump from mark to mark */
+.fine-scale { opacity: 0; transform-origin: 180px 180px; transition: opacity var(--t-ui); }
+.fine-scale g { transform-origin: 180px 180px; }
+.fine-scale path { fill: none; stroke: url(#fineFade); stroke-width: 1px; vector-effect: non-scaling-stroke; }
+#fineFade stop { stop-color: var(--ink); }
+.fine-scale .fine-index { stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; }
+.sleep-clock-wrap:has(#dialAnchor:is(:focus-visible:not([data-pointer]), .is-dragging)) #scaleAnchor,
+.sleep-clock-wrap:has(#dialEnd:is(:focus-visible:not([data-pointer]), .is-dragging)) #scaleEnd,
+.sleep-clock-wrap[data-arc] .fine-scale { opacity: 1; }
+@media (hover: hover) { .sleep-clock-wrap:has(#dialAnchor:hover) #scaleAnchor, .sleep-clock-wrap:has(#dialEnd:hover) #scaleEnd { opacity: 1; } }
+.clock-hit, .arc-grip { fill: none; stroke: transparent; }
+.sleep-clock .clock-hit { stroke-width: 81; pointer-events: stroke; }
+.sleep-clock .arc-grip { stroke-width: calc(44px * var(--k, 1)); pointer-events: stroke; }
+@media (pointer: fine) { .clock-hit { cursor: pointer; } .arc-grip { cursor: grab; } .is-dragging :is(.clock-hit, .arc-grip) { cursor: grabbing; } }
 
 .clock-readout {
   position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -111,8 +178,9 @@
   font-variant-numeric: tabular-nums lining-nums; color: var(--ink);
 }
 #sleepDayLabel { min-height: 20px; font-size: 14px; line-height: 20px; color: var(--muted); }
+@media (max-width: 680px) { .clock-labels text { font-size: calc(10.5px * var(--k, 1)); letter-spacing: 0; } .clock-labels .minor { font-size: calc(9.5px * var(--k, 1)); } }
 @media (min-width: 681px) {
-  #sleepResultTime { font-size: clamp(44px, 14cqi, 64px); }
+  #sleepResultTime { font-size: clamp(44px, 14cqi, 104px); }
   .clock-readout { gap: 6px; }
 }
 
@@ -127,54 +195,57 @@
   width: 44px; height: 44px; margin: -22px; border-radius: 50%; outline: none;
   pointer-events: auto; touch-action: none; cursor: grab;
   transform: rotate(var(--a, 0deg)) translateY(calc(var(--r) * -1)) rotate(calc(var(--a, 0deg) * -1));
-  transition: transform 520ms var(--spring), opacity var(--t-ui);
+  transition: transform var(--turn), opacity var(--t-ui);
 }
-@media (pointer: coarse) { .dial-handle { width: 48px; height: 48px; margin: -24px; } }
-.sleep-clock-wrap:not([data-ready]) :is(.arc-rotation, .clock-arc, .latency-arc, .dial-handle),
-.sleep-clock-wrap:is(.is-dragging, .is-resizing) :is(.arc-rotation, .clock-arc, .latency-arc, .dial-handle) { transition: none; }
+@media (pointer: coarse) { .dial-handle { width: 56px; height: 56px; margin: -28px; } }
+.sleep-clock-wrap:is(:not([data-ready]), .is-dragging, .is-resizing) :is(.arc-rotation, .night-arc, .latency-arc, .latency-mark, .star-trails, .dial-light, .dial-handle),
+.sleep-clock-wrap:is(:not([data-ready]), .is-dragging, .is-resizing) .dial-bead::before { transition: none; }
 /* Short nights: sun and moon step apart so both beads and the arc stay visible */
 .sleep-clock-wrap[data-close] .dial-handle { --r: calc(var(--ring, 35.2778cqi) + var(--bead) * .62); }
 .sleep-clock-wrap[data-close] .dial-handle.is-end { --r: calc(var(--ring, 35.2778cqi) - var(--bead) * .62); }
 .dial-handle:focus-visible, .dial-handle.is-dragging { z-index: 2; }
 .dial-handle.is-dragging { cursor: grabbing; }
+/* Machined beads: the solid one is the time you set, the hollow one the other end (shape, not only colour) */
 .dial-bead {
-  --c: var(--sleep-gfx); --ic: var(--i-moon);
+  --c: var(--sleep-gfx); --ic: var(--i-crescent); --on: var(--bead-on);
   position: relative; display: block; width: var(--bead); height: var(--bead); border-radius: 50%;
-  border: 2px solid var(--c); background: var(--panel-top);
-  box-shadow: 0 0 0 3px var(--surface), 0 4px 12px -3px rgb(0 0 0 / .55);
-  transition: transform var(--t-ui) var(--spring-pop), box-shadow var(--t-ui) var(--ease-out);
+  background: radial-gradient(circle at 36% 26%, color-mix(in srgb, var(--c), #fff 62%), var(--c) 54%, color-mix(in srgb, var(--c), #000 24%));
+  box-shadow: 0 0 0 2px var(--groove), 0 2px 3px 1px rgb(0 0 0 / .5), 0 5px 9px rgb(0 0 0 / .45);
+  transition: transform 420ms var(--spring-pop), box-shadow var(--t-ui) var(--ease-out);
 }
 .dial-bead[data-icon=sun] { --c: var(--sun-gfx); --ic: var(--i-sun); }
-.dial-bead::before { content: ""; position: absolute; inset: 2px; background: var(--c); mask: var(--ic) center / 14px no-repeat; }
-@media (max-width: 680px) { .dial-bead::before { mask-size: 12px; } }
+.dial-bead::before { content: ""; position: absolute; inset: 2px; background: var(--on); mask: var(--ic) center / 14px no-repeat; transition: rotate var(--turn); }
+@media (max-width: 680px) { .dial-bead::before { mask-size: 13px; } }
 @media (min-width: 681px) { .dial-bead::before { mask-size: clamp(14px, 3.8cqi, 18px); } }
-/* Anchor solid, end hollow: shape, not only colour */
-.dial-handle:not(.is-end) .dial-bead { background: var(--c); }
-.dial-handle:not(.is-end) .dial-bead::before { background: var(--panel-top); }
-:root[data-theme=light] .dial-bead { box-shadow: 0 0 0 3px var(--panel-top), 0 4px 12px -4px rgb(40 48 30 / .45); }
-.dial-handle:is(:focus-visible:not([data-pointer]), .is-dragging) .dial-bead {
-  transform: scale(1.12);
-  box-shadow: 0 0 0 3px var(--surface), 0 0 0 9px color-mix(in srgb, var(--sleep-gfx) 30%, transparent), 0 6px 16px -4px rgb(0 0 0 / .6);
+/* The sun rolls along the ring, the lit side of the moon keeps facing it */
+@media (prefers-reduced-motion: no-preference) { .dial-bead[data-icon=sun]::before { rotate: calc(var(--a, 0deg) * 4); } }
+.dial-bead[data-icon=moon]::before { rotate: var(--lit, -91deg); }
+.is-end .dial-bead {
+  --on: var(--c);
+  background: radial-gradient(circle at 36% 26%, color-mix(in srgb, var(--bead-hollow), var(--c) 26%), var(--bead-hollow) 62%);
+  box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--groove), 0 2px 3px 1px rgb(0 0 0 / .5), 0 5px 9px rgb(0 0 0 / .45);
 }
-@media (hover: hover) {
-  .dial-handle:hover .dial-bead { transform: scale(1.12); box-shadow: 0 0 0 3px var(--surface), 0 0 0 9px color-mix(in srgb, var(--sleep-gfx) 24%, transparent); }
-}
-.dial-handle:focus-visible:not([data-pointer]) .dial-bead { outline: 2px solid var(--focus); outline-offset: 5px; }
+@media (hover: hover) { .dial-handle:hover .dial-bead { transform: scale(1.08); } }
+.dial-handle:is(:focus-visible:not([data-pointer]), .is-dragging) .dial-bead, .sleep-clock-wrap[data-arc] .dial-bead { transform: scale(1.16); }
+.dial-handle.is-dragging .dial-bead { box-shadow: 0 0 0 2px var(--groove), 0 3px 4px 1px rgb(0 0 0 / .4), 0 14px 18px -2px rgb(0 0 0 / .55); }
+.is-end.is-dragging .dial-bead { box-shadow: inset 0 0 0 2px var(--c), 0 0 0 2px var(--groove), 0 3px 4px 1px rgb(0 0 0 / .4), 0 14px 18px -2px rgb(0 0 0 / .55); }
+.dial-handle:focus-visible:not([data-pointer]) .dial-bead { outline: 2px solid var(--focus); outline-offset: 4px; }
 .dial-tip {
-  --d: 30px;
   position: absolute; left: 50%; top: 50%; padding: 4px 10px; border-radius: var(--r-pill);
   border: 1px solid var(--sleep-gfx); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-float);
   font: 500 13px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
-  translate: -50% calc(-100% - var(--d)); scale: .9; opacity: 0; pointer-events: none;
+  translate: -50% calc(-50% - 64px); scale: calc(.9 + var(--tip, 0) * .1); opacity: var(--tip, 0); pointer-events: none;
   transition: opacity var(--t-hover), scale var(--t-ui) var(--ease-out);
 }
-/* Outward along the handle's angle: the pill's near edge sits --d from the bead centre */
+.dial-handle.is-dragging, .sleep-clock-wrap[data-readout][data-arc]:not([data-close]) .dial-handle { --tip: 1; }
+.sleep-clock-wrap[data-readout] .dial-tip { padding: 6px 13px; font-size: 16px; }
 @supports (translate: calc(sin(1deg) * 1px)) {
-  .dial-tip { translate: calc((sin(var(--a, 0deg)) - 1) * 50% + sin(var(--a, 0deg)) * var(--d)) calc((-1 - cos(var(--a, 0deg))) * 50% - cos(var(--a, 0deg)) * var(--d)); }
+  /* Straight above the finger, leaning inwards to stay on a 320px page, and only in the upper half: there the hand covers the readout */
+  .dial-tip { translate: calc(-50% - sin(var(--a, 0deg)) * 32px) calc(-50% - 64px); }
+  .sleep-clock-wrap[data-readout] .dial-tip { opacity: min(var(--tip, 0), cos(var(--a, 0deg)) * 5 - .4); }
+  /* A mouse covers nothing: outward along the handle's angle, the pill's near edge 44px from the bead centre */
+  @media (min-width: 901px) { .sleep-clock-wrap:not([data-readout]) .dial-tip { translate: calc((sin(var(--a, 0deg)) - 1) * 50% + sin(var(--a, 0deg)) * 44px) calc((-1 - cos(var(--a, 0deg))) * 50% - cos(var(--a, 0deg)) * 44px); } }
 }
-.dial-handle.is-dragging .dial-tip { opacity: 1; scale: 1; }
-.sleep-clock-wrap[data-readout] .dial-tip { visibility: hidden; }
-@media (max-width: 900px) { .dial-tip { display: none; } }
 .dial-hint { margin-top: 10px; text-align: center; }
 @media (hover: none) and (pointer: coarse) { .hint-keys { display: none; } }
 
@@ -185,28 +256,34 @@
 .sleep-visual[data-invalid=true] #sleepResultTime { color: var(--muted); font-family: var(--font-mono); font-weight: 300; letter-spacing: .04em; margin-right: 0; }
 .sleep-visual[data-invalid=true] .timeline-stops b { font-family: var(--font-mono); font-weight: 400; letter-spacing: 0; }
 
-.clock-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 14px; font-size: 13px; line-height: 20px; color: var(--muted); }
-.clock-legend > span { display: inline-flex; align-items: center; gap: 8px; }
-.clock-legend i { flex: none; width: 18px; height: 8px; border-radius: 2px; background: var(--sleep-gfx); }
+/* One line down to 320px for every length: a second one would push the page while the ring turns */
+.clock-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px clamp(12px, 6vw - 7px, 22px); margin-top: 14px; font-size: clamp(12.5px, 3.9vw, 13px); line-height: 20px; color: var(--muted); }
+.clock-legend > span { display: inline-flex; align-items: center; gap: clamp(5px, 2vw - 1px, 8px); }
+.clock-legend i { flex: none; width: clamp(14px, 5vw - 2px, 18px); height: 8px; border-radius: 2px; background: var(--sleep-gfx); }
 .clock-legend .legend-latency { height: 4px; background: var(--data-gfx); }
 .sleep-visual[data-nolat] .legend-latency { opacity: .3; }
 .sleep-visual[data-nolat] .timeline-stops > div:nth-child(2) b { color: var(--muted); font-weight: 400; }
 
 /* Night bar + stops */
 .sleep-timeline { margin-top: 18px; padding-top: 4px; border-top: 1px solid var(--rule); }
-.night-bar { position: relative; display: flex; height: 10px; margin-top: 26px; border-radius: 5px; background: var(--track); }
-.night-bar i { flex: var(--g, 0) 1 0; min-width: 0; transition: flex-grow 520ms var(--spring), opacity var(--t-ui); }
+.night-bar {
+  position: relative; display: flex; height: 12px; padding: 2px; margin-top: 26px; border-radius: 6px; background: var(--groove);
+  box-shadow: inset 0 1px 3px rgb(0 0 0 / .45), 0 1px 0 rgb(255 255 255 / .09);
+}
+.night-bar i { flex: var(--g, 0) 1 0; min-width: 0; transition: flex-grow var(--turn), opacity var(--t-ui); }
 .sleep-visual:has(.sleep-clock-wrap:is(.is-dragging, :not([data-ready]))) .night-bar i { transition: none; }
 .night-bar .is-latency {
-  --g: var(--lat, 10); border-radius: 5px 0 0 5px;
+  --g: var(--lat, 10); border-radius: 4px 0 0 4px;
   background: repeating-linear-gradient(-45deg, var(--data-gfx) 0 2px, color-mix(in srgb, var(--data-gfx) 30%, transparent) 2px 4.5px);
 }
-.night-bar .is-sleep { --g: var(--len, 480); border-radius: 0 5px 5px 0; background: var(--sleep-gfx); }
-.night-bar[data-nolat] .is-sleep { border-radius: 5px; }
+.night-bar .is-sleep { --g: var(--len, 480); border-radius: 0 4px 4px 0; background: var(--glaze); clip-path: inset(0); }
+.sleep-visual:has(.sleep-clock-wrap:not([data-ready])) .is-sleep { clip-path: inset(0 100% 0 0); }
+.sleep-visual:has([data-dawn]) .is-sleep { transition: clip-path var(--turn); }
+.night-bar[data-nolat] .is-sleep { border-radius: 4px; }
 .night-bar .midnight {
   position: absolute; top: -21px; bottom: -3px; left: calc(var(--mid, 0) * 100%); width: 0;
   display: flex; flex-direction: column; align-items: center;
-  font: 500 11px/14px var(--font-mono); letter-spacing: .04em; color: var(--muted); white-space: nowrap;
+  font: 500 12px/14px var(--font-mono); letter-spacing: .04em; color: var(--muted); white-space: nowrap;
 }
 .night-bar .midnight::after {
   content: ""; flex: 1; width: 2px; margin-top: 2px; border-radius: 1px;
@@ -220,38 +297,57 @@
 .timeline-stops > div:nth-child(3) { align-items: flex-end; text-align: right; }
 .timeline-stops span { font-size: 13px; line-height: 18px; color: var(--muted); }
 .timeline-stops b {
-  margin-top: 2px; font: 500 22px/1.15 var(--font-display); letter-spacing: -.035em;
+  margin-top: 2px; font: 500 20px/1.15 var(--font-display); letter-spacing: -.035em;
   font-variant-numeric: tabular-nums lining-nums; color: var(--ink);
 }
 .timeline-stops small { min-height: 18px; font-size: 12px; line-height: 18px; color: var(--muted); }
 
-/* 681–900: legend and timeline beside the dial */
-@media (min-width: 681px) and (max-width: 900px) {
-  .sleep-visual {
-    display: grid; grid-template-columns: var(--dial) minmax(0, 1fr); column-gap: clamp(24px, 4vw, 40px);
-    grid-template-rows: auto 1fr auto auto auto 1fr;
-    grid-template-areas: "head head" "dial ." "dial hint" "dial legend" "dial time" "dial .";
-  }
-  .sleep-visual .panel-heading { grid-area: head; }
-  .sleep-clock-wrap { grid-area: dial; margin: 8px 0 0; }
-  .dial-hint { grid-area: hint; margin: 0 0 14px; text-align: left; }
-  .clock-legend { grid-area: legend; flex-direction: column; justify-content: flex-start; margin: 0; }
-  .sleep-timeline { grid-area: time; }
+/* Two columns: the words stand in the corners beside the dial and in one line below it */
+@media (min-width: 901px) {
+  .sleep-visual { container-type: inline-size; }
+  .sleep-visual .panel-heading { position: absolute; inset: var(--pad) var(--pad) auto; align-items: flex-start; pointer-events: none; }
+  .sleep-visual .panel-heading h2 { max-width: 7.4em; font-size: clamp(18px, 3.4cqi, 28px); }
+  .sleep-visual :is(.dial-hint, .clock-legend, .timeline-stops > div > span) { font-size: max(13px, 1.45cqi); }
+  .sleep-page .sleep-clock-wrap { margin-top: -4px; }
 }
+@media (min-width: 901px) and (max-width: 1024px) { .sleep-page .sleep-clock-wrap { margin-top: 42px; } }
+@media (min-width: 1300px) {
+  .sleep-visual { display: grid; grid-template-columns: auto 1fr; }
+  .sleep-visual > :not(.panel-heading) { grid-column: 1 / -1; }
+  .sleep-visual > .dial-hint { grid-column: 1; margin-top: 16px; }
+  .sleep-visual > .clock-legend { grid-column: 2; justify-content: flex-end; }
+}
+@media (min-width: 1300px) and (max-height: 760px) { .sleep-visual > .clock-legend { grid-column: 1 / -1; justify-content: center; } }
 
 /* Tuning panel */
-.duration-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.duration-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
 .duration-heading h2 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 #durationLabel {
-  font: 400 30px/1 var(--font-display); letter-spacing: -.045em; color: var(--sleep-text);
+  font: 400 clamp(26px, 8vw, 30px)/1 var(--font-display); letter-spacing: -.045em; color: var(--sleep-text);
   font-variant-numeric: tabular-nums lining-nums; white-space: nowrap;
 }
-.sleep-tuning .range-scale { position: relative; display: block; height: 16px; }
+.sleep-tuning .range {
+  --track: linear-gradient(90deg, transparent calc(14px + var(--p, 0) * (100% - 28px)), var(--groove) 0), var(--glaze);
+}
+.sleep-tuning .range::-webkit-slider-runnable-track { height: 10px; border-radius: 5px; box-shadow: inset 0 1px 2px rgb(0 0 0 / .3), 0 1px 0 rgb(255 255 255 / .09); }
+.sleep-tuning .range::-moz-range-track { height: 10px; border-radius: 5px; box-shadow: inset 0 1px 2px rgb(0 0 0 / .3), 0 1px 0 rgb(255 255 255 / .09); }
+.sleep-tuning .range::-webkit-slider-thumb { width: 28px; height: 28px; margin-top: -9px; border: 0; background: var(--knob); box-shadow: var(--knob-shadow); }
+.sleep-tuning .range::-moz-range-thumb { width: 28px; height: 28px; border: 0; background: var(--knob); box-shadow: var(--knob-shadow); }
+.sleep-tuning .range:focus-visible::-webkit-slider-thumb { box-shadow: var(--knob-shadow), 0 0 0 4px var(--surface), 0 0 0 6px var(--focus); }
+.sleep-tuning .range:focus-visible::-moz-range-thumb { box-shadow: var(--knob-shadow), 0 0 0 4px var(--surface), 0 0 0 6px var(--focus); }
+.sleep-tuning .range-scale { position: relative; display: block; height: 16px; margin-inline: 14px; }
 .sleep-tuning .range-scale > span { position: absolute; top: 0; left: calc(var(--at) * 100%); }
-.duration-presets { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
-.duration-presets .chip { padding-inline: 8px; }
-@media (max-width: 479px) { .duration-presets { gap: 6px; } .duration-presets .chip { padding-inline: 4px; font-size: 13.5px; } }
-@media (max-width: 359px) { .duration-presets { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.sleep-tuning .range-scale > :first-child { left: -14px; justify-content: flex-start; }
+/* Going to bed adds two naps: six chips instead of four */
+.duration-presets { display: grid; grid-template-columns: repeat(var(--chips, 4), minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.duration-presets:not(:has([hidden])) { --chips: 6; }
+.duration-presets .chip { padding-inline: 4px; }
+@media (max-width: 479px) {
+  .duration-presets { gap: 6px; }
+  .duration-presets:not(:has([hidden])) { --chips: 3; }
+  .duration-presets .chip { font-size: 13px; }
+}
+@media (max-width: 359px) { .duration-presets { --chips: 2; } .duration-heading h2 { font-size: 17px; } } /* "15 h 55" stays beside it in any font */
 .duration-fields, .latency-field { margin-top: 16px; }
 
 .sleep-presets { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--rule); }
@@ -276,6 +372,12 @@
 .preset-chip > .preset-delete { flex: none; justify-content: center; width: 44px; padding: 0; border-radius: 0 var(--r-pill) var(--r-pill) 0; color: var(--muted); }
 .preset-delete .icon { width: 16px; height: 16px; }
 .preset-chip > button:focus-visible { outline-offset: -2px; }
+/* Smallest phones: the name has the line to itself, its time stands below */
+@media (max-width: 359px) {
+  .preset-chip > button:first-child { display: grid; grid-template-columns: 16px auto minmax(0, 1fr); align-content: center; gap: 3px 8px; line-height: 1.2; text-align: left; }
+  .preset-icon { grid-row: span 2; align-self: center; }
+  .preset-name { grid-column: 2 / -1; }
+}
 @media (hover: hover) {
   .preset-chip:hover { border-color: var(--control-rule); }
   .preset-chip > button:first-child:hover { background: var(--surface-3); }
@@ -315,31 +417,89 @@
   .sleep-page .privacy-line .icon { display: inline-block; margin: 0 2px -2px 0; }
 }
 
-.sleep-compact { gap: 10px; padding: 0 4px 0 14px; }
 .compact-jump { display: grid; place-items: center; width: 44px; height: 44px; margin-left: -2px; border-radius: 50%; color: var(--sleep-text); }
 .compact-jump::after { content: ""; position: absolute; inset: 0; border-radius: var(--r-pill); }
 .compact-jump .icon { width: 18px; height: 18px; }
-.compact-jump:focus-visible { outline-offset: -4px; }
+.compact-jump:focus-visible { outline: none; }
+.compact-jump:focus-visible::after { outline: 2px solid var(--focus); outline-offset: -2px; }
 @media (hover: hover) { .compact-jump:hover { background: var(--surface-2); } }
 .sleep-compact i { flex: none; width: 18px; height: 18px; background: var(--c, var(--sleep-gfx)); mask: var(--ic, var(--i-moon)) center / contain no-repeat; }
 .sleep-compact[data-mode=bed] i { --c: var(--sun-gfx); --ic: var(--i-sun); }
+@media (max-width: 680px) {
+  .sleep-compact i { margin-right: 6px; }
+  .sleep-compact .compact-jump { width: 30px; margin: 0; }
+}
+@media (max-width: 374px) { .sleep-compact { left: 52px; padding-left: 6px; } .sleep-compact .compact-jump { width: 8px; } .compact-jump .icon { display: none; } }
+@media (min-width: 621px) and (max-width: 680px) { .sleep-compact { left: 216px; } } /* beside the word mark */
 @media (min-width: 681px) {
-  .sleep-compact { left: auto; right: max(var(--gutter), 50% - var(--wrap-max) / 2); translate: none; }
+  .sleep-compact { gap: 10px; padding: 0 4px 0 14px; left: auto; right: max(var(--gutter), 50% - var(--wrap-max) / 2); translate: none; }
   @starting-style { .sleep-compact { translate: 0 -12px; opacity: 0; } }
 }
 
 @media (forced-colors: active) {
-  .clock-arc, .latency-arc { stroke: Highlight; }
-  .clock-track, .clock-ticks path { stroke: GrayText; }
+  .dial-case, .star-trails, .arc-glow { display: none; }
+  .clock-arc, .latency-arc, .latency-mark { stroke: Highlight; }
+  .clock-ticks path { stroke: GrayText; }
   .clock-labels text { fill: CanvasText; }
-  .dial-bead { border-color: CanvasText; forced-color-adjust: none; background: Canvas; }
-  .dial-bead::before, .preset-icon, .sleep-compact i { background: CanvasText; }
+  .dial-bead { --on: Canvas; forced-color-adjust: none; background: CanvasText; box-shadow: 0 0 0 2px Canvas; }
+  .is-end .dial-bead { --on: CanvasText; background: Canvas; box-shadow: inset 0 0 0 2px CanvasText, 0 0 0 2px Canvas; }
+  .preset-icon, .sleep-compact i { background: CanvasText; }
+  .sleep-tuning .range::-webkit-slider-thumb { border: 3px solid CanvasText; background: Canvas; }
+  .sleep-tuning .range::-moz-range-thumb { border: 3px solid CanvasText; background: Canvas; }
+  .now-button[aria-pressed=true] { forced-color-adjust: none; border-color: Highlight; background: Highlight; color: HighlightText; }
   .night-bar :is(.is-latency, .is-sleep), .clock-legend :is(i, .legend-latency) { background: Highlight; }
 }
 
 #compareTimes {margin-top:20px}
 #compareTimes + .duration-presets {margin-top:8px}
 .duration-presets .chip {flex-direction:column;gap:4px;padding-block:9px;border-radius:12px;font-variant-numeric:tabular-nums}
-.duration-presets strong {font-size:16px}
+.duration-presets strong {font-size:16px;font-weight:600}
 .duration-presets .chip[aria-pressed=true]::before {display:none}
 .duration-presets .chip:not([aria-pressed=true]) strong {color:var(--sleep-text)}
+
+/* The night fills the card. A veil at its lower edge carries the words, a light one at the top keeps the stars behind the title. */
+@media screen{
+  .sleep-page .sleep-visual{--tint:.2s .05s;background:#071526;border-color:#071526}
+  .sleep-page .sleep-visual[data-sky=day][data-glides]{--tint:.2s .98s} /* a night takes a second to turn to day behind the words */
+  :root:not([data-theme=light]) .sleep-page .sleep-visual{border-color:#ffffff1f}
+  .sleep-page .sleep-visual :is(.panel-heading,.dial-hint,.clock-legend,.sleep-timeline){--ink:#f6f1e6;--muted:#c9d3df;--rule:#ffffff26;color:var(--ink)}
+  .sleep-page .sleep-visual :is(.dial-hint,.clock-legend,.sleep-timeline span,.sleep-timeline small){color:var(--muted)}
+  .sleep-page .sleep-visual .panel-heading :is(h2,.tag){color:inherit;border-color:currentColor;transition:color var(--tint),border-color var(--tint),background-color var(--tint),opacity .16s,translate .32s var(--spring)}
+  .sleep-page .sleep-visual .tag{background:#07152699}
+  .sleep-page .sleep-visual[data-sky=day]:has(.shore.live) .panel-heading :is(h2,.tag){color:#12293a}
+  .sleep-page .sleep-visual[data-sky=day]:has(.shore.live) .tag{background:#ffffff73}
+}
+/* Its picture reaches below the card and is cut there: in an upright box vista.js hangs sun and moon exactly behind the dial. */
+.sleep-page .shore{--below:0px;inset:0 0 calc(var(--below) * -1);grid-area:auto;margin:0;height:auto;border-radius:0;box-shadow:none;clip-path:inset(0 0 var(--below) round calc(var(--r-panel) - 1px))}
+@media(min-width:681px){.sleep-page .shore{--below:36vw}}
+@media(min-width:901px){.sleep-page .shore{--below:80px}}
+@media(min-width:1025px){.sleep-page .shore{--below:calc(var(--card) * .3)}}
+.sleep-page .shore::after{
+  --words:232px; /* from the lower edge to the top of the first line */
+  content:"";display:block;position:absolute;inset:auto 0 var(--below);height:calc(var(--words) + 100px);z-index:1;
+  background:linear-gradient(to top,#071526 calc(var(--words) * .55),#071526cc var(--words),#07152655 calc(var(--words) + 40px),transparent);
+}
+@media(min-width:541px){.sleep-page .shore::after{--words:218px}}
+@media(min-width:1300px){.sleep-page .shore::after{--words:194px}}
+.sleep-page .shore::before{content:"";position:absolute;inset:0 0 auto;height:120px;z-index:1;background:linear-gradient(#071526c4 20%,transparent);transition:opacity var(--tint,0s)}
+.sleep-page .sleep-visual[data-sky=day] .shore.live::before{opacity:0}
+.sleep-page .dial-case{box-shadow:0 0 0 1px rgb(0 0 0/.35),0 14px 40px -8px rgb(2 8 18/.75)}
+
+/* While the keyboard covers the dial, the title of the card is the result. */
+.live-result{display:none}
+@media(max-width:680px){
+  .sleep-visual .panel-heading{position:relative}
+  .live-result{position:absolute;left:0;top:50%;display:flex;align-items:baseline;gap:9px;margin:0;font-size:14px;color:var(--muted);translate:0 calc(-50% + 9px);opacity:0;pointer-events:none;transition:color var(--tint),opacity .16s,translate .32s var(--spring)}
+  .live-result b{font:600 32px/1 var(--font-display);letter-spacing:-.045em;font-variant-numeric:tabular-nums;color:#cbb8ff;transition:color var(--tint)}
+  .sleep-visual[data-sky=day]:has(.shore.live) .live-result{color:#12293a}
+  .sleep-visual[data-sky=day]:has(.shore.live) .live-result b{color:#4b2f9e}
+  .live-result small{font-size:14px}
+  .sleep-page:has(#anchorTime:focus) .sleep-visual .panel-heading h2{opacity:0;translate:0 -9px}
+  .sleep-page:has(#anchorTime:focus) .live-result{opacity:1;translate:0 -50%}
+}
+
+/* Paper: the night on one sheet, without the controls */
+@media print {
+  .sleep-anchor, .sleep-tuning, .sleep-guidance, .privacy-line, .local-badge, .tool-lead, .dial-hint, .sleep-page .site-footer { display: none !important; }
+  .sleep-page :is(.sleep-clock-wrap, .night-bar), .clock-legend i { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

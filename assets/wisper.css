@@ -1,200 +1,334 @@
-/* Wisperpfister page. Page-scoped; loads after core.css. */
-.wisper-page { --accent-text: var(--wisper-text); }
-.wisper-page .tool-main { padding-top: 16px; }
-.wisper-page .film-text { background-position: 100% 0; }
-@media (min-width: 681px) { .wisper-page .tool-main { padding-top: 28px; } }
+/* Wisperpfister page. Page-scoped; loads after core.css and kiste.css. */
+.wisper-page {
+  --accent-text: var(--wisper-text); --font-voice: Georgia, "Times New Roman", serif;
+  --side: max(var(--gutter), (100vw - var(--wrap-max)) / 2); --col: calc(100vw - 2 * var(--side));
+  --name: 7.1; /* width of the headline, in its own type size */
+  /* Three strokes of the same pen: pressed at the start, light at the end */
+  --pen-a: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M.4 5.3C10 3.6 24 5 40 4.4 60 3.7 80 4.4 99.6 1.8c.5.6.4 1.3-.2 1.7C82 6.4 61 5.9 42 6.9 26 7.8 10 6.9.9 8.6-.2 7.9-.2 6.2.4 5.3Z'/%3E%3C/svg%3E");
+  --pen-b: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M.3 3.200C14 4.800 30 2.700 47 3.700 66 4.800 82 3.900 99.700 5.700c.4.6.2 1.300-.4 1.600C80 6.600 64 7.300 46 6.300 28 5.400 13 7.700.8 6.500-.2 5.600-.3 4 .3 3.200Z'/%3E%3C/svg%3E");
+  --pen-c: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 10' preserveAspectRatio='none'%3E%3Cpath d='M.5 6.200C12 4.200 20 6 36 4.300 55 2.400 74 5.800 99.500 3.200c.5.7.3 1.400-.4 1.700C78 8 56 5.200 38 7 22 8.500 12 7 1 9 0 8.300-.1 7.100.5 6.200Z'/%3E%3C/svg%3E");
+}
+.wisper-page:lang(en) { --name: 5.5; }
+.wisper-page :is(li, dd) { text-wrap: pretty; }
 
-/* Demo + facts; DOM order = visual order */
-.wisper-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
-@media (min-width: 681px) { .wisper-layout { gap: 20px; } }
-@media (min-width: 901px) { .wisper-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+/* By night the whole page is the night of the voice, its header as well. By day it leaves the paper of the site and comes back to it. */
+:root:not([data-theme=light]):has(> .wisper-page) { --bg: #130b20; --glass: rgb(19 11 32 / .93); --surface-2: #28183a; --surface-3: #3b2650; }
+.wisper-page .tool-main {
+  --deep: #0f0918; --field: #0b0612; --rule: #3d2a4a; --rule-strong: #584066; --control-rule: #8d789c;
+  --panel-top: #28183a; --surface: #1c1129; --surface-2: #28183a; --surface-3: #3b2650; --pill-raised: #513a68; --muted: #cbbfd6; --faint: #b7a8c5;
+  padding-top: 0; overflow-x: clip; background: linear-gradient(var(--deep) calc(100% - 900px), var(--bg));
+}
+:root[data-theme=light] .wisper-page .tool-main {
+  --silk: day; --deep: #f5e6dc; --field: #ffffff; --rule: #e0d2c6; --rule-strong: #bdaea2; --control-rule: #7c7067;
+  --panel-top: #ffffff; --surface: #fffdf8; --surface-2: #f1e8dc; --surface-3: #e8ddcf; --pill-raised: #ffffff; --muted: #4c4a4e; --faint: #615c60;
+}
 
-/* 1. Dictation sample */
-.wisper-demo { display: grid; gap: 16px; }
-.wisper-demo .panel-heading { margin-bottom: 0; }
-.wisper-switch { max-width: 300px; }
+/* 1. The stage: name, voice, key and field, as wide as the window */
+.wisper-stage {
+  position: relative; isolation: isolate; padding-bottom: 28px;
+  background: radial-gradient(90% 60% at 24% 56%, #4a1a5a66, transparent 70%), linear-gradient(var(--bg), #1f1030 34%, #170d24 70%, var(--deep));
+}
+:root[data-theme=light] .wisper-stage { background: radial-gradient(70% 55% at 24% 56%, #ffd0e24d, transparent 70%), linear-gradient(var(--bg), #fdf1ec 40%, var(--deep)); }
+
+.wisper-page .tool-intro { position: relative; z-index: 3; display: block; padding-block: 12px 0; }
+.wisper-page h1 { font-size: calc(var(--col) / var(--name)); line-height: .92; letter-spacing: -.055em; }
+.wisper-page h1 b { margin-left: -.07em; font-weight: inherit; } /* the full stop closes up to the g */
+.wisper-page .tool-lead { display: block; width: fit-content; margin-top: 10px; font-size: 16px; }
+.wisper-soonline { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: -4px 0 -6px 4px; color: var(--ink); font-size: 14px; font-weight: 600; text-decoration: none; }
+:is(.wisper-soonline, .wisper-soon) .status-dot { background: var(--wisper-gfx); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wisper-gfx) 18%, transparent); }
+
+/* Phones: what you see lies above the hand. The whole key is on the first screen of an iPhone with both Safari bars (393 x 660) */
+.wisper-demo {
+  --row: 122px; /* the silk's */
+  display: grid; gap: 11px 12px;
+  grid-template: "field field field field" "said said said said" "silk silk silk silk" var(--row) "one key key two" "play play device device" "notes notes notes notes" / minmax(0, 1fr) 100px 52px minmax(0, 1fr);
+}
+.wisper-demo .panel-heading { display: contents; }
+.wisper-demo h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wisper-demo .tag { grid-area: said; place-self: start end; padding: 0; border: 0; letter-spacing: .06em; }
+.wisper-switch { grid-area: device; align-self: center; }
 /* The platform choice works without JavaScript */
-[data-only=iphone] { display: none; }
-.wisper-demo:has(input[value=iphone]:checked) [data-only=iphone] { display: inline-flex; }
-.wisper-demo:has(input[value=iphone]:checked) [data-only=mac] { display: none; }
-[data-only] { align-items: center; gap: 6px; }
-[data-only=mac] { display: inline-flex; }
+.wisper-demo:not(:has(input[value=iphone]:checked)) [data-only=iphone], .wisper-demo:has(input[value=iphone]:checked) [data-only=mac] { display: none; }
 
-.wisper-steps { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.wisper-steps li {
-  display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px 0 6px; border-radius: var(--r-pill);
-  border: 1px solid var(--rule-strong); background: var(--surface-2); color: var(--muted); font-size: 14px; font-weight: 600; line-height: 1.2;
-  transition: color var(--t-ui), background-color var(--t-ui), border-color var(--t-ui);
-}
-.wisper-steps .icon { width: 16px; height: 16px; }
-.wisper-step-num {
-  display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--surface-3);
-  font: 500 var(--fs-label)/1 var(--font-mono); letter-spacing: .04em; color: var(--muted);
-  transition: background-color var(--t-ui), color var(--t-ui);
-}
-.wisper-steps kbd {
-  display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 7px;
-  border: 1px solid var(--control-rule); background: var(--panel-top); color: var(--ink); box-shadow: inset 0 -2px 0 var(--rule-strong);
-  font: 600 14px/1 var(--font-sans);
-  transition: transform var(--t-press) var(--ease-out), box-shadow var(--t-press);
-}
-.wisper-demo:is([data-phase=listen], [data-phase=clean]) [data-step=listen],
-.wisper-demo[data-phase=clean] [data-step=clean] { color: var(--ink); border-color: var(--wisper-gfx); background: var(--wisper-soft); }
-.wisper-demo:is([data-phase=listen], [data-phase=clean]) [data-step=listen] .wisper-step-num,
-.wisper-demo[data-phase=clean] [data-step=clean] .wisper-step-num { background: var(--wisper-fill); color: var(--wisper-on); }
-.wisper-demo[data-phase=listen] kbd { transform: translateY(1px); box-shadow: inset 0 -1px 0 var(--rule-strong); }
+/* The silk's own row; its canvas covers the whole stage because waves swing out of it and the line runs on into the field */
+.wisper-demo .sound-silk { position: static; grid-area: silk; margin: -14px calc(-1 * var(--side)) 0; }
+.wisper-demo .sound-silk canvas { position: absolute; inset: 0; z-index: 1; }
+html:not(.js) .wisper-demo { --row: auto; } /* only as high as the choice of device */
+html:not(.js) .wisper-demo .sound-silk, html:not(.js) .wisper-hand { display: none; }
 
-/* Level meter: quiet at rest, a finite run while the sample listens */
-.wisper-meter { display: flex; align-items: center; justify-content: space-between; gap: 3px; height: 44px; padding-inline: 2px; }
-.wisper-meter i {
-  flex: 0 1 6px; height: calc(var(--h) * 100%); min-height: 4px; border-radius: 3px;
-  background: linear-gradient(180deg, var(--wisper-gfx), color-mix(in srgb, var(--wisper-gfx) 45%, transparent));
-  transform: scaleY(.16); transform-origin: 50% 50%; transition: transform var(--t-move) var(--ease-out);
+.wisper-hand, .wisper-steps { display: contents; }
+.wisper-key {
+  position: relative; z-index: 2; grid-area: key; justify-self: center; width: 156px; height: 146px; margin-top: -84px; padding: 0; border: 0; border-radius: 28px;
+  background: none; color: inherit; cursor: pointer; touch-action: none;
 }
-.wisper-demo[data-phase=listen] .wisper-meter i { animation: wisper-level 300ms var(--ease-in-out) calc(var(--k) * -41ms) 7 alternate both; }
-@keyframes wisper-level { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+/* A long touch selects no words. There is no link or picture in it that would call a menu */
+.wisper-key, .wisper-steps, .wisper-demo .sound-silk { user-select: none; -webkit-user-select: none; }
+/* The iPhone key is tapped: a thumb that starts on it still scrolls the page */
+.wisper-demo:has(input[value=iphone]:checked) .wisper-key { touch-action: manipulation; }
+.wisper-key:focus-visible { outline-offset: -8px; }
+[data-wisper-play] { grid-area: play; justify-self: start; }
+.wisper-steps { margin: 0; padding: 0; list-style: none; }
+.wisper-steps li { position: relative; grid-area: one; display: grid; align-self: start; padding-top: 6px; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--muted); transition: color var(--t-ui); }
+.wisper-steps li + li { grid-area: two; text-align: right; }
+.wisper-step-num { display: block; margin-bottom: 4px; font: 500 var(--fs-label)/1.2 var(--font-mono); letter-spacing: .1em; color: var(--wisper-text); }
+/* Both devices' texts share one place, the other one unseen: choosing a device never changes the height */
+.wisper-steps [data-only] { grid-area: 2 / 1; transition: none; } /* reduced motion gives everything a very short one: a frame late */
+.wisper-demo:not(:has(input[value=iphone]:checked)) .wisper-steps [data-only=iphone], .wisper-demo:has(input[value=iphone]:checked) .wisper-steps [data-only=mac] { display: block; visibility: hidden; }
+.wisper-steps kbd { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-block: -6px; border: 1px solid var(--control-rule); border-radius: 5px; color: var(--ink); font: 600 12px/1 var(--font-sans); }
+.wisper-demo[data-phase=listen] [data-step=listen], .wisper-demo[data-phase=clean] [data-step=clean], .wisper-demo[data-said=all] [data-step=clean] { color: var(--ink); }
 
+/* The spoken sentence. Words come out of the threads still glowing and cool down to ink; a pen strikes what falls away. */
 .wisper-label { display: block; margin-bottom: 6px; font: 500 var(--fs-label)/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.wisper-said { padding: 14px 16px; border-radius: var(--r-md); border: 1px dashed var(--rule-strong); }
-.wisper-raw { min-height: 3.1em; font-size: 17px; line-height: 1.55; color: var(--muted); }
-.wisper-raw [data-word] { transition: opacity 180ms var(--ease-out), color var(--t-ui); }
-.wisper-demo[data-phase=listen] .wisper-raw [data-word]:not([data-on]) { opacity: 0; }
+.wisper-said { grid-area: said; }
+.wisper-said > * { position: relative; z-index: 2; }
+.wisper-raw { font: italic calc(var(--col) / 14.2)/1.3 var(--font-voice); letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; }
+.wisper-raw [data-word] { display: inline-block; transition: opacity 120ms linear, translate 460ms var(--spring-pop), scale 460ms var(--ease-out), color 700ms var(--ease-in-out); }
+.wisper-demo[data-phase=listen] .wisper-raw [data-word]:not([data-on]) { opacity: 0; translate: 0 var(--out, .62em); scale: .94 1.3; color: var(--wisper-text); transition: none; }
 .wisper-raw del { position: relative; text-decoration: none; color: var(--faint); }
-.wisper-raw del::after {
-  content: ""; position: absolute; left: -2px; right: -2px; top: 54%; height: 2px; border-radius: 1px; background: var(--wisper-gfx);
-  transform-origin: left center; transition: transform var(--t-move) var(--ease-out) calc(var(--k, 0) * 90ms);
+:is(.wisper-raw, .specimen) del::after {
+  content: ""; position: absolute; inset: auto -.1em calc(50% - .29em); height: .36em; background: var(--wisper-gfx); mask: var(--pen, var(--pen-a)) center / 100% 100% no-repeat;
 }
-.wisper-demo[data-phase=listen] .wisper-raw del { color: var(--muted); }
-.wisper-demo[data-phase=listen] .wisper-raw del::after { transform: scaleX(0); transition: none; }
+.wisper-raw del::after { transition: clip-path var(--ms, 100ms) linear var(--at, 0ms); clip-path: inset(0); }
+.wisper-raw del:nth-of-type(3n + 2) { --pen: var(--pen-b); } .wisper-raw del:nth-of-type(3n) { --pen: var(--pen-c); }
+.wisper-demo[data-phase=listen] .wisper-raw del { color: inherit; }
+.wisper-demo[data-phase=listen] .wisper-raw del::after { clip-path: inset(0 100% 0 0); transition: none; }
 
-.wisper-field {
-  position: relative; padding: 0 16px 16px; border-radius: var(--r-md); border: 1px solid var(--control-rule);
-  background: var(--field); box-shadow: var(--shadow-press); overflow: clip;
-}
+.wisper-field { grid-area: field; display: grid; align-content: start; padding: 0 16px 14px; border-radius: var(--r-md); border: 1px solid var(--control-rule); background: var(--field); }
 .wisper-field-bar {
-  display: flex; align-items: center; gap: 6px; margin: 0 -16px 14px; padding: 10px 16px; border-bottom: 1px solid var(--rule);
+  grid-area: 1 / 1; display: flex; align-items: center; gap: 6px; margin: 0 -16px 10px; padding: 7px 16px; border-bottom: 1px solid var(--rule);
   font-size: 13px; font-weight: 600; color: var(--muted);
 }
+.wisper-field .wisper-label { grid-area: 1 / 1; place-self: center end; margin: 0 0 10px; }
 .wisper-field-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--surface-3); }
-.wisper-field-bar span { margin-left: 8px; }
-.wisper-final { min-height: 1.5em; font-size: 20px; font-weight: 600; line-height: 1.5; letter-spacing: -.01em; color: var(--ink); transition: opacity 240ms var(--ease-out), translate 420ms var(--ease-out); }
-.wisper-demo:is([data-phase=listen], [data-phase=clean]) .wisper-final { opacity: 0; translate: 0 6px; transition: none; }
-.wisper-caret { display: inline-block; width: 2px; height: 1.1em; margin-left: 3px; vertical-align: -.16em; border-radius: 1px; background: var(--wisper-gfx); }
-.wisper-demo[data-phase=done] .wisper-caret { animation: wisper-caret 1s steps(1) 3; }
+.wisper-field-bar i + span { margin-left: 8px; }
+.wisper-demo:has(input[value=iphone]:checked) .wisper-field-bar i { display: none; }
+.wisper-demo:has(input[value=iphone]:checked) .wisper-field-bar span { margin-left: 0; }
+.wisper-final { min-height: 1.4em; font-size: 20px; font-weight: 600; line-height: 1.4; letter-spacing: -.015em; color: var(--ink); }
+.wisper-final span { display: inline-block; transform-origin: 0 50%; }
+.wisper-final :is(span, i) { position: relative; z-index: 2; } /* in front of the threads: they fly through them */
+.wisper-demo[data-phase=listen] .wisper-final, .wisper-demo[data-phase=clean] .wisper-caret { opacity: 0; }
+.wisper-caret { display: inline-block; width: 2px; height: 1.12em; margin-left: 3px; vertical-align: -.2em; border-radius: 1px; background: var(--wisper-gfx); }
+.wisper-demo[data-phase=done] .wisper-caret { animation: wisper-caret 1s steps(1) 700ms 3; }
 @keyframes wisper-caret { 50% { opacity: 0; } }
 
+.wisper-notes { grid-area: notes; display: grid; align-content: start; row-gap: 6px; }
+.wisper-status { min-height: 2.9em; font-size: 14px; line-height: 1.45; color: var(--ink); } /* two lines, always: nothing below moves */
 /* theme.js sets .js in <head>: the button is there from the first paint, no shift */
 html:not(.js) [data-wisper-play] { display: none; }
-.wisper-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-.wisper-status { flex: 1 1 14em; min-height: 1.45em; font-size: 14px; line-height: 1.45; color: var(--muted); }
-.wisper-demo .fineprint { margin-top: -4px; }
 
-/* 2. Facts */
-.wisper-facts { display: grid; gap: 18px; justify-items: start; }
-.wisper-facts h2, .wisper-privacy h2 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
-.wisper-facts .text-cta { min-height: 44px; text-decoration: none; }
-.wisper-list { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.wisper-list li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; font-size: 15px; line-height: 1.55; color: var(--muted); }
-.wisper-list .icon { width: 36px; height: 36px; padding: 8px; border-radius: 50%; color: var(--wisper-text); background: var(--wisper-soft); }
-.wisper-list b { color: var(--ink); font-weight: 600; }
-.wisper-list span { padding-top: 6px; }
-/* Two columns: the facts fill the height of the demo instead of leaving a gap below */
-@media (min-width: 901px) {
-  .wisper-layout { align-items: stretch; }
-  .wisper-facts { grid-template-rows: auto 1fr auto; }
-  .wisper-facts .wisper-list { width: 100%; grid-auto-rows: 1fr; gap: 0; }
-  .wisper-facts .wisper-list li { grid-template-columns: 44px minmax(0, 1fr); gap: 18px; align-content: center; align-items: center; padding-block: 16px; border-top: 1px solid var(--rule); font-size: 16px; }
-  .wisper-facts .wisper-list li:last-child { border-bottom: 1px solid var(--rule); }
-  .wisper-facts .wisper-list .icon { width: 44px; height: 44px; padding: 10px; }
-  .wisper-facts .wisper-list span { padding-top: 0; }
-  .wisper-facts .wisper-list b { display: block; margin-bottom: 2px; font-size: 18px; letter-spacing: -.01em; }
+@media (max-width: 389px) {
+  .wisper-demo { grid-template-columns: minmax(0, 1fr) 90px 46px minmax(0, 1fr); }
+  .wisper-key { width: 136px; height: 128px; margin-top: -66px; }
+  /* The picture of the key is wider than the key: the labels use its empty margin */
+  .wisper-steps li { margin-right: -24px; }
+  .wisper-steps li + li { margin: 0 0 0 -24px; }
+}
+@media (max-width: 359px) {
+  .wisper-demo { grid-template-areas: "field field field field" "said said said said" "silk silk silk silk" "one key key two" "play play play play" "device device device device" "notes notes notes notes"; }
+  [data-wisper-play] { justify-self: stretch; }
 }
 
-/* 3. Platforms */
-.wisper-section { padding-top: clamp(56px, 8vw, 112px); }
-.wisper-heading { margin-bottom: clamp(20px, 3vw, 40px); }
+/* From here on the spoken sentence is as wide as the stage, step one stands above it, step two beside the field */
+@media (min-width: 681px) {
+  .wisper-stage { padding-bottom: 34px; }
+  .wisper-page .tool-intro { padding-top: 26px; }
+  .wisper-page h1 { font-size: min(var(--col) / var(--name), 18.5svh, 200px); line-height: .9; }
+  .wisper-page .tool-lead { margin-top: 18px; font-size: clamp(18px, 1.4vw, 24px); }
+  .wisper-page .tool-intro .local-badge { position: absolute; right: 0; top: 20px; }
+  .wisper-soonline { display: none; }
+  .wisper-demo {
+    --row: clamp(236px, 33svh, 420px); --switch: clamp(200px, 21vw, 260px); gap: 0 clamp(28px, 3.4vw, 64px); margin-top: 0;
+    grid-template: "silk silk" var(--row) "one one" "said said" "two field" "notes field" 1fr / minmax(0, 5fr) minmax(0, 7fr);
+  }
+  .wisper-demo .tag { grid-area: one; grid-column: 2; place-self: end; }
+  .wisper-switch { grid-area: silk; place-self: end; z-index: 3; width: var(--switch); margin-block: 18px; }
+  .wisper-demo .sound-silk { margin: 0 calc(-1 * var(--side)) 0 0; }
+  /* The key stands on the line, everything else that starts something at the other end of it */
+  .wisper-key { grid-area: silk; place-self: end start; width: min(28vw, 300px, (var(--row) - 10px) * 300 / 277); height: auto; aspect-ratio: 300 / 277; margin: 0 0 4px -34px; }
+  [data-wisper-play] { grid-area: silk; place-self: end; z-index: 3; margin: 0 calc(var(--switch) + 14px) 23px 0; }
+  .wisper-steps li { grid-template-columns: auto minmax(0, 1fr); align-items: center; align-self: stretch; gap: 12px; padding-top: 14px; border-top: 1px solid var(--rule-strong); font-size: 15px; }
+  .wisper-steps li + li { margin-top: 22px; text-align: left; }
+  .wisper-steps [data-only] { grid-area: 1 / 2; }
+  .wisper-step-num { margin: 0; }
+  /* The hairline fills while the step is under way */
+  .wisper-steps li::before { content: ""; position: absolute; inset: -1px 0 auto; height: 2px; background: var(--wisper-gfx); transform: scaleX(0); transform-origin: right; transition: transform 260ms var(--ease-out); }
+  .wisper-demo:not([data-phase=done]) [data-step]::before { transform-origin: left; }
+  .wisper-demo:is([data-phase=listen], [data-phase=clean]) [data-step=listen]::before { transform: scaleX(var(--said, 0)); }
+  .wisper-demo[data-phase=clean] [data-step=clean]::before { transform: none; transition-duration: 1s; }
+  .wisper-said { display: contents; }
+  .wisper-said .wisper-label { grid-area: one; grid-column: 2; place-self: end start; margin: 0; }
+  .wisper-raw { --out: -.62em; grid-area: said; margin-top: 6px; font-size: clamp(34px, var(--col) / 25.2, 60px); line-height: 1.24; }
+  .wisper-field { margin-top: 22px; padding: 0 20px 16px; }
+  .wisper-field-bar { margin: 0 -20px 12px; padding: 9px 20px; }
+  .wisper-field .wisper-label { margin-bottom: 12px; }
+  .wisper-final { font-size: clamp(24px, 2.35vw, 36px); line-height: 1.3; }
+  .wisper-notes { margin-top: 10px; }
+}
+@media (min-width: 1101px) { .wisper-page { --name: 8.1; } .wisper-page:lang(en) { --name: 6.4; } }
+@media (min-width: 1300px) { .wisper-status { min-height: 1.45em; } } /* here every line of it fits on one */
+/* A phone on its side: the key on the left, its words and the field beside it, all of it above the fold */
+@media (min-width: 681px) and (max-height: 480px) {
+  .wisper-demo {
+    --row: 112px; gap: 0 clamp(18px, 2.4vw, 28px); margin-top: 0;
+    grid-template: "hand silk silk" var(--row) "hand one two" "hand said field" "head head head" "notes notes notes" / auto minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .wisper-demo .tag { grid-area: head; place-self: center start; margin-top: 14px; }
+  .wisper-switch { grid-area: head; margin: 14px 0 0; }
+  .wisper-key { grid-area: hand; place-self: start; width: 168px; margin: -6px 0 0 -16px; }
+  [data-wisper-play] { grid-area: head; margin-bottom: 5px; }
+  .wisper-steps li, .wisper-steps li + li { margin: 0; padding-top: 10px; font-size: 14px; }
+  .wisper-said { display: block; }
+  .wisper-said .wisper-label { display: none; }
+  .wisper-raw { font-size: 20px; line-height: 1.35; }
+  .wisper-field { margin-top: 8px; padding: 0 16px 10px; }
+  .wisper-field-bar { margin: 0 -16px 6px; padding: 4px 16px; }
+  .wisper-field .wisper-label { margin-bottom: 6px; }
+  .wisper-final { font-size: 17px; }
+}
+
+/* 2. What it does: a type specimen, one line for each */
+.wisper-facts { padding-top: clamp(48px, 7vw, 104px); }
+.wisper-facts h2 { font-size: clamp(30px, 4.2vw, 60px); line-height: 1; letter-spacing: -.045em; }
+.wisper-facts ul { display: grid; margin: 18px 0 10px; padding: 0; list-style: none; }
+.wisper-facts li { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 16px; align-items: center; padding-block: 18px; border-top: 1px solid var(--rule-strong); font-size: 15px; line-height: 1.5; color: var(--muted); }
+.wisper-facts b { display: block; margin-bottom: 2px; color: var(--ink); font-weight: 600; }
+.specimen { font: italic 44px/1.1 var(--font-voice); letter-spacing: -.03em; color: var(--wisper-text); white-space: nowrap; }
+.specimen :is(del, u) { position: relative; text-decoration: none; }
+.specimen del::after { inset-inline: -.1em; bottom: .28em; height: .26em; background: var(--ink); }
+.specimen u::after { content: ""; position: absolute; inset: auto -.05em -.13em; height: .2em; background: currentColor; mask: var(--pen-b) center / 100% 100% no-repeat; }
+svg.specimen { width: 100%; height: auto; stroke-width: 1; }
+.wisper-facts .text-cta, .wisper-privacy .text-cta { min-height: 44px; text-decoration: none; }
+@media (min-width: 681px) {
+  .wisper-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .wisper-facts ul { grid-column: 1 / -1; margin: clamp(24px, 3vw, 44px) 0 0; border-bottom: 1px solid var(--rule-strong); }
+  .wisper-facts .text-cta { grid-area: 1 / 2; }
+  .wisper-facts li { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 3.4vw, 64px); padding-block: clamp(10px, 1.1vw, 18px) clamp(16px, 1.7vw, 28px); font-size: clamp(16px, 1.2vw, 20px); }
+  .wisper-facts b { margin-bottom: 4px; color: var(--ink); font-size: clamp(18px, 1.55vw, 26px); letter-spacing: -.015em; }
+  .specimen { font-size: clamp(84px, 10.4vw, 200px); line-height: 1.12; letter-spacing: -.045em; }
+  svg.specimen { width: min(100%, 3.4em); }
+}
+/* Struck, underlined and drawn by scrolling; complete wherever that is not supported */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .specimen :is(del, u)::after, svg.specimen { animation: write linear both; animation-timeline: view(); animation-range: cover 14% cover 34%; }
+  }
+}
+@keyframes write { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+/* 3. Platforms: two halves of the window, one key each, standing in its own ripples */
+.wisper-section { padding-top: clamp(64px, 8vw, 112px); }
 .wisper-heading .eyebrow { margin-bottom: 12px; }
 .wisper-heading h2 { font-size: clamp(30px, 4.2vw, 60px); }
-.platform-grid { display: grid; gap: 12px; }
-@media (min-width: 681px) { .platform-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
-.platform-card { display: grid; gap: 12px; align-content: start; justify-items: start; }
-.platform-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 8px; border-radius: 14px; color: var(--wisper-on); background: var(--wisper-fill); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .14), inset 0 1px 0 rgb(255 255 255 / .35); }
-.platform-card h3 { font-size: clamp(22px, 2.2vw, 30px); line-height: 1.08; letter-spacing: -.03em; }
-.platform-card > p:not(.eyebrow, .platform-needs) { max-width: 34em; font-size: 15px; line-height: 1.55; color: var(--muted); }
+.platform-grid { display: grid; }
+.platform-card { --l: var(--gutter); --r: var(--gutter); position: relative; isolation: isolate; display: grid; justify-items: start; gap: 12px; padding: 0 var(--r) 40px var(--l); }
+.platform-icon {
+  --ring: #ff9ec7;
+  position: relative; z-index: -1; isolation: isolate; display: grid; place-items: center; overflow: clip;
+  color: var(--ring); touch-action: manipulation; user-select: none; -webkit-user-select: none;
+}
+:root[data-theme=light] .platform-icon { --ring: #b8487f; }
+.platform-card .platform-icon { justify-self: stretch; height: 84vw; margin: 0 calc(-1 * var(--r)) -44px calc(-1 * var(--l)); mask-image: linear-gradient(transparent, #000 60px calc(100% - 60px), transparent); }
+.platform-card .keycap { width: 56vw; height: auto; aspect-ratio: 236 / 218; }
+.rings { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.rings ellipse { opacity: calc(.62 - var(--n) * .09); vector-effect: non-scaling-stroke; }
+.rings ellipse:nth-child(1) { --n: 0; } .rings ellipse:nth-child(2) { --n: 1; } .rings ellipse:nth-child(3) { --n: 2; }
+.rings ellipse:nth-child(4) { --n: 3; } .rings ellipse:nth-child(5) { --n: 4; } .rings ellipse:nth-child(6) { --n: 5; }
+/* A press sends one ring through the ripples */
+.platform-icon.is-struck ellipse { animation: ripple 620ms var(--ease-out) calc(var(--n) * 70ms); }
+@keyframes ripple { 25% { opacity: 1; stroke-width: 3px; translate: 0 5px; } }
+.platform-card .eyebrow { color: var(--ink); } /* over the ripples pink would be too weak */
+.platform-card h3 { font-size: clamp(30px, 3.2vw, 60px); line-height: 1; letter-spacing: -.045em; max-width: 11em; }
+.platform-card > p:not(.eyebrow, .platform-needs) { max-width: 30em; font-size: clamp(15px, 1.2vw, 19px); line-height: 1.55; color: var(--muted); }
 .wisper-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 0; padding: 0; list-style: none; }
 .wisper-chips li { padding: 6px 10px; border-radius: var(--r-pill); border: 1px solid var(--rule-strong); font: 500 12px/1.2 var(--font-mono); color: var(--muted); }
-.platform-needs { margin-top: 4px; padding-top: 12px; width: 100%; border-top: 1px solid var(--rule); color: var(--ink); }
+.platform-needs { margin-top: 4px; padding-top: 12px; width: 100%; border-top: 1px solid var(--rule-strong); color: var(--ink); }
+/* Side by side both cards share their lines; the row above the words belongs to the key */
+@media (min-width: 681px) {
+  .platform-grid { grid-template: 1fr repeat(5, auto) / repeat(2, minmax(0, 1fr)); min-height: clamp(620px, min(62vw, 100svh - var(--header-h)), 1080px); }
+  .platform-card { --l: var(--side); --r: calc(var(--gutter) + 8px); grid-row: 1 / -1; grid-template-rows: subgrid; gap: 14px; padding-bottom: 56px; }
+  .platform-card + .platform-card { --l: calc(var(--gutter) + 8px); --r: var(--side); }
+  /* The two fields are raked apart; where they meet, both have run out. */
+  .platform-card .platform-icon { --in: -90deg; height: auto; margin-bottom: -110px; mask-image: linear-gradient(transparent, #000 90px calc(100% - 150px), transparent), linear-gradient(var(--in), transparent, #000 22%); mask-composite: intersect; }
+  .platform-card + .platform-card .platform-icon { --in: 90deg; }
+  .platform-card .keycap { width: clamp(236px, 27vw, 560px); }
+}
 
-/* 4. Privacy + availability */
-.wisper-pair { display: grid; gap: 12px; margin-top: clamp(12px, 2vw, 20px); }
-@media (min-width: 901px) { .wisper-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; } }
-.wisper-privacy, .wisper-soon { display: grid; gap: 16px; align-content: start; justify-items: start; }
-.wisper-soon h2 { font-size: clamp(30px, 3.6vw, 48px); }
-.wisper-soon > p:not(.eyebrow) { max-width: 30em; font-size: 16px; line-height: 1.55; color: var(--muted); }
-/* Beside the taller privacy card the availability sits on the bottom edge */
-@media (min-width: 901px) { .wisper-soon { grid-template-rows: auto auto 1fr; } .wisper-soon .wisper-availability { align-self: end; } }
-.wisper-soon .status-dot { background: var(--wisper-gfx); box-shadow: 0 0 0 4px color-mix(in srgb, var(--wisper-gfx) 18%, transparent); }
-.wisper-availability { display: grid; width: 100%; margin: 4px 0 0; padding: 0; list-style: none; }
-.wisper-availability li { display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: 1px solid var(--rule); font-size: 15px; color: var(--muted); }
+/* Keycaps: wisper.js draws them solid; until the first picture is there, and without WebGL, this flat-lit key stands in the same place */
+.keycap { position: relative; container-type: size; display: grid; place-items: center; width: 100%; height: 100%; }
+.keycap canvas { position: absolute; inset: -17.5%; width: 135%; height: 135%; }
+.platform-icon > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+:is(.keycap, .platform-icon) > canvas { opacity: 0; pointer-events: none; transition: opacity 200ms; }
+.is-solid > canvas { opacity: 1; }
+.is-solid :is(i, .rings) { visibility: hidden; opacity: 0; transition: opacity 160ms 220ms, visibility 0s 380ms; } /* once the other is there: never less than one key */
+.keycap i {
+  --lip: #33283d; --foot: #140f1b;
+  display: grid; place-items: center; width: 54cqw; height: 50cqw; translate: 0 -5cqw; rotate: 14deg; border-radius: 13cqw; color: #d9d2dd; font: 500 24cqw/1 var(--font-sans);
+  background: linear-gradient(145deg, #5f566c, #2a2338 80%);
+  box-shadow: inset 1px 1px 2px #ffffff61, inset -2px -3px 6px #08031080, 0 11cqw 0 4cqw var(--lip), 0 15cqw 0 5cqw var(--foot), 0 20cqw 16cqw #0b031d88;
+  transition: translate 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+}
+.keycap .icon { width: 21cqw; height: 21cqw; }
+.keycap i[data-only=iphone], .keycap-mic i { --lip: #be508c; --foot: #6f264e; color: #4f153e; background: linear-gradient(150deg, #ffd8f8, #ff67a7); }
+.wisper-key .keycap-stop { font-size: 12cqw; font-weight: 600; }
+.wisper-demo:has(input[value=iphone]:checked) .wisper-key:not(.is-stop) .keycap-stop, .wisper-demo .wisper-key.is-stop [data-only=iphone]:not(.keycap-stop) { display: none; }
+/* A finger gets the iPhone's key from the first paint on, before wisper.js has chosen the device */
+@media (pointer: coarse) {
+  html.js .wisper-demo:not([data-ready]) .keycap [data-only=mac] { display: none; }
+  html.js .wisper-demo:not([data-ready]) .keycap [data-only=iphone]:not(.keycap-stop) { display: grid; }
+}
+.is-down .keycap i { translate: 0 0; box-shadow: inset 1px 1px 2px #ffffff61, inset -2px -3px 6px #08031080, 0 6cqw 0 4cqw var(--lip), 0 10cqw 0 5cqw var(--foot), 0 14cqw 12cqw #0b031d88; }
+
+/* 4. Privacy and support: ruled rows (.leaf in kiste.css), their text on the axis of the rows above */
+.wisper-list { margin: 0; padding: 0; list-style: none; }
+.wisper-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 14px; }
+.wisper-list .icon { width: 20px; height: 20px; margin-top: .22em; color: var(--wisper-text); }
+
+/* 5. The announcement: the last stage of the page, as wide as the window. A cloth of the silk's threads lies over the app's mark
+   (wisper.js). It ends thread by thread over the beginning of the landscape, which reaches up below it by --hem. */
+.wisper-page { --hem: clamp(96px, 15svh, 170px); }
+.wisper-soon { position: relative; z-index: 1; isolation: isolate; display: grid; margin-top: clamp(48px, 7vw, 112px); touch-action: pan-y pinch-zoom; }
+.wisper-soon > .wrap { display: grid; align-content: end; justify-items: start; gap: 14px; padding-block: 78vw calc(var(--hem) + 12px); }
+.wisper-soon h2 { font-size: clamp(44px, 14.6vw, 128px); line-height: .92; letter-spacing: -.058em; text-wrap: balance; }
+.wisper-soon p:not(.eyebrow) { max-width: 30em; font-size: clamp(16px, 2.3vw, 18px); line-height: 1.5; color: var(--muted); }
+.wisper-veil { position: absolute; inset: 0; pointer-events: none; --print: url(seide-nacht.webp?v=flug-2); }
+:root[data-theme=light] .wisper-veil { --print: url(seide-tag.webp?v=flug-2); }
+/* Without WebGL a print of the same cloth lies there */
+:is(html:not(.js) .wisper-soon, [data-cloth=print]) .wisper-veil { background: var(--print) no-repeat -138vw -18vw / 275vw auto; mask-image: linear-gradient(transparent, #000 110px); }
+@media screen and (forced-colors: none) { .tool-main:has(> .wisper-soon) + .site-footer:has(.terminus) { margin-top: calc(-1 * var(--hem)); } }
+.wisper-availability { display: grid; width: 100%; max-width: 30em; margin: 0; padding: 0; list-style: none; }
+.wisper-availability li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--rule-strong); font-size: 15px; color: var(--muted); }
 .wisper-availability li > span:first-of-type { flex: 1; min-width: 0; }
 .wisper-availability b { margin-right: 6px; color: var(--ink); font-weight: 600; }
 .wisper-availability .icon { width: 20px; height: 20px; color: var(--wisper-text); }
-
-@media (max-width: 680px) {
-  .wisper-raw { font-size: 16px; }
-  .wisper-final { font-size: 18px; }
+@media (min-width: 901px), (min-width: 641px) and (orientation: landscape) {
+  .wisper-soon { min-height: min(100svh - var(--header-h) + var(--hem) * .5, 66vw); }
+  .wisper-soon > .wrap { gap: 18px; padding-block: 48px calc(var(--hem) + 28px); }
+  .wisper-soon h2 { max-width: 5.2em; margin-block: 6px; font-size: clamp(64px, 9.4vw, 210px); }
+  .wisper-soon p:not(.eyebrow) { max-width: min(30em, 38vw); font-size: clamp(16px, 1.2vw, 21px); }
+  .wisper-availability { max-width: min(30em, 38vw); }
+  :is(html:not(.js) .wisper-soon, [data-cloth=print]) .wisper-veil { background-position: 60% 100%; background-size: cover; }
 }
+@media (forced-colors: active), print { .wisper-veil { display: none; } .wisper-soon { min-height: 0; } .wisper-soon > .wrap { padding-block: 0; } }
+
+@media (max-width: 680px) { .wisper-page .footer-row { display: flex; gap: 0 8px; } .wisper-page .footer-row > span { width: 100%; } .wisper-page .footer-row .footer-note { margin-bottom: 6px; } }
+
+/* 6. The first second: the name stands in the first picture, the key too, everything else follows them */
+@media (prefers-reduced-motion: no-preference) {
+  .wisper-page h1 { animation: name-in 620ms var(--ease-out) backwards; }
+  :is(.tool-intro :is(.eyebrow, .tool-lead, .wisper-soonline, .local-badge), .wisper-demo :is(.panel-heading > *, [data-wisper-play], li, .wisper-label, .wisper-raw, .wisper-field, .wisper-notes)) { animation: words-in 520ms var(--ease-out) var(--d, 120ms) backwards; }
+  .wisper-demo { --d: 260ms; }
+}
+html:is(.vt-arrival, .vt-arrived) .wisper-stage :is(h1, .eyebrow, .tool-lead, .wisper-soonline, .local-badge, .panel-heading > *, [data-wisper-play], li, .wisper-label, .wisper-raw, .wisper-field, .wisper-notes) { animation: none; }
+@keyframes name-in { from { transform: translateY(.16em); } }
+@keyframes words-in { from { opacity: 0; transform: translateY(12px); } }
+
+/* Reduced motion gives everything a very short transition, so sizes in vw would lag one picture behind the window */
+@media (prefers-reduced-motion: reduce) { :root:has(> .wisper-page), .wisper-page, .wisper-page *, .wisper-page *::before, .wisper-page *::after { transition: none !important; } }
 
 @media (forced-colors: active) {
-  .wisper-meter i, .wisper-caret, .wisper-raw del::after { background: CanvasText; }
-  .wisper-demo:is([data-phase=listen], [data-phase=clean]) [data-step=listen],
-  .wisper-demo[data-phase=clean] [data-step=clean] { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
-  .platform-icon { border: 1px solid CanvasText; }
-}
-html:not(.js) .sound-window{display:none}
-.sound-window{
-  isolation:isolate;position:relative;height:clamp(100px,12vw,175px);overflow:hidden;border-radius:12px;
-  background:radial-gradient(ellipse at 45% 70%,#722657,transparent 75%),#180e26;
-}
-.sound-window::after{
-  content:"";position:absolute;inset:0;
-  background:linear-gradient(90deg,transparent,#fff4,transparent);
-  transform:translateX(-100%);opacity:0;pointer-events:none;
-}
-.wisper-meter{margin-top:-26px;height:13px;gap:2px;padding-inline:12px;z-index:1}
-.wisper-meter i{background:#ffc8e3}
-.wisper-demo[data-phase=listen] .sound-window{box-shadow:0 0 30px #ff5d9640}
-.wisper-demo[data-phase=clean] .sound-window::after{animation:clean-scan .8s ease-out}
-@keyframes clean-scan{0%{opacity:0}40%{opacity:1}100%{transform:translateX(100%);opacity:0}}
-
-/* Physical command key and on-screen microphone key. */
-.platform-card .platform-icon {
-  isolation:isolate;position:relative;overflow:hidden;perspective:460px;
-  width:100%;height:148px;color:white;box-shadow:none;
-  background:radial-gradient(ellipse at 48% 10%,#8d558e,transparent 72%),#190e29;
-}
-.platform-icon > svg {position:absolute;bottom:14px;left:14px;width:24px;height:24px}
-.platform-icon i {
-  position:relative;display:grid;place-items:center;width:84px;height:78px;
-  rotate:-14deg;translate:0 -8px;border-radius:18px;font:500 46px/1 var(--font-sans);
-  background:linear-gradient(145deg,#5f566c,#201b2b 80%);
-  box-shadow:inset 2px 2px 4px #ffffff61,inset -2px -3px 6px #08031080,
-    0 7px #33283d,0 13px #140f1b,0 24px 25px #0b031d88;
-}
-.platform-icon::before {
-  content:"";position:absolute;inset:-60%;z-index:-1;
-  background:repeating-radial-gradient(closest-side,#fbc2ec55 1px,transparent 2px 8%,#fbc2ec55 8.5%);
-  transform:rotateX(44deg) rotateZ(14deg);
-}
-.platform-card:nth-child(2) .platform-icon {background:radial-gradient(ellipse at 54% 100%,#913269,transparent 68%),#271438}
-.platform-card:nth-child(2) .platform-icon i {
-  rotate:14deg;color:#4f153e;background:linear-gradient(150deg,#ffd8f8,#ff67a7);
-  box-shadow:inset 0 3px 5px white,0 5px #be508c,0 6px #6f264e,0 22px 22px #0c031b77;
-}
-@media(prefers-reduced-motion:no-preference) {
-  .platform-icon i {
-    transform:rotateX(calc(var(--tilt-y,0) * -24deg)) rotateY(calc(var(--tilt-x,0) * 30deg));
-    transition:transform .58s var(--ease-out),translate .4s var(--ease-out);
-  }
-  .platform-card:hover i {translate:0 0}
+  .wisper-caret, :is(.wisper-raw, .specimen) :is(del, u)::after { background: CanvasText; }
+  .wisper-demo[data-phase=listen] [data-step=listen], .wisper-demo[data-phase=clean] [data-step=clean] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .wisper-demo[data-phase=listen] [data-step=listen] *, .wisper-demo[data-phase=clean] [data-step=clean] * { color: inherit; border-color: currentColor; }
+  .wisper-steps li::before { visibility: hidden; }
+  .keycap i { border: 2px solid ButtonText; }
 }
