@@ -54,14 +54,15 @@
   }
   const LIDS = ['aloft', 'pale', 'dusk', 'evening', 'staged']; // what the header may lie on without a ground of its own: core.css
   // The header's pane of glass is part of the page's picture and lies below everything that travels, only its content has a
-  // name. So a solid copy of the pane goes along in front of the travellers. Over a landscape there is none.
+  // name. So a solid copy of the pane goes along in front of the travellers. Over a landscape there is none. It hangs in the
+  // header itself: while Safari's toolbar comes back, nothing that is fixed or measured stands where the header does.
   function nameGround() {
     const header = $('.site-header'), r = header.getBoundingClientRect(), pane = document.createElement('i');
     if (r.bottom <= 0 || (innerWidth > 1100 && LIDS.some((lid) => root.classList.contains(lid)))) return;
     const { backgroundColor: tint } = getComputedStyle(header);
     pane.className = 'site-header';
-    pane.style.cssText = `position:fixed;top:${r.top}px;left:0;right:0;height:${r.height}px;z-index:9;background:linear-gradient(${tint},${tint}) var(--bg);backdrop-filter:none;transition:none`;
-    document.body.append(pane); undo.push(() => pane.remove());
+    pane.style.cssText = `position:absolute;inset:0 0 auto;height:${r.height}px;z-index:-1;background:linear-gradient(${tint},${tint}) var(--bg);backdrop-filter:none;transition:none`;
+    header.append(pane); undo.push(() => pane.remove());
     name(pane, 'header-ground');
   }
   // Reduced motion skips (false).
@@ -256,7 +257,8 @@
     if (!old['wisper-cap'].width) return; // the key was not on screen
     const play = (kind, part, frames, duration = 1, delay = 0, easing = 'linear') => animate(`${kind}(${part})`, frames, { duration, delay, easing });
     const hold = (style) => [style, style], size = ({ width, height }) => ({ width: `${width}px`, height: `${height}px`, maxHeight: 'none', transformOrigin: '0 0', objectFit: 'fill' });
-    document.getAnimations().forEach((a) => { if (/\((root|header-ground|site-header|wisper-[a-z]+)\)$/.test(a.effect.pseudoElement)) a.cancel(); });
+    // The default moves go: Safari shows them until the delay of ours is over. But those of the header's two groups hold it in its place while the toolbar comes back.
+    document.getAnimations().forEach((a) => { if (/\((root|(wisper|teaser)-\w+)\)$|-(old|new|image-pair)\((header-ground|site-header)\)$/.test(a.effect.pseudoElement)) a.cancel(); });
     const stage = $(back ? '.app-teaser' : '.wisper-stage'), ground = stage.style.viewTransitionName ? stage : stage.querySelector('.app-art'), now = seat('wisper-tool').at, there = ground.getBoundingClientRect(), dx = now.e - there.x, dy = now.f - there.y; // what a toolbar covers counts here
     const box = (el) => { const { x, y, width, height } = el.getBoundingClientRect(); return { x: x + dx, y: y + dy, width, height }; };
     for (const part of parts) {

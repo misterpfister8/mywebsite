@@ -345,7 +345,7 @@ FLIGHT = '''addEventListener('pagereveal', e => {
     if (!globalThis.KeyTrip && parseFloat(getComputedStyle(root, '::view-transition-group(wisper-cap)').width)) await new Promise(done => document.addEventListener('keytrip', done, {once: true}));
     const running = () => document.getAnimations().filter(a => a.effect.pseudoElement?.startsWith('::view-transition')), all = running(), board = all.filter(a => a.effect.pseudoElement.endsWith('(kiste-tool)'));
     all.forEach(a => { a.pause(); a.play = () => {}; }); // the page lets go of them as soon as it draws quickly
-    window.flight_ = {sides: ['old', 'new'].filter(side => board.some(a => a.effect.pseudoElement === `::view-transition-${side}(kiste-tool)`)), foreign: board.filter(a => a instanceof CSSAnimation).map(a => a.animationName), icon: document.querySelector('[data-transition-target=kiste]')?.style.viewTransitionName ?? null, ready: document.querySelector('.kiste-play')?.hasAttribute('data-ready')};
+    window.flight_ = {sides: ['old', 'new'].filter(side => board.some(a => a.effect.pseudoElement === `::view-transition-${side}(kiste-tool)`)), foreign: all.filter(a => a instanceof CSSAnimation && /\\((kiste-tool|teaser-.)\\)$/.test(a.effect.pseudoElement)).map(a => a.animationName), icon: document.querySelector('[data-transition-target=kiste]')?.style.viewTransitionName ?? null, ready: document.querySelector('.kiste-play')?.hasAttribute('data-ready')};
     window.hold_ = async (time, side) => {
       all.forEach(a => { a.currentTime = time; });
       sheet.replaceSync('::view-transition{background:#000}' + only('group(*)', `${side === 'old' ? 'new' : 'old'}(kiste-tool)`) + `::view-transition-group(kiste-tool),::view-transition-${side}(kiste-tool){opacity:1!important}`);
@@ -571,7 +571,8 @@ def board(browser, errors, **device):
         plain = page.evaluate("m => new DOMMatrix(m).toFloat64Array().every((v, i) => Math.abs(v - (i % 5 ? 0 : 1)) < .001)", way['new', 680][0])
         check(plain, f'The board ends where its page paints it: {way["new", 680][0]}')
         until(page, STILL)
-        rests = page.evaluate(CAMERA)  # it swings back after the throw, on a slow machine for longer than this waits
+        # The camera swings back after the throw, on a slow machine for longer than this waits, or than the browser keeps the flight.
+        rests = page.evaluate(CAMERA) and page.evaluate("document.getAnimations().some(a => a.effect.pseudoElement?.endsWith('(kiste-tool)'))")
         page.evaluate("hold_(680, 'old')")
         landed = page.screenshot(animations='allow')
         page.evaluate('land_()')

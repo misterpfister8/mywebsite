@@ -56,9 +56,9 @@ ASSET_VERSIONS = {
     **dict.fromkeys(('alps.js', 'baseline.css', 'baseline.js', 'conversion.css', 'conversion.js', 'core.css',
                      'finder.js', 'flight.js', 'grades.css', 'grades.js', 'hero-demo.css', 'hero-demo.js',
                      'hero-gl.js', 'home.css', 'kiste-gl.js', 'kiste.css', 'kiste.js', 'lost.js', 'motion.js',
-                     'panorama.js', 'silk.js', 'sleep.css', 'sleep.js', 'tables.js', 'theme.js', 'tickets.js',
-                     'tool-math.js', 'tool-storage.js', 'transitions.js', 'vista.js', 'weather.js', 'wisper.css',
-                     'wisper.js', 'workbench.js'), 'flug-8'),
+                     'panorama.js', 'silk.js', 'sleep.css', 'sleep.js', 'tickets.js', 'tool-math.js',
+                     'tool-storage.js', 'vista.js', 'weather.js', 'wisper.css', 'wisper.js', 'workbench.js'), 'flug-8'),
+    **dict.fromkeys(('tables.js', 'theme.js', 'transitions.js'), 'flug-9'),
 }
 
 

@@ -413,7 +413,7 @@ def crown(browser):
         page = visit(browser, motion=True, init=f"localStorage.setItem('misterpfister-theme', '{theme}'); delete window.WebGL2RenderingContext")
         y, end = page.evaluate("[document.querySelector('.project-story').getBoundingClientRect().top + scrollY - 60, document.documentElement.scrollHeight - innerHeight]"); low, was, opaque = [], '', []
         while y < end + 110:
-            page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", y); page.wait_for_timeout(50)
+            page.evaluate("y => new Promise(done => { scrollTo({top: y, behavior: 'instant'}); requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 50))); })", y)  # the header hears of it a frame later
             if (now := page.evaluate('document.documentElement.className')) != was: page.wait_for_timeout(420); was = now
             if page.evaluate("document.querySelector('.project-story').getBoundingClientRect().top < 0") and page.evaluate(ground) != 'rgba(0, 0, 0, 0)': opaque.append(round(y))
             inks = page.evaluate(INKS); bare = page.add_style_tag(content='.site-header :is(a, span, svg) { color: transparent !important; transition: none !important; } .brand-mark { visibility: hidden !important; }')

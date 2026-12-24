@@ -409,6 +409,27 @@ def one_look(site):
 
 
 @check
+def clock_of_the_iphone(site):
+    """Its Safari looks for the colour of the status bar only when a layer comes to the upper edge. So one comes after every change of colours, in the new one."""
+    iphone = """Object.defineProperty(navigator, 'standalone', {value: false}); window.strips = [];
+        addEventListener('DOMContentLoaded', () => new MutationObserver(records => records.forEach(record => record.addedNodes.forEach(node => {
+          if (node.className === 'bar') strips.push([getComputedStyle(node).backgroundColor, getComputedStyle(document.body).backgroundColor, document.documentElement.className]); }))).observe(document.body, {childList: true}));"""
+    for motion in ('no-preference', 'reduce'):
+        page = site.phone(DE + '?gl=off', script=iphone, reduced_motion=motion)
+        seen = []
+        for change in ('.board-looks [data-look=minimal]', '.board-looks [data-look=acrylic]', '[data-theme-toggle]'):
+            page.evaluate('strips.length = 0')
+            page.locator(change).first.click()
+            page.wait_for_function('strips.length && !/-vt|changing/.test(document.documentElement.className)', timeout=8000)
+            strip, ground, state = page.evaluate('strips.at(-1)')
+            assert strip == ground and not re.search('-vt|changing', state), ('the strip has the new ground', motion, change, strip, ground, state)
+            seen.append(strip)
+            page.wait_for_function("!document.querySelector('body > .bar')", timeout=3000)
+        assert len(set(seen)) == 3, ('three grounds', motion, seen)
+        page.context.close()
+
+
+@check
 def ring_on_the_wings(site):
     """The ring of a wing that is chosen with the keyboard lies on its picture, not below it."""
     for size in ((1440, 900), (393, 852)):

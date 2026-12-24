@@ -133,7 +133,7 @@
   }
   // iOS Safari colours its status bar like the topmost opaque layer fixed to the upper edge, or else like the ground of the page. It looks
   // again only when such a layer comes or goes, and finds none during a view transition. So a strip nobody sees (.bar) comes once one is
-  // over. Near the end, where the ground is the evening (html.at-end), it stays. A dialog brings a strip of its own.
+  // over, or a change of colours without one. Near the end, where the ground is the evening (html.at-end), it stays. A dialog brings a strip of its own.
   const strip = document.createElement('i');
   strip.className = 'bar';
   let phase = '', leaving;
@@ -141,12 +141,12 @@
     const bar = document.querySelector('dialog[open] > .bar:not(.foot)') || strip, home = bar.parentNode || document.body;
     clearTimeout(leaving);
     strip.remove();
-    if (/theme-vt|vt-arrival/.test(phase)) return;
+    if (phase && phase !== 'at-end') return;
     home.append(bar);
     if (phase !== 'at-end') leaving = setTimeout(() => strip.remove(), 120);
   }
   if (typeof navigator.standalone === 'boolean') new MutationObserver(() => {
-    const now = ['at-end', 'theme-vt', 'vt-arrival'].filter((name) => root.classList.contains(name)).join();
+    const now = ['at-end', 'changing-theme', 'theme-vt', 'look-vt', 'vt-arrival'].filter((name) => root.classList.contains(name)).join();
     if (now !== phase) { phase = now; tintBar(); }
   }).observe(root, { attributeFilter: ['class'] });
   function toggle(event) {

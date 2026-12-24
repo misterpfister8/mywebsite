@@ -592,9 +592,26 @@ def fingers_scroll_and_throw(site):
     page.wait_for_function('Tables.stats.tables.kiste.acts === 1')
     assert page.url == base + '?gl=still'
     played(page, 'kiste')
-    box = page.locator('[data-table=kiste]').bounding_box()
-    page.touchscreen.tap(box['x'] + 60, box['y'] + 60)
-    page.wait_for_url(base + DE)
+
+    # The first tap after that leads on, wherever it lands: the words are no part of the table that was stroked.
+    def tap(selector):
+        box = page.locator(selector).first.bounding_box()
+        x, y = box['x'] + 60, box['y'] + min(60, box['height'] / 2)
+        assert 80 < y < 840, (selector, 'is not on screen', y)
+        page.touchscreen.tap(x, y)
+        page.wait_for_url(base + DE)
+
+    page.evaluate("scrollBy({top: 140, behavior: 'instant'})")
+    tap('.app-slab .text-cta')
+    for way in ('.app-slab .text-cta', '[data-table=kiste]'):
+        page.goto(base + '?gl=still')
+        show(page, 'kiste')
+        live(page, 'kiste')
+        top = page.evaluate('scrollY')
+        swipe('kiste', .5, .8, .5, .35)
+        page.wait_for_timeout(500)
+        assert page.evaluate('scrollY') > top + 80 and page.url == base + '?gl=still', 'a finger on the tray scrolls'
+        tap(way)
 
 
 @check

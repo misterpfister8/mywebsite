@@ -1351,10 +1351,11 @@
         const now = [e.clientX, e.clientY, e.timeStamp], from = grab.trail.find((p) => now[2] - p[2] < 110) || grab.trail.at(-1), k = scale() * cam.far / max(.016, (now[2] - from[2]) / 1000);
         grab = null;
         if (!dragged) return;
+        setTimeout(() => { dragged = false; }, 60); // the click that ends the drag of a mouse belongs to it, the next tap does not
         const x = (now[0] - from[0]) * k, y = (from[1] - now[1]) * k / sin(cam.tilt);
         t.play([cos(cam.yaw) * x - sin(cam.yaw) * y, sin(cam.yaw) * x + cos(cam.yaw) * y, 0], true);
       });
-      addEventListener('pointercancel', () => { grab = null; });
+      addEventListener('pointercancel', () => { grab = null; dragged = false; }); // the finger scrolls
       (link || el).addEventListener('dragstart', (e) => e.preventDefault());
       (link || el).addEventListener('click', (e) => { if (dragged) { e.preventDefault(); e.stopImmediatePropagation(); dragged = false; } }, true);
     }
