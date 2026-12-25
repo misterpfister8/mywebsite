@@ -372,18 +372,18 @@ with sync_playwright() as pw:
             g.mouse.move(stage['x'] + stage['width'] * (.3 + i * .03), stage['y'] + stage['height'] * (.35 + (i % 3) * .05)); g.wait_for_timeout(30)
             if g.evaluate(STATE) == 'live': moving.append(g.evaluate('HeroGL.stats.backing'))
         assert moving and all(w * h <= 1.1e6 and w <= round(css['width'] * 1.5) + 1 for w, h in moving), f'Moving frames keep 1.1 MP and 1.5x: {moving}'
-        stopped, gap = frames_stop(g, 1200)
+        stopped, gap = frames_stop(g, int(1200 * PATIENCE))
         assert g.evaluate('HeroGL.stats.frames') > drawn and stopped and g.evaluate(STATE) == 'idle', f'Frames stop within 1.2 s after a pointer burst ({gap} ms)'
         live['pointer_burst_last_frame_ms'] = gap
         # Selection morph: form flips at morph start, frames stop within 1.2 s.
         g.locator('[data-select=code]').click()
         assert g.locator('.hero-visual').get_attribute('data-glass-form') == 'code', 'Selecting code sets data-glass-form=code'
-        stopped, gap = frames_stop(g, 1200)
+        stopped, gap = frames_stop(g, int(1200 * PATIENCE))
         assert stopped and g.evaluate(STATE) == 'idle', f'Frames stop within 1.2 s after a selection ({gap} ms)'
         live['selection_last_frame_ms'] = gap
-        g.locator('[data-select=grade]').click(); frames_stop(g, 1200)
+        g.locator('[data-select=grade]').click(); frames_stop(g, int(1200 * PATIENCE))
         # The canvas background is transparent: no grey wash over the page at the stage corner.
-        g.mouse.move(5, 500); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(f"{SETTLED}", timeout=5000); frames_stop(g, 1200)
+        g.mouse.move(5, 500); g.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})"); g.wait_for_function(f"{SETTLED}", timeout=5000); frames_stop(g, int(1200 * PATIENCE))
         corner = g.locator('.glass-stage').bounding_box(); clip = {'x': corner['x'], 'y': corner['y'], 'width': 4, 'height': 4}
         with_canvas = pixels(g, clip)
         g.locator('.glass-canvas').evaluate("el => el.style.visibility = 'hidden'"); without = pixels(g, clip)
@@ -402,15 +402,15 @@ with sync_playwright() as pw:
         assert not g.locator('.hero-visual').evaluate("el => el.classList.contains('is-over-object')"), 'Leaving the object clears the pointer cursor'
         g.mouse.move(*centre); g.mouse.down(); g.mouse.move(centre[0] + 90, centre[1], steps=6); g.mouse.up(); g.wait_for_timeout(200)
         assert 'sechserrechner' not in g.url, 'Dragging the object rotates it and does not open the tool'
-        stopped, gap = frames_stop(g, 1200)
+        stopped, gap = frames_stop(g, int(1200 * PATIENCE))
         assert stopped, f'Frames stop after a drag ({gap} ms)'
         # Theme toggle with motion: the circle reveal renders the new theme, then idle again.
         drawn = g.evaluate('HeroGL.stats.frames')
         g.locator('[data-theme-toggle]').click(); g.wait_for_function("document.documentElement.dataset.theme === 'light'")
-        stopped, gap = frames_stop(g, 1200)
+        stopped, gap = frames_stop(g, int(1200 * PATIENCE))
         assert g.evaluate('HeroGL.stats.frames') > drawn and stopped, 'Theme change renders the porcelain frame, then stops'
         g.locator('[data-theme-toggle]').click(); g.wait_for_function("document.documentElement.dataset.theme === 'dark'")
-        frames_stop(g, 1200)
+        frames_stop(g, int(1200 * PATIENCE))
         # Offscreen and hidden: no frames.
         g.locator('#hintergrund').scroll_into_view_if_needed()
         assert at_rest(g), 'Live tier keeps running when the hero scrolls away'
@@ -422,10 +422,10 @@ with sync_playwright() as pw:
         live['hidden_document_observed'] = g.evaluate('document.hidden')
         other.close(); g.bring_to_front()
         # The specimen is safe to play with; only its explicit link navigates.
-        frames_stop(g, 1200)
+        frames_stop(g, int(1200 * PATIENCE))
         before = g.evaluate('HeroGL.stats.frames'); home = g.url
         g.mouse.click(*centre)
-        stopped, gap = frames_stop(g, 1200)
+        stopped, gap = frames_stop(g, int(1200 * PATIENCE))
         assert g.url == home and g.evaluate('HeroGL.stats.frames') > before and stopped, 'Object click plays a finite effect without navigating'
         live['object_click_stays'] = home
         g.locator('[data-scene-link]').click(); g.wait_for_url('**/sechserrechner/')

@@ -287,6 +287,8 @@ def footer_and_loss(visit):
         expect(page.locator(f'{picture} > .alps')).to_have_count(1)
         if box == '#focus':
             page.keyboard.press('Space')
+        else:  # the worst moment: the hint beside the sun stands there
+            page.locator('.sun-tip').wait_for(state='attached', timeout=20000 * PATIENCE)
         page.evaluate("p => { window.gpu = document.querySelector(p + ' .alps').getContext('webgl').getExtension('WEBGL_lose_context'); gpu.loseContext(); }", picture)
         page.wait_for_function("!document.documentElement.classList.contains('live-alps')")
         assert page.locator(box).evaluate('box => box.open')
@@ -488,7 +490,7 @@ def status_bar(visit):
         check(len(now) == 1 and near(now[0][0], wall) and now[0][1] >= 10, 'The room goes on behind the clock', wall, now)
     page.evaluate("scrollTo({top: document.querySelector('#hintergrund').offsetTop - 40, behavior: 'instant'})"); page.wait_for_timeout(300); now = strips()
     check(now and near(now[-1][0], paper['light']) and now[-1][1] >= 10, 'While the header turns back the strip shows the paper', now)
-    page.wait_for_timeout(700); check(not [strip for strip in strips() if strip[1] >= 10], 'Then the header is enough', strips())
+    page.wait_for_timeout(700 * PATIENCE); check(not [strip for strip in strips() if strip[1] >= 10], 'Then the header is enough', strips())
     jump(0)
     check(page.locator('body > .bar').count() == 0, 'No strip in the upper half')
     # The viewer: the strip has the colour of the sky and follows the sun at once.
@@ -567,7 +569,7 @@ def in_the_hand(visit):
         ground = page.evaluate("getComputedStyle(document.querySelector('.sun-tip span')).backgroundColor")
         if not re.match(r'rgba\(8, 26, 40, 0?\.[7-9]', ground): wrong.append(('The hint is readable on any landscape', ground))
         page.keyboard.press(act)
-        try: page.wait_for_function("(tip => !tip || getComputedStyle(tip).opacity <= .25)(document.querySelector('.sun-tip'))", timeout=PATIENCE * 1000)
+        try: page.wait_for_function("(tip => !tip || getComputedStyle(tip).opacity <= .25)(document.querySelector('.sun-tip'))", timeout=(5000 if PATIENCE > 1 else 1000) * PATIENCE)
         except Exception: wrong.append(('The hint leaves with the first act', act))
         page.context.close()
     # The circle of the new palette opens out of the sun while it still sinks.

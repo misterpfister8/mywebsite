@@ -282,6 +282,7 @@
     // Whatever was under way ends here: a sunset, a pull, a change of landscape.
     departure = travel = pull = drag = null;
     leaving = turning = false;
+    follow = null; document.querySelector('.sun-tip')?.remove(); // the hint has no sun to go with
     wanted = current;
     request++;
     describe();

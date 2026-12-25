@@ -42,7 +42,7 @@ class Site:
         if script:
             context.add_init_script(script)
         page = context.new_page()
-        page.set_default_timeout(6000 * PATIENCE)
+        page.set_default_timeout((15000 if PATIENCE > 1 else 6000) * PATIENCE)
         page.on('pageerror', lambda e: self.errors.append(f'{path}: {e}'))
         page.on('console', lambda m: m.type == 'error' and self.errors.append(f'{path}: {m.text}'))
         page.on('requestfailed', lambda r: self.errors.append(f'{path}: {r.url}'))
@@ -252,7 +252,7 @@ def let_go(site):
     assert cells(page) == SOLVED, 'less than 6 px is a click'
     page.reload()
     still(page)
-    for _ in range(5):  # a busy machine is too slow for a flick now and then
+    for _ in range(int(5 * PATIENCE)):  # a busy machine is too slow for a flick now and then
         if cells(page) != SOLVED:
             drag(-36, 0, 3)
     assert cells(page) == SOLVED, 'a flick is enough'
@@ -561,7 +561,7 @@ STAND_IN = RENDERER + '''(() => {
     let clock = 1000, frame = 0, id = 0; const due = new Map();
     performance.now = () => clock;
     window.requestAnimationFrame = (f) => {
-        frame ||= setTimeout(() => { const run = [...due.values()]; due.clear(); frame = 0; clock += (COST); for (const f of run) f(clock); });
+        frame ||= setTimeout(() => { const run = [...due.values()]; due.clear(); frame = 0; clock += window.board ? (COST) : 16; for (const f of run) f(clock); }); // on a busy machine the first frame comes before the board
         due.set(++id, f); return id;
     };
     window.cancelAnimationFrame = (i) => due.delete(i);
@@ -933,7 +933,7 @@ with sync_playwright() as pw:
             failed.append(run.__name__)
             where = traceback.extract_tb(error.__traceback__)
             line = next((f.lineno for f in where if f.name == run.__name__), 0)
-            print(f'FAIL {run.__name__}, line {line}: {type(error).__name__} {str(error).splitlines()[0][:400] if str(error) else ""}')
+            print(f'FAIL {run.__name__}, line {line}: {type(error).__name__} {" | ".join(str(error).split(chr(10)))[:900]}')
         site.close()
     browser.close()
 if skipped:

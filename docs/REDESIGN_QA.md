@@ -77,8 +77,10 @@ Jobs. Dort fehlt eine GPU: `alps_review.py` rechnet die Landschaften mit
 
 ### Beobachtete Prüfungen
 
-Lokal auf macOS (Apple Silicon) am Stand `cf4b33a`: 30 Läufe, alle bestanden. Danach kamen nur
-noch diese Dokumentation und mehr Geduld in zwei Teilen von `alps_review.py`.
+Lokal auf macOS (Apple Silicon) am Stand `3300d42`: 30 Läufe, 28 beim ersten Mal bestanden. Zwei
+Prüfungen mit festen Wartezeiten (`browser` in WebKit, `lab` in Chromium) fielen auf der
+ausgelasteten Maschine einmal durch und bestanden in voller Wiederholung. GitHubs sechs
+Teile bestanden alle beim ersten Mal. Danach kam nur noch diese Dokumentation.
 
 - `math.test.js`: 40 820 Vergleiche.
 - `browser`: 1606 Prüfungen in Chromium, 1583 in WebKit.
@@ -142,6 +144,9 @@ Acht von neun Funden hielten stand und sind behoben.
 - **Klick auf Wisperpfister, solange die Seide noch ein Foto ist** (langsamer Start, keine
   Grafikkarte): Das Foto liegt auf Schwarz und stand im Übergang als schwarzer Kasten
   vor dem violetten Grund. GitHubs Rechner ohne Grafikkarte hat das gefunden.
+- **Grafikkarte weg, während in der Vollansicht der Hinweis neben der Sonne steht:** Ein
+  iPhone kann das im Hintergrund tun. Der Hinweis griff danach ins Leere, und das
+  lebende Bild blieb bis zum Neuladen ein Foto. Auch das fand GitHubs langsamer Rechner.
 - **Letzter Tisch der Spielchischte gedreht:** Das hochkant gerechnete Bild lag vier bis
   sechs Sekunden gestreckt hinter den Wörtern.
 - **Handy am Seitenende gedreht:** Der Merker für die Leseposition hielt in WebKit
