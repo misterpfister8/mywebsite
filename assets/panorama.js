@@ -86,25 +86,29 @@
     return geo.flight > 8 ? clamp(s / geo.flight) + .6 * clamp((s - geo.flight) / geo.tall) : 1.6 * clamp(s / geo.tall);
   };
   // While the picture stands behind it, the header needs no ground of its own. Its lettering turns light once the words have gone.
+  // A still print leaves with the page: there it has none only at the very top, and on an upright screen it keeps the colour of the sky
+  // until the landscape comes up to it.
   function lid() {
-    const s = scrollY, bare = !!live && !geo.crop && s < geo.from + geo.flight + geo.tall - 120, late = s > geo.copy - 60;
+    const s = scrollY, gone = s - geo.from - geo.flight, bare = !geo.crop && (live ? gone < geo.tall - 120 : s < 8), late = !!live && s > geo.copy - 60;
     root.classList.toggle('aloft', bare && !late);
     root.classList.toggle('dusk', bare && late);
+    if (!live) crown('', clamp((geo.y - 60 - gone) / 100));
   }
-  // The same over the dark stages further down (staged), as long as the middle of the header lies on one of them.
-  const header = document.querySelector('.site-header'), below = new Set();
-  let line;
-  function watchStages() {
-    line?.disconnect();
-    const middle = header.offsetHeight / 2;
-    line = new IntersectionObserver(entries => {
-      for (const {target, isIntersecting} of entries) below[isIntersecting ? 'add' : 'delete'](target);
-      root.classList.toggle('staged', below.size > 0);
-    }, {rootMargin: `${-middle}px 0px ${middle + 1 - innerHeight}px`});
-    document.querySelectorAll('.project-story, .app-teaser-section').forEach(stage => line.observe(stage));
-  }
-  watchStages();
-  addEventListener('resize', watchStages, {passive: true});
+  // A stage below the next one is stuck in its place, so no browser scrolls to it. The keyboard finds it where it lies open.
+  document.addEventListener('focusin', ({target}) => {
+    const stage = target.closest('.story-stage, .app-teaser, .app-slab');
+    if (!stage || !target.matches(':focus-visible') || getComputedStyle(stage).position !== 'sticky') return;
+    requestAnimationFrame(() => {
+      if (document.activeElement !== target) return;
+      stage.style.animation = 'none';
+      const pin = parseFloat(getComputedStyle(stage).top);
+      stage.style.position = 'static';
+      (stage.matches('.app-teaser') ? stage.closest('.app-teaser-section') : stage).scrollIntoView({behavior: 'instant'});
+      const rest = stage.getBoundingClientRect().top - pin; // a stage higher than the window rests with its lower edge
+      if (rest > 0) scrollBy({top: rest, behavior: 'instant'});
+      stage.style.position = stage.style.animation = '';
+    });
+  });
   const reachIn = () => stage.at.dive * (geo.crop ? .17 : .3) + (stage.at.rush || 0);
   // The mist is there for the lines in front of it. On a poster they stand in the sky, so it clears.
   const haze = () => geo.crop ? 0 : 1;
@@ -118,17 +122,6 @@
     const goal = crop ? [clamp(middle - wide / 2, 0, 1440 - wide), (650 - high) * .86, wide, high]
       : [Math.min(middle - wide * .58, 1520 - wide), Math.min(rest[1] + (rest[3] - high) * low, 40), wide, high];
     return {box: [x, -y, w, h], frame: Alps.mix(rest, goal, Alps.smooth(0, 1, dive))};
-  }
-  // Upper edge of the picture, as shares of the canvas. sky 0: edge of the still print, 1: the sky rises to the header.
-  function horizonFade() {
-    if (host !== landscape) return [-2, -1];
-    const {y, h, crop} = geo, gone = stage.at.dive * (geo.flight || geo.tall);
-    if (crop) { // On an upright screen the sky opens over the whole poster, up to the header.
-      const open = stage.at.sky ?? 1, edge = (y / h) * (1 - open) - .45 * open;
-      return [edge, edge + .1 + .3 * open];
-    }
-    const open = stage.at.sky ?? 1, from = y * (1 - open) - .12 * h * open;
-    return [from, from + .1 * h].map(edge => (edge - 1.2 * gone) / h);
   }
   // The mist leaves with the lines that stand in it, always a hand below them.
   function dew() {
@@ -163,10 +156,11 @@
     if (host === landscape) {
       stage.frame = heroShot().frame;
       at.dew = dew();
-      at.brink = geo.crop ? undefined : dark() ? [428, 746] : [Math.max(428, geo.name - 70), Math.max(746, geo.name + 150)]; // the mist ends where the name ends
-    } else at.brink = undefined;
-    at.loft = host === landscape && geo.crop ? Math.max(0, geo.y / geo.k - 60) * (1 - Alps.smooth(0, .8, at.dive)) : 0;
-    stage.rise = horizonFade();
+      // The mist ends where the name ends, and the northern lights hang behind the words. Both set out from where the print has them (awake 0).
+      const printed = [428, 746], high = geo.crop ? Math.max(0, geo.y / geo.k - 60) : 0, low = Math.min(200, high); // nearer than that the clouds stand in their way
+      at.brink = geo.crop ? undefined : dark() ? printed : Alps.mix(printed, [Math.max(428, geo.name - 70), Math.max(746, geo.name + 150)], at.awake);
+      at.loft = (low + (high - low) * at.awake) * (1 - Alps.smooth(0, .8, at.dive));
+    } else Object.assign(at, {brink: undefined, loft: 0});
     at.dusk = .62 * Alps.smooth(.1, 1.3, at.dive);
     if (cinema.open && !paused) film += dt;
     travel?.(cinema.open ? film : null, at.reach, carried);
@@ -188,7 +182,7 @@
   }
   // The header of a phone is part of the poster: it takes the colour of the zenith, and iOS continues it behind the clock.
   let zenith = '', opened = '';
-  const crowned = [header, copy];
+  const crowned = [document.querySelector('.site-header'), copy];
   function crown(colour, part) {
     if (colour !== zenith) for (const el of crowned) el.style.setProperty('--zenith', zenith = colour);
     if ((part = part.toFixed(2)) !== opened) for (const el of crowned) el.style.setProperty('--open', opened = part);
@@ -203,7 +197,7 @@
     const [x, y, scale] = stage.where([0, 0], views[current][3]);
     scene.style.transform = `translate(${(left + x).toFixed(2)}px,${(top + y).toFixed(2)}px) scale(${(stage.k / laid * scale).toFixed(5)})`;
     if (host === landscape) {
-      if (geo.crop && visible) crown(ceiling(), (stage.at.sky ?? 1) * (1 - Alps.smooth(1.02, 1.22, stage.at.dive)));
+      if (geo.crop && visible) crown(ceiling(), 1 - Alps.smooth(1.02, 1.22, stage.at.dive));
       const sun = stage.sun();
       disc.style.left = disc.style.top = '0';
       disc.style.width = 2 * sun.r + 'px';
@@ -252,28 +246,30 @@
       if (live || Alps.still()) return;
       if (name !== views[current][0]) return ignite();
       host = cinema.open ? screen : dialog.open ? backdrop : landscape;
-      const page = host === landscape;
-      Object.assign(stage.at, {t: light(), fog: Number(page), bank: page ? -400 : 1100, veil: 0, pan: 0, zoom: 0, reach: 1, sky: 0, dive: page ? along() : 0});
+      const page = host === landscape, known = !page || twin();
+      Object.assign(stage.at, {t: light(), fog: page ? haze() : 0, bank: page ? -400 : 1100, veil: 0, pan: 0, zoom: 0, reach: 1, awake: Number(known), dive: 0});
       departure = null;
       shift = pace = 0;
       layout();
-      stage.rise = horizonFade();
+      stage.heading = null;
       stage.use(scene);
       stage.mount(host);
-      // The print on the page equals the first frame. It fades while the picture starts to move.
+      // The print on the page and the sky above it (home.css) equal the first frame. They stay below while that fades in: only stars, northern lights and light are new.
       const print = host.lastElementChild.cloneNode();
       print.removeAttribute('style');
       print.classList.add('still');
-      host.lastElementChild.before(print);
+      stage.canvas.before(print);
       live = stage;
       root.classList.add('live-alps');
       Motion.early();
       tint();
       lid();
       run();
-      live.glide('sky', 1, 1400);
-      if (page) live.glide('fog', haze(), 2600, Alps.ease.soft);
-      print.animate({opacity: [1, 0]}, page ? 380 : 700).onfinish = () => print.remove();
+      if (!known) live.glide('awake', 1, 2600, Alps.ease.soft);
+      stage.canvas.animate({opacity: [0, 1]}, {duration: twin() ? 120 : 600, easing: 'ease-out'}).onfinish = () => {
+        print.remove();
+        if (live && host === landscape) live.follow('dive', along(), 6, .0004); // the print was taken at the top of the page. Moving off earlier would show two suns
+      };
       setTimeout(hint, 3600);
     } catch {
       retired ||= !stage?.lost;
@@ -378,7 +374,10 @@
     if (visible) settle();
     if (visible && !live) whenQuiet(ignite);
   }).observe(hero);
+  // The page came from its other language (transitions.js, before the first frame): the same picture has just been standing there.
+  const twin = () => root.classList.contains('vt-twin');
   const whenQuiet = done => {
+    if (twin() && !live) return done();
     // Setting up the landscape blocks a phone for a moment, so it waits until the name has been drawn.
     const idle = () => setTimeout(() => globalThis.requestIdleCallback ? requestIdleCallback(done, {timeout: 900}) : done(), Math.max(0, 1250 - performance.now()));
     if (document.readyState === 'complete') idle(); else addEventListener('load', idle, {once: true});
@@ -399,7 +398,7 @@
     if (!reduced.matches) ignite();
   });
   // The other print is fetched before the page turns, so the circle never opens on an empty sky.
-  const otherPrint = theme => preloadPrint(fileOf(views[current][0], theme)).catch(() => {});
+  const otherPrint = theme => Promise.allSettled([preloadPrint(fileOf(views[current][0], theme)), preloadVehicle(views[current][2], theme)]);
   document.addEventListener('themeprepare', ({detail}) => { if (!live && visible) detail.wait(otherPrint(detail.theme)); });
   document.querySelectorAll('[data-theme-toggle],.day-switch,[data-sky]').forEach(button => {
     for (const type of ['pointerenter', 'pointerdown', 'focus']) button.addEventListener(type, () => { if (!live && visible) otherPrint(dark() ? 'light' : 'dark'); });
@@ -434,7 +433,8 @@
     hinted = true;
     live.play(2600);
     // The new palette opens out of the sun while it still sinks: taking the picture for it costs the rest of its way.
-    await Promise.race([live.glide('t', .5, ms, Alps.ease.soft), ms && new Promise(go => setTimeout(go, ms - 80))]);
+    // The sun itself says when: on a busy device it sets later. The timer only helps if the picture stops altogether.
+    await Promise.race([live.glide('t', .5, ms, Alps.ease.soft, 1 - 80 / ms), ms && new Promise(go => setTimeout(go, ms + 600))]);
     turning = false;
     if (!live) return;
     const at = live.sun(), box = live.canvas.getBoundingClientRect();
@@ -501,7 +501,7 @@
   hero.addEventListener('pointerleave', () => { live?.follow('x', 0, 3); live?.follow('y', 0, 3); });
   addEventListener('scroll', () => {
     lid();
-    if (!live || !visible || host !== landscape) return;
+    if (!live || !visible || host !== landscape || landscape.querySelector('.still')) return; // while it fades in over its print it stays where that lies
     live.follow('dive', along(), 13, .0004);
     live.play(420);
   }, {passive: true});
@@ -585,10 +585,10 @@
     travel = alpineTravel(el.lastElementChild);
     shift = pace = 0;
     live.at.reach = 0;
-    live.rise = horizonFade();
     live.at.dew = 1e4;
     live.follow('x', 0); live.follow('y', 0); live.glide('dive', 0, 900);
     live.mount(el);
+    live.canvas.getAnimations().forEach(fade => fade.finish()); // the print it was fading in over stays on the page
     live.glide('reach', 1, 1050);
     live.glide('bank', 1100, 900, Alps.ease.soft);
     live.glide('fog', 0, 1000, Alps.ease.soft);
@@ -602,10 +602,14 @@
     shift = pace = 0;
     leaving = false;
     for (const [key, value] of [['reach', 1], ['fog', haze()], ['bank', -400], ['pan', 0], ['dive', along()]]) live.glide(key, value);
-    live.rise = horizonFade();
     live.mount(landscape);
   }
+  // The landscape goes home in the step in which its dialog closes, whoever closes it. The close event is a task of its own: a frame without the landscape could come before it.
+  for (const box of [cinema, dialog]) new MutationObserver(() => { if (!box.open) home(); }).observe(box, {attributeFilter: ['open']});
+  let stood = 0; // Where the page stood: the keyboard of an iPhone pushes it away behind the dialog.
+  const backInPlace = () => { if (scrollY !== stood) scrollTo({top: stood, behavior: 'instant'}); };
   async function leave(box) {
+    backInPlace();
     if (!live || leaving || !box.open) return box.close();
     leaving = true;
     box.classList.add('leaving');
@@ -630,6 +634,7 @@
     screen.replaceChildren(newScene());
     if (!live) pan(center);
     title.textContent = views[current][1];
+    stood = scrollY;
     cinema.showModal();
     if (live) enter(screen);
     setPaused(reduced.matches);
@@ -668,6 +673,7 @@
   cinema.oncancel = event => { if (live && !leaving) { event.preventDefault(); leave(cinema); } };
   cinema.onclose = () => {
     if (cinema.open) return;
+    backInPlace();
     root.classList.remove('wordless');
     home();
     cinema.classList.remove('leaving');
@@ -727,9 +733,11 @@
 
   // Fetch the file the stylesheet will pick (see the image-set rules in home.css).
   const typed = CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"),url("a.webp") type("image/webp"))');
-  const preloadPrint = name => typed
-    ? preload(name + '.avif').catch(() => preload(name + '.webp'))
-    : preload(name + '.webp');
+  const preloadPrint = (name, version = '') => typed
+    ? preload(name + '.avif' + version).catch(() => preload(name + '.webp' + version))
+    : preload(name + '.webp' + version);
+  // The balloon is printed as well, by day and by night. The other vehicles are drawings.
+  const preloadVehicle = (name, theme = root.dataset.theme) => name === 'balloon' ? preloadPrint(theme === 'light' ? 'balloon-day' : 'balloon-night', '?v=flug-2') : preload(name + '.svg');
   const phone = matchMedia('(max-width: 680px)');
   const fileOf = (view, theme) => (view === 'rail' ? '' : view + '-') + (theme === 'light' ? 'day' : 'night')
     + (!typed ? '' : cinema.open || dialog.open ? '-open' : phone.matches ? '-m' : '');
@@ -751,13 +759,13 @@
     const [name, , vehicle] = views[wanted];
     const theme = root.dataset.theme;
     try {
-      await Promise.all([preloadPrint(fileOf(name, theme)), preload(vehicle + '.svg')]);
+      await Promise.all([preloadPrint(fileOf(name, theme)), preloadVehicle(vehicle)]);
     } catch {
       if (id === request) failed();
       return;
     }
     if (id !== request) return;
-    if (theme !== root.dataset.theme) return change(0);
+    if (live || theme !== root.dataset.theme) return change(0); // the live picture has taken over while the print was on its way
     current = wanted;
     keep();
     paint(landscape, step);
@@ -773,7 +781,7 @@
   // Bars of mist close over the old landscape; the next one is set up behind them.
   async function sweep(id, step) {
     const [name, , vehicle] = views[wanted];
-    const ready = Promise.all([live.prepare(name, density()), preload(vehicle + '.svg')]);
+    const ready = Promise.all([live.prepare(name, density()), preloadVehicle(vehicle)]);
     ready.catch(() => {});
     if (!live.at.veil) live.side = Math.sign(step) || 1;
     host.lastElementChild.classList.add('leaving');
@@ -781,7 +789,9 @@
     live.heading = name;
     live.at.rush ??= 0;
     live.glide('rush', .11, 560, t => t * t);
-    await live.glide('veil', 1, 580 * Math.abs(1 - live.at.veil) + 1, Alps.ease.line);
+    const ms = 580 * Math.abs(1 - live.at.veil) + 1;
+    live.glide('near', 1, ms, Alps.ease.line);
+    await live.glide('veil', 1, ms, Alps.ease.line);
     let scene;
     try { [scene] = await ready; } catch { if (id === request) failed(); }
     if (id !== request || !live) return;
@@ -799,7 +809,11 @@
       live.fit();
       run();
       describe();
-    } else host.lastElementChild.classList.remove('leaving');
+    } else {
+      host.lastElementChild.classList.remove('leaving');
+      live.heading = views[current][0];
+      live.glide('near', 1, 430, Alps.ease.line);
+    }
     if (await live.glide('veil', 2, 860, Alps.ease.line) && live) live.glide('veil', 0);
   }
 
@@ -1115,6 +1129,7 @@
   function openSession() {
     if (live) departure = onPage();
     backdrop.replaceChildren(newScene());
+    stood = scrollY;
     dialog.showModal();
     if (live && !dark()) live.glide('t', light(), 1300, Alps.ease.soft);
     if (live) enter(backdrop);
@@ -1126,6 +1141,7 @@
   dialog.querySelector('[data-close]').onclick = () => leave(dialog);
   dialog.onclose = () => {
     if (!dialog.open) {
+      backInPlace();
       root.classList.remove('wordless');
       editor.hidden = true;
       home();
@@ -1148,5 +1164,6 @@
   restore();
   run();
   checkHash();
+  survey(); // so that the header goes on in the state in which home.css has it until here
   root.classList.add('has-panorama');
 })();

@@ -11,19 +11,21 @@
 
   // A cold graphics card builds its programs for up to half a second, and meanwhile the picture stands still. So the 3D engines start
   // one after the other and only while nothing moves: beside a landscape that runs live (a real graphics card) early, otherwise when one is needed.
+  // The one whose picture is closest to the window comes first.
   const queue = [];
   let building = null, early = false, stirred = -1e3, alarm = 0;
   const stir = () => { stirred = performance.now(); };
   const rests = (ms = 250) => performance.now() - stirred > ms;
-  function engine(start) {
-    const e = { start, needed: false };
+  const away = ({ places }) => Math.min(...places.map((el) => { const { top, bottom } = el.getBoundingClientRect(); return Math.max(0, top - innerHeight, -bottom); }));
+  function engine(start, ...places) {
+    const e = { start, places, needed: false };
     queue.push(e);
     turn();
-    return () => { e.needed = true; turn(); };
+    return () => { e.needed = true; clearTimeout(alarm); alarm = setTimeout(turn); }; // all that are needed at once compare their distance
   }
   function turn() {
     clearTimeout(alarm);
-    const e = queue.find((o) => o.needed) || (early && queue[0]);
+    const e = queue.filter((o) => o.needed || early).sort((a, b) => b.needed - a.needed || away(a) - away(b))[0];
     if (building || !e) return;
     if (!rests()) { alarm = setTimeout(turn, 260 + stirred - performance.now()); return; }
     queue.splice(queue.indexOf(e), 1);
@@ -120,13 +122,16 @@
         set(el, {'--tilt-x':clamp(2*x/rect.width-1,1), '--tilt-y':clamp(2*y/rect.height-1,1)});
       }, () => reset(el));
     });
-    // The pictures of the tickets come after everything the first screen needs, and only once they are close.
-    const prints = doc.querySelectorAll('.ticket-art'), near = el => el.classList.add('near');
-    const load = () => {
-      if (!hasIO) return prints.forEach(near);
-      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { near(e.target); io.unobserve(e.target); } }), {rootMargin:'600px'});
-      prints.forEach(el => io.observe(el));
+    // The pictures of the tickets come after everything the first screen needs, and only once they are close. The photographs that wait
+    // for an engine, glass and silk, come earlier: whoever flicks through the page is there sooner than any engine, and whoever lands there needs them at once.
+    const bring = (prints, ahead) => {
+      const near = el => el.classList.add('near');
+      if (!hasIO) return doc.querySelectorAll(prints).forEach(near);
+      const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) { near(e.target); io.unobserve(e.target); } }), {rootMargin:`${ahead}px`});
+      doc.querySelectorAll(prints).forEach(el => io.observe(el));
     };
+    const waiting = '.glass-photo, .app-teaser .sound-silk', load = () => { bring('.ticket-art', 600); bring(waiting, 2000); };
+    bring(waiting, 0);
     if (doc.readyState === 'complete') load(); else addEventListener('load', load, {once:true});
     // A ticket is torn off on the side of the finger. The link is followed as usual; the page kept for "back" is whole again.
     doc.querySelectorAll('.tool-card').forEach(card => {
@@ -183,8 +188,8 @@
       if (down) { silk?.breathe(true); silk?.say(Math.min(1, .3 + Math.abs(scrollY - top) / (now - then) / 2)); } // breathe again: the pulse of the arrival may just have run out
       top = scrollY; then = now;
     };
-    new IntersectionObserver(([{ isIntersecting: seen }]) => {
-      if (seen) addEventListener('scroll', answer, passive); else { removeEventListener('scroll', answer); if (holding) press(false); }
+    new IntersectionObserver((entries) => {
+      if (entries.at(-1).isIntersecting) addEventListener('scroll', answer, passive); else { removeEventListener('scroll', answer); if (holding) press(false); }
     }).observe(stage);
   }
 
@@ -204,7 +209,7 @@
       buttons.forEach((b) => { b.hidden = false; b.addEventListener('click', ask); });
       return;
     }
-    const needed = engine((done) => { doc.addEventListener('tablesopen', done, { once: true }); load(null, () => { onerror(); done(); }); });
+    const needed = engine((done) => { doc.addEventListener('tablesopen', done, { once: true }); load(null, () => { onerror(); done(); }); }, ...tables);
     const near = new IntersectionObserver((entries) => {
       if (!entries.some((e) => e.isIntersecting)) return;
       near.disconnect();

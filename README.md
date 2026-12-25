@@ -26,7 +26,16 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 - Sonne und Mond: Die Tageszeit ist stufenlos. Die Sonne lässt sich hinter den Grat
   ziehen, darunter wird es Nacht, und das Farbschema folgt. Ein Klick auf Sonne oder
   Mond schaltet ebenfalls um.
-- Der Ballon im Vordergrund des Alpenflugs ist ein eigenes WebGL-Modell (`flight.js`).
+- Die ersten Sekunden: Die Startseite zeigt vom ersten Bild an das, was danach lebendig
+  wird. Den Himmel hinter Kopfzeile und Worten malt CSS (`.zenith` in `home.css`) mit
+  Farben, Sonne und Nebel aus `alps.js`; wer sie dort im Alpenflug ändert, passt auch
+  `.zenith` an. Das Live-Bild blendet in 600 ms darüber ein, nachts wandert das Nordlicht
+  hinter den Namen. Wer auf eine gescrollte Startseite zurückkommt, fliegt erst los, wenn
+  das Live-Bild ganz da ist. Beim Wechsel zwischen Deutsch und Englisch entfällt die
+  Wartezeit vor dem Aufbau.
+- Der Ballon im Vordergrund des Alpenflugs ist ein eigenes WebGL-Modell (`flight.js`). Bis
+  es gezeichnet ist, steht sein gedrucktes Bild da, und das Modell übernimmt in derselben
+  Haltung. Erst danach zündet der Brenner, der Ballon steigt, und eine Böe dreht ihn.
   Nach dem Ziehen dreht sich die Hülle je nach Schwung weiter, der Korb pendelt nach.
   Antippen lässt den Brenner durch den Stoff leuchten. Ein Wisch neben dem Ballon
   wechselt die Landschaft.
@@ -53,11 +62,12 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 - Die Karten der beiden Rechner (01, 02) sind Billette aus zwei Teilen. Bild und
   Abschnitt hängen an einer Perforation, das Bild liegt in vier Tiefenebenen. Der
   Abschnitt lässt sich mit Maus oder Finger abreissen (`tickets.js`): Elf Löcher reissen
-  der Reihe nach. Nach einem Drittel der Kartenbreite (höchstens 150 px) ist er ab, und
-  Loslassen öffnet den Rechner; vorher federt er zurück. Klick, Tippen und Tastatur
-  öffnen den Link direkt, der Abschnitt reisst dabei von selbst ab. Bei reduzierter
-  Bewegung und beim Öffnen in einem anderen Tab bleibt das Billett ganz. Die Bilder laden
-  erst nach der Seite und in der Nähe des sichtbaren Bereichs.
+  der Reihe nach. Auf Touch-Geräten gibt der erste Abschnitt, der zur Ruhe kommt, einmal
+  kurz nach und zeigt so, dass das geht. Nach einem Drittel der Kartenbreite (höchstens
+  150 px) ist er ab, und Loslassen öffnet den Rechner; vorher federt er zurück. Klick,
+  Tippen und Tastatur öffnen den Link direkt, der Abschnitt reisst dabei von selbst ab.
+  Bei reduzierter Bewegung und beim Öffnen in einem anderen Tab bleibt das Billett ganz.
+  Die Bilder laden erst nach der Seite und in der Nähe des sichtbaren Bereichs.
 - Auf Touch-Geräten entscheidet überall der erste Fingerzug. Geht er zur Seite, gehört
   die Geste dem Abschnitt, dem Glasobjekt, dem Ballon, der Landschaft oder dem Nachtbogen
   im Schlafrechner, auch wenn der Finger danach abdriftet; sonst scrollt die Seite. iOS
@@ -72,12 +82,17 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   Instrument, senkrecht scrollt immer die Seite. Beim Wechsel fällt die Form in einen
   Tropfen, aus dem die nächste wächst. «Look anpassen» öffnet Material-, Farb- und
   Lichtregler. Nichts davon wird gespeichert, eigene Rechnerdaten bleiben unberührt.
+- Bis das Labor rechnet, steht dort ein Foto des Notenglases in seiner Endpose, solange
+  Auswahl und Note unberührt sind (`data-pictured`), sonst die SVG-Zeichnung. Ist das
+  Labor schon im Bild, löst sich das Foto in 180 ms ins Live-Bild auf, und das Glas dreht
+  sich einmal kurz ins Licht; die Zahl bleibt stehen. Wer später kommt, sieht den ganzen
+  Auftritt: Die Zahl zählt beim Öffnen von 5.25 auf 5.40.
 - Das Labor kennt drei Darstellungsstufen: `live` (Animation mit Grafikkarte), `still`
   (ein einzelnes gerechnetes Standbild bei Software-Rendering, `saveData`, höchstens zwei
   CPU-Kernen oder reduzierter Bewegung) und `fallback` (gezeichnete SVG-Instrumente mit
   denselben Werten, wenn WebGL fehlt oder ausfällt, bei erzwungenen Farben oder wenn das
   Skript nicht startet; nach 4 s greift ein reiner CSS-Failsafe). Die Engine startet
-  360 px vor dem sichtbaren Bereich. In Bewegung rechnet sie mit höchstens 1,5×
+  800 px vor dem sichtbaren Bereich. In Bewegung rechnet sie mit höchstens 1,5×
   Pixeldichte (Touch 2×) und einem Faktor für die Bildrate, in Ruhe mittelt sie bis zu 9
   versetzte Bilder (Touch 3). Danach stoppt das Rendern ganz.
 - SpasstoCSV (03): Unter dem Schlüsselbrett zeigt ein Formular Exportfelder, Zuordnung
@@ -95,12 +110,19 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   von Wisperpfister und spricht in die Seide, und die Kamera geht um den Spieltisch.
   Reines CSS (`animation-timeline: view()`) hält die Bühnen; ohne Unterstützung, bei
   reduzierter Bewegung und in niedrigen Fenstern scrollen sie normal.
-- Die Taste lässt sich auch mit dem Zeiger drücken, der Kasten der Spielchischte ist ein
-  live gerechneter Spieltisch. Der erste Ball von Baseline fällt einmal pro Besuch von
+- Die Taste lässt sich auch mit dem Zeiger drücken. Die Seide hinter ihr hängt zuerst als
+  Foto da; die lebenden Fäden lösen es in 200 ms ab, danach läuft die Welle. Ab 901 px
+  sind sie hinter dem Ende des Namens gedämpft, damit er lesbar bleibt.
+- Der Kasten der Spielchischte ist ein live gerechneter Spieltisch. Auf breiten Fenstern
+  füllt er das ganze Blatt (`--bleed` in `home.css`, gelesen von `tables.js`), und beim
+  Hereinrollen wandert seine Lampe mit dem Scroll von hinten links an ihren Platz.
+- Der erste Ball von Baseline fällt einmal pro Besuch von
   oben ins Bild; ein Tippen darauf spielt einen kurzen Ballwechsel, links Tennis, rechts
   Tischtennis. Die Links führen zum Browserspiel unter `/baseline-tennis/`, das nicht in
   diesem Repository liegt.
-- «Über mich» steht ab 1101 px im Abendhimmel der letzten Landschaft.
+- «Über mich» steht im Abendhimmel der letzten Landschaft, auf jedem Gerät. Der Himmel
+  ist dafür höher (`--sky` in `home.css`), die Wolken weichen den Wörtern aus, und die
+  Landschaft bleibt greifbar.
 
 ### Rechner
 
@@ -168,6 +190,9 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   sichtbar ist. Ein Knopf wie «Würfel werfen» spielt weiter oder stellt das Brett zurück.
   Die Würfel sind gerechnete Körper: Das Resultat steht nicht fest, ein Wisch wirft sie
   auch. Die Seite endet auf dem Tablett der Startseite, daneben die fünf Zusagen der App.
+  Dieser Tisch liegt mit seiner Vorderkante (`--nose`) über der letzten Landschaft, die
+  dafür um `--fold` hochgezogen ist (`kiste.css`). Die Kante ist aus dem Material des
+  Looks; ab 1101 px hebt sich der Tisch beim Scrollen von der stehenden Landschaft ab.
 - Beide Seiten dienen als Support-URL für den App Store (`wisperpfister@misterpfister.net`,
   `pfisterkiste@misterpfister.net`). Die Datenschutzerklärungen der Apps liegen unter
   `/wisperpfister/datenschutz/` und `/spielchischte/datenschutz/`.
@@ -180,7 +205,8 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
   fehlt es.
 - Jede Seite endet in einer Landschaft (`vista.js`): Startseite und 404 im Tal,
   Notenrechner am Pass, Schlafrechner am See, Wisperpfister im Alpenflug, Spielchischte
-  und Datenschutz am Viadukt. Am Tag geht beim Scrollen die Sonne unter, in der Nacht der
+  und Datenschutz am Viadukt. Landschaft und Fusszeile füllen zusammen das Fenster
+  (`--ending` in `core.css`). Am Tag geht beim Scrollen die Sonne unter, in der Nacht der
   Mond auf. Was unter dem Seitenende noch sichtbar wird (Gummiband, Boden hinter der
   Safari-Leiste), bleibt dunkel wie der Fuss (`html.at-end`). Der Wechsel geschieht in
   einer Lesepause, weil der Browser dabei die ganze Seite zeichnet, auf dem iPhone erst,
@@ -194,15 +220,19 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 - Native Cross-Document View Transitions verbinden die Seiten (`transitions.js`): Das Bild
   eines Billetts wächst zum Instrument des Rechners, die Taste samt Seide fliegt zum
   Beispiel von Wisperpfister, das Zahlenbrett aus dem Kasten zum Puzzle der
-  Spielchischte, jeweils auch zurück. Beim Flug der Taste öffnet sich die neue Seite als
-  Kreis um sie; beide Seiten bleiben dabei deckend. Beim Sprachwechsel blenden nur die
+  Spielchischte, jeweils auch zurück. Beim Flug von Taste und Brett öffnet sich die neue
+  Seite als Kreis um sie und schliesst sich beim Zurück um ihren Platz; beide Seiten
+  bleiben dabei deckend. Beim Sprachwechsel blenden nur die
   Wörter. Ohne Unterstützung oder bei reduzierter Bewegung bleiben es normale Links. Das
   Skript merkt sich die Scrollposition jeder Seite samt Zustand der Kopfzeile und stellt
   beides beim Zurückgehen selbst wieder her, weil Safari eine Seite zeigt, bevor es sie
   gescrollt hat.
-- Über dem Startbild, den Bühnen und dem letzten Himmel hat die Kopfzeile ab 1101 px
-  keinen eigenen Grund. Ihre Farben richten sich nach dem, was darunter durchzieht
-  (Klassen `aloft`, `staged`, `pale`, `dusk` und `evening` auf `html`).
+- Die Kopfzeile gehört zu dem Raum, der gerade unter ihr liegt. Dunkle Abschnitte nennen
+  dafür Wand, Schrift und Akzent (`--room-wall`, `--room-ink`, `--room-mark`), `vista.js`
+  reicht sie weiter. Bis 1100 px nimmt die Kopfzeile die Wand an, und deren Kante läuft
+  beim Scrollen durch sie hindurch; auf dem iPhone folgt die Statusleiste. Ab 1101 px hat
+  sie über Startbild, Bühnen und letztem Himmel keinen eigenen Grund (Klassen `aloft`,
+  `staged`, `pale`, `dusk` und `evening` auf `html`).
 - Das Farbschema folgt dem System, bis jemand umschaltet; die Wahl gilt in allen offenen
   Tabs. Die Farben öffnen sich als Kreis vom Knopf aus, über der Live-Landschaft aus der
   Sonne, kurz bevor sie stillsteht; bei reduzierter Bewegung wechseln sie sofort.
@@ -233,20 +263,23 @@ Root. `CNAME` und die bestehenden URLs bleiben erhalten.
 
 Keine Szene braucht WebGL: Zu jeder gibt es einen Rückfall als Bild, SVG, CSS oder
 2D-Zeichnung. Er gilt immer, wenn WebGL fehlt oder `?gl=off` in der Adresse steht. Die
-Engines zeichnen nur, solange sich in ihrer sichtbaren Szene etwas bewegt. Sie starten
-nacheinander und nur, während die Seite ruht (`Motion.engine` in `motion.js`): Shader
-bauen dauert, und zwei zugleich oder eine während des Scrollens gäben Ruckler. Bis dahin
-stehen die gedruckten Bilder. Darum lädt `motion.js` vor allen Skripten, die `Motion`
+Engines zeichnen nur, solange sich in ihrer sichtbaren Szene etwas bewegt. Was im ersten
+Bildschirm steht (Landschaft, Ballon, Tasten), startet sofort. Alle anderen starten
+nacheinander und nur, während die Seite ruht (`Motion.engine` in `motion.js`), zuerst die,
+deren Bild dem Fenster am nächsten ist: Shader bauen dauert, und zwei zugleich oder eine
+während des Scrollens gäben Ruckler. Auch das Glas in Bewegung, eine Welle der Seide und
+der Flug der Taste halten die nächste zurück. Bis dahin stehen die gedruckten Bilder. Darum
+lädt `motion.js` vor allen Skripten, die `Motion`
 brauchen.
 
 | Engine | Technik | Rückfall | Fällt auch zurück bei |
 |---|---|---|---|
 | Landschaften (`alps.js`) | WebGL, Worker mit `OffscreenCanvas` | gedruckte Standbilder, auf der Startseite mit 2D-Wetter | Software-Rendering, `saveData`, reduzierter Bewegung, erzwungenen Farben, dauerhaft zu tiefer Bildrate |
-| Ballon (`flight.js`) | WebGL | `balloon.svg` | `saveData`, erzwungenen Farben |
-| Labor (`hero-gl.js`) | WebGL 2 oder 1 | SVG-Instrumente | siehe Darstellungsstufen oben |
+| Ballon (`flight.js`) | WebGL | `balloon-day`, `balloon-night` (Bild des Modells) | `saveData`, erzwungenen Farben |
+| Labor (`hero-gl.js`) | WebGL 2 oder 1 | Foto, solange es wartet; SVG-Instrumente | siehe Darstellungsstufen oben |
 | Spieltische, Kasten, Schlüsselbrett (`tables.js`) | WebGL 2 mit Float-Puffern | Fotos ohne Knöpfe | Software-Rendering; `saveData` und reduzierte Bewegung: rechnet erst auf Knopfdruck |
 | Puzzle und Look-Bretter (`kiste-gl.js`) | WebGL 2 | Bretter aus CSS | Software-Rendering, `saveData`, erzwungenen Farben |
-| Seide und Tasten (`silk.js`, `wisper.js`) | WebGL 2 | 2D-Zeichnung, Tasten aus CSS | Software-Rendering, erzwungenen Farben |
+| Seide und Tasten (`silk.js`, `wisper.js`) | WebGL 2 | Startseite: Foto; Wisperpfister: 2D-Zeichnung; Tasten aus CSS | Software-Rendering, erzwungenen Farben |
 
 Reduzierte Bewegung heisst überall: Nichts spielt von selbst, Resultate erscheinen sofort.
 Ohne JavaScript bleiben alle Texte lesbar; die Rechner zeigen dann einen Hinweis.
@@ -315,8 +348,8 @@ langsamen Maschinen, in GitHub Actions gilt das von selbst.
 | `wisper` | Wisperpfister: Gesten auf Mac und iPhone, Satz, Seide, Karten, Schlusstuch, Teaser, Ruhe | C W F | `--only NAME,NAME` |
 | `tables` | Spieltische, Kasten und Schlüsselbrett: Fotos gegen Live-Bild, Würfe, Gesten, Looks, Kontextverlust; ohne GPU nur die Fotos | C W F | `--only REGEX` |
 | `showcase` | Labordemos, Look-Regler mit tatsächlicher Bildänderung, Formatbeispiel, unveränderte Rechnerdaten | C W | – |
-| `lab` | Startseite unter dem Panorama: Billette, Labor, Formular, Bühnenstapel, Plakate, Kopfzeile, Kontrastmodus | C W | – |
-| `cinema` | Panoramaansicht: Bewegung, Ruhe, Verschieben, Tastatur | C | – |
+| `lab` | Startseite unter dem Panorama: Billette, Labor, Formular, Bühnenstapel, Plakate, Kopfzeile, Kontrastmodus, Fotos von Glas und Seide gegen das Live-Bild, Reihenfolge der Engines | C W | – |
+| `cinema` | Die ersten Sekunden der Startseite, gedruckter Ballon gegen das Modell; Panoramaansicht: Bewegung, Ruhe, Verschieben, Tastatur | C | – |
 | `summit` | Landschaftswechsel samt Ladefehler, Fokus-Timer, gesperrter Speicher, Deutsch und Englisch | C | – |
 | `alpine` | Suche, Kopf- und Fusszeile bei 16 Breiten, Vergleiche beider Rechner, Entwurfsschutz | C | – |
 | `alps` | Live-Landschaften mit `?gl=alps`: Übernahme, Kameraflug, Dialoge, Seitenenden, Standbilder, Himmel hinter dem Schlafring, Statusleiste des iPhones, Drehen, Tastatur im Fokusmodus, Farbkreis | C | `--part NAME` |
@@ -369,7 +402,9 @@ Renderer, Frames und Backbuffer-Grösse, `HeroGL.render()` erzwingt ein Bild, un
 | `kiste.js`, `kiste.css`, `kiste-gl.js` | Spielchischte: Puzzle und Looks; Bretter in WebGL. `kiste.css` gestaltet auch die Datenschutzseiten |
 | `tables.js` | Spieltische, Kasten und Schlüsselbrett |
 | `day*`, `night*`, `flight-*`, `lake-*`, `pass-*`, `valley-*` | Standbilder der Landschaften (ohne Präfix: Viadukt). `*-m`: Ausschnitt für Handys, `*-open`: ohne Papiernebel |
-| `summit-*`, `twilight.*`, `ticket-*`, `tisch-*`, `seide-*` | Berg im Notenrechner, Bergsee hinter dem Schlafring, Billette, Fotos der Spieltische (`-hoch`: Plakat, `-breit`: Bühne), Tuch am Schluss von Wisperpfister |
+| `summit-*`, `twilight.*`, `ticket-*`, `tisch-*` | Berg im Notenrechner, Bergsee hinter dem Schlafring, Billette, Fotos der Spieltische (`-hoch`: Plakat, `-breit`: Bühne) |
+| `glas-*`, `balloon-day.*`, `balloon-night.*` | Fotos des Notenglases im Labor (`-m`: Fenster bis 680 px); der Ballon, gedruckt aus dem 3D-Modell |
+| `seide-hoch.*`, `seide-breit.*`; übrige `seide-*` | Seide der Bühne 04, Licht auf Schwarz; Tuch am Schluss von Wisperpfister |
 | `kilian.svg`, `balloon.svg`, `sail.svg`, `train.svg`, `cabin.svg` | Schriftzug und Fahrzeuge der vier Landschaften |
 | `headland.svg`, `pines.svg`, `ridge.svg`, `treeline.svg` | Papierwald um das Panorama |
 | `og-*.jpg`, `icon-*.png`, `apple-touch-icon.png`, `favicon.svg`, `spielchischte-icon.webp` | Vorschaubilder und Icons; die Manifeste liegen bei den Rechnern |
@@ -380,12 +415,29 @@ Es sind klassische Skripte ohne Module. Sie teilen sich Objekte (`Motion`, `Alps
 Schlafring), `benchselect` (Auswahl im Labor), `conversionstage` (Formatbeispiel, bewegt das
 Schlüsselbrett), `lookchange` (Look der Spielchischte).
 
+Zwei Eigenheiten von Safari: Es führt `defer`-Skripte aus, ohne auf die Stylesheets zu
+warten. Darum endet jede Seite mit einem Inline-Skript, das darauf wartet; eine neue Seite
+braucht es auch. Und von einer Ebene mit scrollgesteuerter Animation malt es nur die eigene
+Fläche: Was sich so bewegt, darf keine Pseudo-Elemente ausserhalb seiner Box haben.
+
 Bilder gibt es als AVIF (per `image-set` oder `<picture>`) und WebP: beide Formate zusammen
 erneuern (nur WebP: `tisch-wuerfel`, `spielchischte-icon`). Die Fotos der Spieltische
 zeichnet die Engine selbst: `Tables.still(name, {w, h, dress})` in der Browserkonsole
 liefert ein Canvas. Wer eine Szene ändert, erneuert alle ihre Fotos; `tables_review.py`
 vergleicht sie. Die Ecken des Zahlenbretts auf den Fotos des Kastens (Plakat und Bühne)
 stehen in `transitions.js` (`PRINTS`) und sind nach einem Fototausch nachzumessen.
+
+Auch Glas, Seide und Ballon stehen als Foto ihrer selbst da, bis die Engine übernimmt. Wer
+eine dieser Szenen ändert, nimmt die Bilder neu auf; `lab_review.py` und `cinema_review.py`
+vergleichen sie mit dem Live-Bild:
+
+- `glas-*`: das ruhende `.glass-canvas` bei `?gl=force`, Labor in der Fenstermitte,
+  transparent. Der Ausschnitt misst 1.46 × 1.49 Schriftgrössen der grossen Zahl; seine
+  Ecke oben links liegt 0.70 links und 0.67 über dem Punkt 50 % / 47 % der Bühne.
+- `seide-hoch` (900 × 1422) und `seide-breit` (1600 × 916): das ruhende Canvas der Bühne
+  04, auf Schwarz gerechnet.
+- `balloon-day`, `balloon-night` (540 × 729, mit Transparenz): `canvas.envelope` in
+  Ruhelage bei reduzierter Bewegung, direkt nach dem Zeichnen ausgelesen.
 
 Browser-Speicher (alles läuft auch ohne Zugriff darauf):
 
@@ -404,7 +456,8 @@ Skripte und Stylesheets tragen einen Cache-Parameter `?v=flug-N`. Wer eine Datei
 zählt ihn auf allen Seiten und in `ASSET_VERSIONS` in `tests/browser_review.py` hoch.
 Sonst laden Browser die alte Datei zum geänderten HTML. Engines, die erst bei Bedarf
 laden, stehen samt Parameter in `data-engine`; `alps-paint.js` übernimmt den von
-`alps.js`. Wer ein Bild unter gleichem Namen ersetzt, zählt auch dort hoch.
+`alps.js`. Von den Bildern tragen nur die gedruckten Tische, Billette, Seiden, Gläser und
+Ballone einen Parameter; alle anderen holt der Browser nach zehn Minuten neu.
 
 Der Workflow `Workshop regression tests` prüft bei jedem Push nach `main`, `claude/**` und
 `codex/**` und bei Pull Requests nach `main` den Rechenkern und alle Suiten in Chromium ohne

@@ -14,7 +14,8 @@ const aside = (start, draw) => { const keep = seed; seed = start; draw(); seed =
 let sheets;
 function sheet(name, x0, y0, x1, y1) {
   const canvas = new OffscreenCanvas(Math.ceil((x1 - x0) * k), Math.ceil((y1 - y0) * k));
-  const ctx = canvas.getContext('2d', {alpha: false});
+  // Thousands of small trees: painted on the graphics card, they hold up everything else on it, on a phone for a third of a second.
+  const ctx = canvas.getContext('2d', {alpha: false, willReadFrequently: true});
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);

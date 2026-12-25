@@ -157,12 +157,17 @@ def takeover(visit):
     """The live picture takes over from the print where it lies, and neither the landscape nor the balloon is gone for a frame."""
     page = visit.open('?gl=off')
     assert page.evaluate("(l => Math.abs(l.getBoundingClientRect().width - l.offsetWidth) < 1)(document.querySelector('.landscape'))"), 'the print is scaled, the live picture is not'
+    for width, height in ((1440, 900), (393, 852)):  # of a layer that goes with the scroll Safari paints its own box only: the sky has to be that box, as wide as the print and up to the header
+        page.set_viewport_size(dict(width=width, height=height))
+        top, apart, box = page.evaluate("""() => { const [sky, print] = ['.zenith', '.landscape'].map(name => document.querySelector(name).getBoundingClientRect());
+          return [sky.top, Math.abs(sky.left - print.left) + Math.abs(sky.right - print.right) + Math.abs(sky.bottom - print.bottom), getComputedStyle(document.querySelector('.zenith')).backgroundImage]; }""")
+        assert top <= 0 and apart < 1 and 'gradient' in box, ('the sky does not lie behind the print up to the header', width, top, apart, box)
     page.context.close()
     page = visit.open(script="""window.gaps_ = 0; window.late_ = [];
       new PerformanceObserver(list => list.getEntries().forEach(e => { if (e.element?.matches('.still')) late_.push(Math.round(e.startTime)); })).observe({type: 'largest-contentful-paint', buffered: true});
-      const step = () => { // the drawing may only go when the mesh stands there opaque
-        const balloon = document.querySelector('.landscape .vehicle'), mesh = balloon?.querySelector('.envelope:not([hidden])');
-        if (balloon && getComputedStyle(balloon).backgroundImage === 'none' && !(mesh && getComputedStyle(mesh).opacity === '1')) gaps_++;
+      const step = () => { // the printed balloon may only go when the mesh stands there opaque
+        const balloon = document.querySelector('.landscape .vehicle'), mesh = balloon?.querySelector('.envelope:not([hidden])'), print = balloon && getComputedStyle(balloon, '::after');
+        if (balloon && !(print.backgroundImage.includes('balloon-') && print.opacity === '1') && !(mesh && getComputedStyle(mesh).opacity === '1')) gaps_++;
         requestAnimationFrame(step); }; requestAnimationFrame(step);""")
     page.wait_for_function(LIVE, timeout=30000 * PATIENCE)
     page.wait_for_timeout(1500)
@@ -314,6 +319,26 @@ def still_prints(visit):
         page.evaluate('scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"})')
         expect(page.locator('.terminus.near')).to_have_count(1)
         page.context.close()
+    # The header knows how dark the print behind it is, also after a change of the colours.
+    page = visit.open('?gl=off', viewport=dict(width=1440, height=800))
+    page.evaluate('scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"})')
+    page.wait_for_function("document.documentElement.matches('.pale:not(.evening)')")
+    page.locator('.theme-toggle').click()
+    page.wait_for_function("document.documentElement.matches('.evening:not(.pale)')")
+    page.context.close()
+    # On upright screens the print shows the same part of the landscape as the live picture that takes over from it: its vehicle stands in the same place.
+    for size in ((402, 714), (820, 1180)):
+        for path in ('', 'sechserrechner/', 'sleepcalculator/', 'spielchischte/', 'wisperpfister/'):
+            spots = []
+            for query in ('?gl=off', '?gl=alps'):
+                page = visit.open(query, path=path, viewport=dict(width=size[0], height=size[1]))
+                page.evaluate('scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"})')
+                expect(page.locator('.terminus.near' if query == '?gl=off' else '.terminus.live')).to_have_count(1, timeout=30000 * PATIENCE)
+                if query != '?gl=off': page.wait_for_function('!document.querySelector(".terminus.near")', timeout=20000 * PATIENCE); settle(page)
+                page.evaluate('scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"})'); page.wait_for_timeout(200)
+                spots.append(page.evaluate('''() => { const land = document.querySelector('.terminus').getBoundingClientRect(), box = document.querySelector('.express').getBoundingClientRect(); return [box.x, box.y - land.y, box.width]; }'''))
+                page.context.close()
+            assert max(abs(a - b) for a, b in zip(*spots)) < 8, (size, path, spots)
 
 
 def page_kinds(visit):
@@ -428,11 +453,18 @@ def status_bar(visit):
     page.wait_for_function("document.documentElement.classList.contains('at-end')")
     for _ in range(2):
         theme = toggle()
-        check(near(colour('body > .bar'), paper[theme]), 'A strip keeps the paper above the page end', theme, colour('body > .bar'))
+        check(near(colour('body > .bar'), [117, 88, 122] if theme == 'light' else paper[theme]), 'Above the page end a strip has the colour of the header: dusk by day, the night in the dark theme', theme, colour('body > .bar'))
+        if theme == 'light':  # half way there the sky is rose, and so is the header; at its beginning both are paper
+            line = "deep => { const end = document.querySelector('.site-footer'), sky = end.querySelector('.terminus').clientHeight - parseFloat(getComputedStyle(end.querySelector('.terminus')).getPropertyValue('--ending')); return end.getBoundingClientRect().top + scrollY - document.querySelector('.site-header').offsetHeight + sky * deep; }"
+            for deep, wall in ((.1, None), (.35, [189, 167, 180])):
+                jump(page.evaluate(line, deep))
+                found = page.evaluate("[document.querySelector('.site-header').matches('.in-room'), getComputedStyle(document.querySelector('.nav-shell'), '::before').backgroundImage + getComputedStyle(document.querySelector('.site-header')).getPropertyValue('--room-wall')]")
+                check(found[0] == bool(wall) and (not wall or near(colour('body > .bar'), wall)), 'The header goes with the sky from paper over rose to plum', deep, found)
+            jump(99999)
     check(page.evaluate("!document.querySelector('body > .bar') || getComputedStyle(document.querySelector('body > .bar')).maskImage.includes('rgba(0, 0, 0, 0)')"), 'Nobody sees the strip')
-    page.locator('.find-trigger').click()
+    page.locator('.find-trigger').evaluate('el => el.click()')
     page.wait_for_timeout(900)
-    under = [.42 * a + .58 * b for a, b in zip(paper['light'], [4, 16, 28])]
+    under = [.42 * a + .58 * b for a, b in zip([117, 88, 122] if theme == 'light' else paper[theme], [4, 16, 28])]
     check(near(colour('.finder > .bar'), under), 'The search dims the clock like the header', colour('.finder > .bar'), under)
     page.keyboard.press('Escape'); page.wait_for_timeout(400)
     check(page.locator('.finder > .bar').count() == 0, 'The strip of the search goes with it')
@@ -446,6 +478,16 @@ def status_bar(visit):
         seen.add(ground)
         check(strips == ([ground] if ground else []), 'The toolbar has the ground of the poster on top', round(y), ground, strips)
     check(len(seen) == 5, 'Four posters and the paper beside them', seen)
+    # Behind the clock the colour of the room below the header goes on, and the paper again once the header has turned back to it
+    strips = lambda: page.evaluate('''() => [...document.querySelectorAll('body > .bar:not(.foot)')].map(e => [getComputedStyle(e).backgroundColor.match(/[\\d.]+/g).map(Number), e.offsetHeight])''')
+    walls = page.evaluate("[...document.querySelectorAll('.project-story, .app-teaser, .app-slab, .app-teaser-section .baseline')].map(e => getComputedStyle(e).getPropertyValue('--room-wall').match(/[\\d.]+/g).map(Number))")
+    jump(0); tops = page.evaluate("[...document.querySelectorAll('.project-story, .app-teaser, .app-slab, .app-teaser-section .baseline')].map(e => e.getBoundingClientRect().top)")
+    for wall, y in zip(walls, tops):
+        jump(y); now = strips()
+        check(len(now) == 1 and near(now[0][0], wall) and now[0][1] >= 10, 'The room goes on behind the clock', wall, now)
+    page.evaluate("scrollTo({top: document.querySelector('#hintergrund').offsetTop - 40, behavior: 'instant'})"); page.wait_for_timeout(300); now = strips()
+    check(now and near(now[-1][0], paper['light']) and now[-1][1] >= 10, 'While the header turns back the strip shows the paper', now)
+    page.wait_for_timeout(700); check(not [strip for strip in strips() if strip[1] >= 10], 'Then the header is enough', strips())
     jump(0)
     check(page.locator('body > .bar').count() == 0, 'No strip in the upper half')
     # The viewer: the strip has the colour of the sky and follows the sun at once.
@@ -540,6 +582,79 @@ def in_the_hand(visit):
     assert not wrong, wrong
 
 
+MIST = """
+const names = new WeakMap(), pen = WebGLRenderingContext.prototype, find = pen.getUniformLocation;
+pen.getUniformLocation = function (program, name) { const at = find.call(this, program, name); if (at) names.set(at, name); return at; };
+let veil, sun;
+window.mist = [];
+for (const kind of ['uniform2f', 'uniform3f']) {
+  const put = pen[kind];
+  pen[kind] = function (at, ...v) {
+    const name = names.get(at);
+    if (name === 'veil') veil = v[0]; else if (name === 'beacon') sun = v[0]; else if (name === 'haze') mist.push([performance.now(), veil, sun, ...v]);
+    return put.call(this, at, ...v);
+  };
+}
+"""
+
+
+def hand_overs(visit):
+    # The picture goes home in the same step in which its dialog closes. A step later one frame would show the page without a landscape.
+    wrong = []
+    for button, box in (('#expandView', '#cinema'), ('#focusOpen', '#focus')):
+        page = visit.open(); page.wait_for_function(LIVE, timeout=60000 * PATIENCE)
+        page.evaluate("box => new MutationObserver(() => { if (!document.querySelector(box).open) window.home ??= !!document.querySelector('.landscape .alps'); }).observe(document.querySelector(box), {attributeFilter: ['open']})", box)
+        for once in (True, False):
+            page.evaluate('window.home = undefined'); page.locator(button).click(); page.wait_for_function(f"document.querySelector('{box} .alps')", timeout=20000 * PATIENCE); page.wait_for_timeout(700)
+            page.keyboard.press('Escape')
+            if not once: page.wait_for_timeout(120); page.keyboard.press('Escape')  # in a hurry
+            page.wait_for_function('window.home !== undefined', timeout=20000 * PATIENCE)
+            if not page.evaluate('home'): wrong.append(('The landscape is missing when the dialog closes', box, once))
+            page.wait_for_function(f"!document.querySelector('{box}').matches('.leaving') && !document.querySelector('{box}').open", timeout=20000 * PATIENCE); page.wait_for_timeout(500)
+        page.context.close()
+    # Whoever comes back to the middle of the flight sees the print first. The camera glides from there to its place, it does not leap.
+    page = visit.open(viewport=dict(width=1100, height=700))
+    page.wait_for_function(LIVE, timeout=60000 * PATIENCE); page.evaluate("scrollTo({top: 500, behavior: 'instant'})"); page.wait_for_timeout(1500)
+    size = "document.querySelector('.landscape .scenery:last-child .vehicle').getBoundingClientRect().height"
+    there = page.evaluate(size)
+    page.context.add_init_script(f"new MutationObserver((_, eye) => {{ if (document.documentElement.classList.contains('live-alps')) {{ eye.disconnect(); requestAnimationFrame(() => {{ window.first = {size}; }}); }} }}).observe(document, {{attributes: true, subtree: true, attributeFilter: ['class']}})")
+    page.reload(); page.wait_for_function('window.first', timeout=60000 * PATIENCE); first = page.evaluate('first')
+    page.wait_for_function(f'Math.abs({size} - {there}) < 3', timeout=20000 * PATIENCE)
+    if not first < there * .8: wrong.append(('The camera leaps after the way back', first, there))
+    assert not wrong, wrong
+
+
+def between_landscapes(visit):
+    # The next landscape is slow to arrive. Behind the closed mist its sun and its colours wait for it, they never turn back.
+    page = visit.open(script=MIST)
+    page.wait_for_function(LIVE, timeout=30000 * PATIENCE)
+    page.wait_for_timeout(5200)
+    settle(page)
+    page.route('**/sail.svg*', lambda route: (page.wait_for_timeout(1500), route.continue_()))
+    page.evaluate('mist.length = 0')
+    page.evaluate("document.querySelector('.hero [data-step=\"1\"]').click()")
+    page.wait_for_function("mist.some(([, veil]) => veil > 1)", timeout=20000 * PATIENCE)
+    settle(page)
+    frames = [frame for frame in page.evaluate('mist') if frame[1]]
+    for name, values in (('sun', [f[2] for f in frames]), ('colour', [f[3] for f in frames])):
+        way = [(v - values[0]) / (values[-1] - values[0]) for v in values]
+        back = [(round(a, 2), round(b, 2)) for a, b in zip(way, way[1:]) if b < a - .02]
+        assert not back, f'{name} of the next landscape turns back: {back}'
+    waiting = [f for f in frames if f[1] == 1]
+    assert len(waiting) > 1 and waiting[-1][0] - waiting[0][0] > 300, f'The mist did not have to wait: {len(waiting)} pictures'
+
+    # Held up for half a second, the mist goes on from where it stood instead of jumping to the end.
+    page.evaluate('mist.length = 0')
+    page.evaluate("""() => { document.querySelector('.hero [data-step="1"]').click();
+      setTimeout(() => { for (const end = performance.now() + 500; performance.now() < end;); window.held = performance.now(); }, 200); }""")
+    page.wait_for_function('window.held')
+    settle(page)
+    frames, held = page.evaluate('[mist, held]')
+    before, after = [f for f in frames if f[0] < held - 490], [f for f in frames if f[0] >= held - 20]
+    if len(before) > 6 and before[-1][0] - before[-3][0] < 90:  # only where the picture runs smoothly otherwise
+        assert after[2][1] - before[-1][1] < .3, f'The mist jumps from {before[-1][1]:.2f} to {after[2][1]:.2f}'  # the first picture still carries the old time
+
+
 def run(part):
     with sync_playwright() as p:
         browser = p.chromium.launch()
@@ -551,7 +666,7 @@ def run(part):
 
 
 if __name__ == '__main__':
-    parts = [hero, takeover, flight, rooms, status_bar, in_the_hand, footer_and_loss, five_landscapes, still_prints, page_kinds, sleep_sky]
+    parts = [hero, takeover, flight, rooms, status_bar, in_the_hand, hand_overs, footer_and_loss, between_landscapes, five_landscapes, still_prints, page_kinds, sleep_sky]
     failed = []
     with ProcessPoolExecutor(3) as pool:
         runs = {pool.submit(run, part): part.__name__ for part in parts if args.part in (None, part.__name__)}

@@ -192,7 +192,7 @@ void main() {
     if (gl) link(gl, VERTEX, FRAGMENT, made => done(made && draws(gl, made), gl)); else done(null);
   }
 
-  // The same silk as a plain 2D drawing: no WebGL, software renderer, context lost. Forced colours: a line drawing
+  // The same silk as a plain 2D drawing: no WebGL, software renderer, context lost. Forced colours: a line drawing, on the home page only that
   function sketch(canvas) {
     const pen = canvas.getContext('2d');
     return pen && ((s, g) => {
@@ -223,6 +223,7 @@ void main() {
 
   function weave(host) {
     const demo = host.closest('.wisper-demo'), owner = demo || host.closest('.app-teaser') || host;
+    const printed = owner.matches('.app-teaser') && !forced.matches; // its cloth hangs there as a photograph already (home.css)
     const key = owner.querySelector('.wisper-key, kbd');
     const g = {};
     const s = {phase:0, breath:0, taut:0, snap:0, swing:0, grown:1, back:1, words:[], road:[1e6, 1, 1, 1], span:[0, 1, 0, 1], touch:{x:0, y:0, press:0}};
@@ -232,12 +233,25 @@ void main() {
 
     function mount(next, make) {
       flat = !make;
+      if (flat && printed) { halt(); paint = null; g.width = 0; host.replaceChildren(); delete host.dataset.silk; return; } // no drawing is as good as the photograph
       canvas = make ? next : document.createElement('canvas');
       paint = make || sketch(canvas);
       if (!paint) return;
       host.replaceChildren(canvas);
       host.dataset.silk = flat ? 'flat' : 'gl';
-      if (!follow()) { measure(); meet(); }
+      if (follow()) return;
+      if (printed) { s.words = []; said = -1e4; } // spoken to the photograph
+      measure(); meet();
+      if (printed) relieve();
+    }
+    // The threads take the place of their photograph, then they answer the visitor who is waiting there
+    function relieve() {
+      const add = {mixBlendMode:['plus-lighter', 'plus-lighter']}, time = reduced.matches ? 0 : 200;
+      canvas.animate({opacity:[0, 1], ...add}, time);
+      host.animate({opacity:[1, 0]}, {duration:time, pseudoElement:'::before'});
+      host.animate({mixBlendMode:['screen', 'screen']}, time);
+      Motion.stir();
+      if (seen) setTimeout(host.silk.pulse, time);
     }
     function spin(built) {
       const next = document.createElement('canvas');
@@ -272,7 +286,7 @@ void main() {
       const next = globalThis.KeyTrip, now = performance.now();
       if (!paint || !next || next.end - now < 250) return false;
       const box = host.getBoundingClientRect(), keyBox = key.getBoundingClientRect();
-      Object.assign(canvas.style, {position:'absolute', inset:'auto', width:`${innerWidth}px`, height:`${innerHeight}px`, translate:'0 0'});
+      Object.assign(canvas.style, {position:'absolute', inset:'0 auto auto 0', width:`${innerWidth}px`, height:`${innerHeight}px`, translate:'0 0'});
       const at = canvas.getBoundingClientRect();
       canvas.style.translate = `${-at.x}px ${-at.y}px`;
       size();
@@ -360,6 +374,7 @@ void main() {
       if (trip) travel(now);
       const busy = move(now, dt) || trip;
       draw();
+      if (trip || s.words.length) Motion.stir(); // the next engine would stop the wave
       if (busy) wake();
     }
     function wake() {
@@ -443,12 +458,12 @@ void main() {
       met = true; wake();
     };
     const start = built => { approach.disconnect(); if (spun) { built?.(); return; } spun = true; spin(built); };
-    const needed = Motion.engine(start), approach = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) needed(); }, {rootMargin:'400px'});
+    const needed = Motion.engine(start, host), approach = new IntersectionObserver((list) => { if (list.at(-1).isIntersecting) needed(); }, {rootMargin:'400px'});
     approach.observe(host);
     const arrive = () => { start(); follow(); };
     document.addEventListener('keytrip', arrive);
     if (globalThis.KeyTrip) arrive();
-    new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; if (seen) meet(); else halt(); }).observe(host);
+    new IntersectionObserver((list) => { seen = list.at(-1).isIntersecting; if (seen) meet(); else halt(); }).observe(host);
     new ResizeObserver(measure).observe(owner);
     document.addEventListener('visibilitychange', () => { if (document.hidden) halt(); else wake(); });
     document.addEventListener('themechange', measure);
@@ -474,7 +489,7 @@ void main() {
       clearTimeout(calm); calm = setTimeout(() => host.silk.breathe(false), 420);
     };
     for (const type of ['pointerenter', 'pointerdown', 'focus']) owner.addEventListener(type, pulse, {passive:true});
-    new IntersectionObserver(([entry]) => { if (entry.intersectionRatio >= .25) pulse(); }, {threshold:.25}).observe(host);
+    new IntersectionObserver((list) => { if (list.at(-1).intersectionRatio >= .25) pulse(); }, {threshold:.25}).observe(host);
   }
   hosts.forEach(weave);
 })();

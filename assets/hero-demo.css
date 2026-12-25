@@ -13,8 +13,27 @@
 .hero-visual.is-over-bead:active{cursor:grabbing}
 .glass-stage{--figure:min(54cqh,43cqw);position:absolute;inset:0;container-type:size;pointer-events:none}
 .glass-stage>*{position:absolute}
-.glass-canvas{inset:0;width:100%;height:100%;opacity:0;transition:opacity 360ms var(--ease-out)}
+.glass-live{inset:0;isolation:isolate}
+.glass-canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 180ms linear}
 :is([data-glass-state=live],[data-glass-state=idle],[data-glass-state=still]) .glass-canvas{opacity:1}
+/* Until the engine has its first picture a photograph of the grade instrument stands in the same pose, as long as nobody has touched it. It hangs by the
+   size of the number like the glass itself. One dissolves into the other: both layers add up to one picture at every moment. */
+.glass-photo{
+  --photo:url(glas-nacht.webp?v=flug-2);
+  position:absolute;left:calc(50% - .7em);top:calc(47% - .67em);width:1.46em;height:1.49em;font-size:var(--figure);background-size:100% 100%;
+  mix-blend-mode:plus-lighter;opacity:0;visibility:hidden;transition:opacity 180ms linear,visibility 0s 180ms;
+}
+[data-theme=light] .glass-photo{--photo:url(glas-tag.webp?v=flug-2)}
+.glass-photo.near{background-image:var(--photo)}
+[data-pictured]:is([data-glass-state=waiting],[data-glass-state=compiling]) .glass-photo{opacity:1;visibility:visible;transition-delay:0s}
+
+/* A finger sees no cursor: these words stay until it has turned the object once */
+.turn-hint{display:none;position:absolute;left:50%;bottom:7%;translate:-50%;align-items:center;gap:7px;margin:0;font-size:13px;color:var(--muted);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 400ms}
+.turn-hint .icon{width:18px;height:18px;color:var(--hud-text)}
+@media(pointer:coarse){
+  .turn-hint{display:flex}
+  :is([data-glass-state=live],[data-glass-state=idle]):not([data-turned]) .turn-hint{opacity:1;transition-delay:1.4s}
+}
 
 /* The result. Every drum shows one glyph and turns to the next; hero-gl.js prints the same drums into the glass. */
 .lab-figure{left:50%;top:47%;translate:-50% -50%;display:flex;visibility:hidden;color:var(--ink);font:500 var(--figure)/1.4 var(--font-display);letter-spacing:0;white-space:nowrap}
@@ -30,10 +49,10 @@
 [data-figure=code]{left:2cqw;top:20%;translate:0 -50%}
 [data-figure=code]+[data-figure=code]{left:auto;right:2cqw;top:76%}
 
-/* Drawn instruments: without the engine and until its first picture */
+/* Drawn instruments: without the engine, and before its first picture for everything the photograph does not show */
 .glass-fallback{inset:0;font-size:var(--figure);opacity:0;transition:opacity 300ms var(--ease-out)}
 .glass-fallback svg{position:absolute;left:50%;top:47%;height:1.99em;aspect-ratio:1;translate:-50% -50%;overflow:visible;opacity:0;fill:none;stroke-linecap:round;stroke-linejoin:round}
-:is([data-glass-state=fallback],[data-glass-state=waiting],[data-glass-state=compiling]) .glass-fallback,html:not(.js) .glass-fallback,
+[data-glass-state=fallback] .glass-fallback,:is([data-glass-state=waiting],[data-glass-state=compiling]):not([data-pictured]) .glass-fallback,html:not(.js) .glass-fallback,
 [data-glass-form=grade] .glass-fallback [data-form=grade],[data-glass-form=sleep] .glass-fallback [data-form=sleep],[data-glass-form=code] .glass-fallback [data-form=code]{opacity:1}
 [data-glass-state=boot] .glass-fallback{animation:glass-failsafe 1ms 4s forwards} /* the engine never started */
 @keyframes glass-failsafe{to{opacity:1}}
@@ -130,6 +149,19 @@ html.js .hero-demo[hidden]{display:block !important;visibility:hidden} /* keeps 
   [data-figure=grade]{margin-left:0}
   [data-figure=sleep]{font-size:min(43cqh,36.5cqw)}
   .lab-bar{gap:12px}
+}
+/* The photographs of narrow windows (the number stands differently there), and all four as AVIF */
+@media(max-width:680px){
+  .glass-photo{--photo:url(glas-nacht-m.webp?v=flug-2)}
+  [data-theme=light] .glass-photo{--photo:url(glas-tag-m.webp?v=flug-2)}
+}
+@supports (background-image:image-set(url("a.avif") type("image/avif"),url("a.webp") type("image/webp"))){
+  .glass-photo{--photo:image-set(url(glas-nacht.avif?v=flug-2) type("image/avif"),url(glas-nacht.webp?v=flug-2) type("image/webp"))}
+  [data-theme=light] .glass-photo{--photo:image-set(url(glas-tag.avif?v=flug-2) type("image/avif"),url(glas-tag.webp?v=flug-2) type("image/webp"))}
+  @media(max-width:680px){
+    .glass-photo{--photo:image-set(url(glas-nacht-m.avif?v=flug-2) type("image/avif"),url(glas-nacht-m.webp?v=flug-2) type("image/webp"))}
+    [data-theme=light] .glass-photo{--photo:image-set(url(glas-tag-m.avif?v=flug-2) type("image/avif"),url(glas-tag-m.webp?v=flug-2) type("image/webp"))}
+  }
 }
 @media(max-width:680px),(pointer:coarse){
   .demo-scale{--thumb:30px}

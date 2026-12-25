@@ -3,10 +3,13 @@ import argparse
 import base64
 import json
 import math
+import os
 import sys
 import time
 from pathlib import Path
 from playwright.sync_api import Error, sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://127.0.0.1:8000/')
@@ -59,7 +62,7 @@ class Site:
 
     def open(self, context=None, init='', clock='', ready=SETTLED, **options):
         page = (context or self.context(**options)).new_page()
-        page.set_default_timeout(3000)
+        page.set_default_timeout(3000 * PATIENCE)
         if init: page.add_init_script(init)
         if clock: page.clock.install(time=clock)
         page.goto(URL)
@@ -504,6 +507,16 @@ def the_docked_result_leaves_the_header_alone(site):
 
 
 @case
+def the_answer_stands_above_the_keyboard(site):
+    p = site.open(**{**PHONE, 'viewport': dict(width=393, height=714)})
+    p.evaluate("Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => 361})")
+    p.evaluate("anchorTime.focus({preventScroll: true})"); p.wait_for_function('scrollY > 0'); p.wait_for_timeout(500)
+    field, answer = p.evaluate("[anchorTime, liveTime].map(el => el.getBoundingClientRect()).map(box => [box.top, box.bottom])")
+    assert field[0] > 0 and answer[1] <= 361 and p.evaluate("getComputedStyle(liveTime.parentElement).opacity") == '1', (field, answer)
+    site.close()
+
+
+@case
 def no_value_moves_the_controls(site):
     p = site.open(); below = 'saveSleep.getBoundingClientRect().top + scrollY'
     for width in [320, 360, 393, 768, 1024]:
@@ -522,6 +535,8 @@ def layout_holds_from_320_to_1920(site):
           small: [...document.querySelectorAll('.sleep-layout :is(button, input:not([type=radio], [type=checkbox]), .segmented label)')].filter(el => el.checkVisibility() && !el.closest('.sr-only')).filter(el => el.getBoundingClientRect().height < 44).map(el => el.id || el.className || el.textContent),
           cut: [...document.querySelectorAll('.sleep-layout :is(.chip, .button, .range-scale span, .clock-legend span, .timeline-stops > div, .preset-chip)')].filter(el => el.checkVisibility() && el.offsetWidth && el.scrollWidth > el.clientWidth + 1).map(el => el.textContent)})""")
         assert seen == {'over': 0, 'small': [], 'cut': []}, (width, mode, seen)
+        stops = p.evaluate("[...document.querySelectorAll('.timeline-stops > div')].map(el => { const words = document.createRange(); words.selectNodeContents(el); const r = words.getBoundingClientRect(); return [r.left, r.right]; })")
+        assert stops[0][1] + 10 <= stops[1][0] <= stops[0][1] + 60 and stops[1][1] + 10 <= stops[2][0], f'{width}px, {mode}: the times stand in their order, falling asleep right after going to bed: {stops}'
 
 
 @case

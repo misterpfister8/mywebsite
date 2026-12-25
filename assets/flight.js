@@ -1,4 +1,5 @@
-// One reusable mesh for the foreground balloon. The SVG stays in place until the first draw.
+// One reusable mesh for the foreground balloon. Until it has been drawn, and where WebGL is missing, its place is taken by its own picture:
+// balloon-day and balloon-night are this mesh at rest (home.css). Whoever changes the look or the pose of rest has to print both again.
 (() => {
   'use strict';
   const hero = document.querySelector('.hero');
@@ -170,7 +171,7 @@
       gl.deleteShader(shader);
     }
     gl.linkProgram(program);
-    // The SVG balloon is on screen meanwhile. Asking for the result too early would block the page.
+    // The printed balloon is on screen meanwhile. Asking for the result too early would block the page.
     const parallel = gl.getExtension('KHR_parallel_shader_compile');
     while (parallel && !gl.isContextLost() && !gl.getProgramParameter(program,parallel.COMPLETION_STATUS_KHR)) await new Promise(done=>setTimeout(done,16));
     if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return null;
@@ -200,10 +201,12 @@
   }
 
   const themed = () => document.documentElement.dataset.theme==='dark' ? 1 : 0;
+  const twin = () => document.documentElement.classList.contains('vt-twin'); // the page came from its other language (transitions.js)
   let render = null, sky = themed(); // 0 day, 1 night
   let filmTime=0, frame=0, inside=false, last=0, start=0, pulse=-1e5, scene, drag;
   let yaw=0, speed=0, target=0, lean=0, pitch=0, roll=0, rest=0, shown=0;
   const clamp = (v,m=1) => Math.max(-m,Math.min(m,v));
+  const smooth = (a,b,n) => {const k=Math.min(1,Math.max(0,(n-a)/(b-a))); return k*k*(3-2*k);};
   const playing = () => cinema.open && cinema.classList.contains('playing');
   function wake() {
     if (!frame && render && scene && !document.hidden && (focus.open || cinema.open || inside)) {
@@ -216,14 +219,17 @@
     const dt=Math.max(.001,Math.min(.04,(now-last)/1000));
     last=now;
     const animated=motion.matches && !focus.open && (!cinema.open || playing());
-    const t=Math.max(0,(now-start)/1000);
-    const intro=animated && !cinema.open ? Math.max(0,1-t/3.6) : 0;
-    // It takes over in the pose of the drawing: a gust turns it away, then it comes back to the front.
-    const g=Math.min(1,t/1.1), gust=g*g*(3-2*g);
+    const t=Math.max(0,(now-start)/1000), held=start===Infinity; // the pose of the picture, until the mesh has covered it
+    // The opening: the burner lights the envelope, the balloon rises, up there a gust turns it and makes the basket swing. Then it comes back to rest.
+    const opening=animated && !cinema.open && !held && t<4.6 ? 1 : 0;
+    const flame=opening*smooth(0,.17,t)*(1-smooth(1.2,1.8,t));
+    const climb=opening*smooth(.14,1.7,t)*(1-smooth(1.9,4.6,t));
+    const gust=opening*smooth(.65,1.9,t)*(1-smooth(1.9,4.6,t));
+    const swing=opening*smooth(.65,1,t)*Math.exp(-1.35*Math.max(0,t-.65))*Math.sin(3.6*(t-.65));
     const burn=animated ? Math.max(0,1-Math.max(0,now-pulse)/1e3) : 0;
     if (animated && cinema.open) filmTime+=dt;
     const wind=cinema.open ? Math.sin(filmTime*.72)*.55 : 0;
-    if (!motion.matches) yaw=target=speed=pitch=lean=roll=rest=0;
+    if (!motion.matches || held) yaw=target=speed=pitch=lean=roll=rest=0;
     // Exact damped oscillator. Track the finger tightly, then coast to a face.
     const damping=drag?25:6.8, frequency=drag?8:5.1;
     const delta=yaw-target, decay=Math.exp(-damping*dt);
@@ -232,14 +238,15 @@
     speed=decay*((c-damping*s)*speed-s*(damping*damping+frequency*frequency)*delta);
     pitch+=(lean-pitch)*-Math.expm1(-10*dt);
     roll+=(clamp(speed*.046,.31)-roll)*-Math.expm1(-6.5*dt);
-    const lift=burn*Math.sin(burn*Math.PI);
+    const lift=burn*Math.sin(burn*Math.PI)+climb;
     const fireTime=cinema.open ? filmTime : t;
-    const flare=cinema.open ? Math.pow(.5+.5*Math.sin(fireTime*1.7),5) : Math.min(1,burn+intro*(.58+.42*Math.cos(t*5)));
+    const flare=cinema.open ? Math.pow(.5+.5*Math.sin(fireTime*1.7),5) : Math.min(1,burn+flame);
     const fire=.32+flare*(.64+.04*Math.sin(fireTime*35));
-    shown=yaw+wind-1.6*gust*intro**3;
-    render(.13+shown, -.085+pitch+.13*gust*intro,roll,fire);
-    canvas.style.transform='translateY('+(-lift*6)+'%) rotate('+(roll*17+wind*4)+'deg)';
-    if (animated && (intro || burn || playing() || Math.abs(target-yaw)+Math.abs(speed)+Math.abs(lean-pitch)+Math.abs(roll)>.002)) {Motion.stir(); wake();}
+    shown=yaw+wind-.78*gust;
+    render(.13+shown, -.085+pitch+.1*gust,roll+.2*swing,fire);
+    canvas.style.transform='translateY('+(-lift*6)+'%) rotate('+(roll*17+wind*4+2.6*swing)+'deg)';
+    scene.style.setProperty('--fire',flare.toFixed(2)); // by night its light falls on the air around the basket
+    if (animated && (opening || burn || playing() || Math.abs(target-yaw)+Math.abs(speed)+Math.abs(lean-pitch)+Math.abs(roll)>.002)) {Motion.stir(); wake();}
   }
   function resize() {
     if (!scene) return;
@@ -251,7 +258,7 @@
   const observer = new ResizeObserver(resize);
   function mount() {
     const next = (cinema.open ? cinema : focus.open ? focus : hero).querySelector('.scenery:last-child[data-view=flight] .vehicle');
-    // Freeze the outgoing mesh in the crossfade instead of flashing the SVG.
+    // Freeze the outgoing mesh in the crossfade instead of flashing its picture.
     if (!canvas.isConnected) canvas.remove();
     if (scene===next) return wake();
     observer.disconnect();
@@ -266,18 +273,22 @@
     pulse=-1e5;
     if (!scene) return;
     scene.append(canvas);
-    // The mesh fades in over the drawing, which goes when it is covered: a new canvas may take some frames to show anything.
+    // The mesh fades in over its picture, which goes when it is covered: a new canvas may take some frames to show anything.
+    start=moved ? -1e5 : Infinity;
     if (!moved) {
       canvas.classList.remove('seen');
-      canvas.animate({opacity:[0,1]},{duration:280,delay:70,fill:'backwards'}).onfinish=()=>canvas.classList.add('seen');
+      canvas.animate({opacity:[0,1]},{duration:280,delay:70,fill:'backwards'}).onfinish=()=>{
+        canvas.classList.add('seen');
+        if (start===Infinity) start=twin() ? -1e5 : performance.now(); // the other language shows the same balloon
+        wake();
+      };
     }
     observer.observe(scene);
-    start=moved || document.documentElement.classList.contains('vt-twin') ? -1e5 : performance.now(); // the other language shows the same balloon
     resize();
   }
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault(); render=null; canvas.hidden=true;});
   canvas.addEventListener('webglcontextrestored',begin);
-  new IntersectionObserver(([e])=>{inside=e.isIntersecting; wake();}).observe(hero);
+  new IntersectionObserver(list=>{inside=list.at(-1).isIntersecting; wake();}).observe(hero);
   const changes=new MutationObserver(mount);
   for (const el of [hero.querySelector('.landscape'),cinema.querySelector('.screen'),focus.querySelector('.focus-image')]) changes.observe(el,{childList:true});
   for (const dialog of [focus,cinema]) changes.observe(dialog,{attributes:true,attributeFilter:['open']});
@@ -336,15 +347,14 @@
   }
   hero.addEventListener('pointerleave',release);
 
-  // The mesh replaces the drawing with its first frame, so the balloon never disappears.
+  // The mesh replaces its picture with its first frame, so the balloon never disappears.
   async function begin() {
     canvas.hidden=true;
     render=await setup();
     if (!render) return;
     canvas.hidden=false;
-    start=performance.now();
-    if (scene) resize(); else mount();
+    if (scene) {start=performance.now(); resize();} else mount();
   }
-  const quiet=()=>setTimeout(()=>globalThis.requestIdleCallback?requestIdleCallback(begin,{timeout:700}):begin(),Math.max(0,1500-performance.now())); // after the name has been drawn
+  const quiet=()=>setTimeout(()=>globalThis.requestIdleCallback?requestIdleCallback(begin,{timeout:700}):begin(),twin()?0:Math.max(0,1500-performance.now())); // after the name has been drawn
   if (document.readyState==='complete') quiet(); else requestAnimationFrame(()=>setTimeout(quiet));
 })();

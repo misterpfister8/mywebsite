@@ -1,12 +1,10 @@
 # Prüfprotokoll – digitaler Werkplatz
 
-## Ausbau: Landschaften, Bühnen und Instrumente (2026-12-24)
+## Ausbau: Landschaften, Bühnen und Instrumente (2026-12-25)
 
-Umbau aller Seiten in drei Runden, `15639c5` bis `59579c4`, geprüft vor der
-Veröffentlichung auf dem Zweig `claude/site-peak-20261223`. Danach folgten nur
-Versionsnummern der Dateien und diese Dokumentation. Die Website bleibt statisches
-HTML, CSS und JavaScript ohne Laufzeitpakete. Speicherschlüssel und -formate der
-Rechner sind dieselben.
+Umbau aller Seiten in vier Runden, veröffentlicht am 24. und 25. Dezember 2026,
+jeweils geprüft vor dem Push. Die Website bleibt statisches HTML, CSS und JavaScript
+ohne Laufzeitpakete. Speicherschlüssel und -formate der Rechner sind dieselben.
 
 ### Geänderte Bereiche
 
@@ -15,6 +13,9 @@ Rechner sind dieselben.
   Sonne als Griff. Beim Wechsel ziehen Nebelbänke zu. Das erste Scrollen ist ein
   Kameraflug. Jede Seite endet in einer Landschaft. Panoramaansicht und Fokusmodus
   öffnen aus dem laufenden Bild heraus. Standbilder bleiben der Rückfall.
+- **Die ersten Sekunden** (`theme.js`, `home.css`, `flight.js`): Himmel, Sonne und
+  Ballon stehen vom ersten gemalten Bild an. Der gedruckte Ballon ist das 3D-Modell in
+  Ruhe, das Live-Bild blendet darüber ein, erst dann zündet der Brenner.
 - **Billette** (`tickets.js`): gedruckte Karten mit eigenem Strichcode, von Hand
   abreissbar.
 - **Labor** (`hero-gl.js`, `hero-demo.js`): Glasinstrumente vor dem grossen
@@ -25,8 +26,13 @@ Rechner sind dieselben.
   Fenster. Ab 901 px liegen sie als Stapel von Drucken aufeinander, hochkant bis
   900 px sind es Plakate mit eigenen Kameras, die im Halt auf den Scroll
   antworten. Das Formatbeispiel ist ein Zollformular aus zwei Abschnitten.
+- **Glas und Seide** (`hero-demo.css`, `home.css`): Bis ihre Engine läuft, steht
+  dort eine Aufnahme ihrer selbst in derselben Haltung.
+- **Licht auf den Spieltischen** (`tables.js`, `kiste.css`): Auf der breiten Bühne
+  wandert die Lampe mit dem Scroll über das Holz. Am Schluss der Spielchischte liegt die
+  Tischkante über dem Anfang der Landschaft, in jedem der drei Looks.
 - **Erster Besuch** (`motion.js`): Die Engines starten nacheinander und nur,
-  während die Seite ruht.
+  während die Seite ruht. Zuerst kommt die, die dem Fenster am nächsten ist.
 - **Notenrechner**: gemalter Berg hinter dem Instrument, eingefügte Listen,
   mehrere Schritte Undo, Zielplanung über bis zu fünf Prüfungen, Abstand zur 4.0
   je Fach, Ausdruck auf A4.
@@ -41,7 +47,7 @@ Rechner sind dieselben.
   fünf Zusagen der App.
 - **Seitenübergänge** (`transitions.js`): Billett zu Instrument, Taste samt
   Seide und Zahlenbrett fliegen in beide Richtungen; das Fach im Tablett ist
-  solange leer, die Seite von Wisperpfister öffnet sich als Kreis um die Taste.
+  solange leer, die App-Seiten öffnen sich als Kreis um das, was fliegt.
   Beim Zurückgehen stellt das Skript Scrollposition und Kopfzeile selbst her
   (`mp.places.v1`).
 - **iPhone**: Statusleiste und Safari-Leiste nehmen die Farbe der Seite an, bei den
@@ -50,6 +56,14 @@ Rechner sind dieselben.
 - **Suche, 404 und Schutz** (`finder.js`, `lost.js`): Suche als Billett aus
   ihrem Knopf, Fallblattanzeige in beiden Sprachen, Content Security Policy beim
   Laden gesetzt.
+- **Kopfzeile und Räume** (`vista.js`, `core.css`): Die Kopfzeile gehört auf jeder
+  Seite zu dem Raum unter ihr. Auf dem Telefon läuft die Kante eines dunklen Raums
+  durch sie hindurch, die Statusleiste folgt.
+- **Seitenschluss** (`vista.js`, `home.css`): Letzte Landschaft und Fusszeile füllen
+  das Fenster. Auf der Startseite steht «Über mich» auf jedem Gerät im Abendhimmel.
+- **Übergaben**: Panoramaansicht und Fokusmodus geben die Landschaft im selben Schritt
+  zurück, in dem ihr Dialog schliesst. Nach «Zurück» gleitet die Kamera vom gedruckten
+  Bild an ihren Ort. Beim Drehen des Telefons bleibt die Stelle auf der Seite.
 - **Dateien**: Vorschaubilder unter sprechenden Namen, Manifeste und Icons für
   beide Rechner, `favicon.ico`. Entfernt sind `assets/ascent.*` und die
   Museumsschilder der Startseite.
@@ -63,22 +77,32 @@ Jobs. Dort fehlt eine GPU: `alps_review.py` rechnet die Landschaften mit
 
 ### Beobachtete Prüfungen
 
-Lokal auf macOS (Apple Silicon) am Stand `59579c4`: 30 Läufe, alle bestanden.
+Lokal auf macOS (Apple Silicon) am Stand `d93bf7d`: 30 Läufe, alle bestanden. Danach kam
+nur noch diese Dokumentation. Drei Läufe waren auf der ausgelasteten Maschine zuerst rot
+(zweimal eine Zeitgrenze, einmal der gedrückte Zustand eines Billetts) und bestanden in der
+vollständigen Wiederholung.
 
-- `math.test.js`: 84 541 Vergleiche.
-- `browser`: 1509 Prüfungen in Chromium, 1486 in WebKit.
-- `showcase` 565 und 558, `lab` 674 und 665, `meta` 631 und 571, `wisper` 251 und
-  239, `grades` je 50 Fälle, `sleep` 36 und 32, `kiste` 30 und 29, `tables` 24 und 23
+- `math.test.js`: 40 820 Vergleiche.
+- `browser`: 1606 Prüfungen in Chromium, 1583 in WebKit.
+- `showcase` 839 und 832, `lab` 719 und 710, `meta` 640 und 580, `wisper` 252 und
+  240, `grades` je 54 Fälle, `sleep` 37 und 33, `kiste` 32 und 31, `tables` 28 und 27
   (jeweils Chromium und WebKit).
 - `persistence`, `interaction` und `compatibility` (13 Adressen) in beiden Browsern.
-- `alps`, `alpine`, `cinema` und `summit` in Chromium. `contrast`: 4912 Textpaare,
+- `alps`, `alpine`, `cinema` und `summit` in Chromium. `contrast`: 5008 Textpaare,
   der tiefste Kontrast 4.75:1.
-- **GitHub Actions** (Ubuntu ohne GPU, andere Schriften, UTC): alle sechs Jobs am
-  selben Stand bestanden, Lauf 51637438569. Drei Läufe davor waren rot. Echte Fehler
+- **Laden**, lokal, kalter Cache, echte Grafikkarte: grösstes Element nach 60 bis 236 ms
+  auf dem Desktop und nach 184 bis 300 ms auf einem vierfach gebremsten Handyprofil, kein
+  Layoutsprung, 350 bis 845 KB je Seite.
+- **GitHub Actions** (Ubuntu ohne GPU, andere Schriften, UTC): Jeder Push nach `main`
+  durchläuft alle sechs Jobs. In der ersten Runde waren drei Läufe rot. Echte Fehler
   darunter: Mit den breiteren Ersatzschriften lief die Spielchischte über den Rand,
   im Satz von Wisperpfister kreuzten sich Wörter, und im Schlafrechner brach bei
   320 px ein Titel um. Der Rest lag an Prüfungen, die eine schnelle Maschine oder die
   Schweizer Zeitzone voraussetzten.
+
+Vor der letzten Veröffentlichung lasen drei unabhängige Prüfer die Änderungen dieser
+Runde und stellten ihre Funde im Browser nach, drei weitere versuchten sie zu widerlegen.
+Acht von neun Funden hielten stand und sind behoben.
 
 ### Von Auge geprüft
 
@@ -92,11 +116,32 @@ Lokal auf macOS (Apple Silicon) am Stand `59579c4`: 30 Läufe, alle bestanden.
 - **Bewegung** an Bildfolgen: Abreissen eines Billetts, Wechsel der Landschaft,
   Übergänge von der Startseite zu beiden Rechnern und beiden Apps und zurück,
   auf Desktop und Handy, Sprachwechsel.
+- **Die ersten sechs Sekunden** der Startseite als Bildfolge auf Desktop und Handy, auch
+  im iOS-Simulator, hell und dunkel; das gedruckte Startbild auch auf dem Tablet.
 - **Safari im iOS-Simulator** (iPhone 17 Pro, iOS 26.5): Startseite und
   Spielchischte in halben Fensterhöhen von oben bis unten, hell und dunkel, beide
   Rechner hell, Wisperpfister dunkel. Flug der Taste hin und zurück als Bildfolge,
   Billette, Labor, Rückkehr zur Startseite an die alte Stelle, Farbe von Statusleiste
   und Safari-Leiste über allen Plakaten.
+
+### In der letzten Runde behobene Fehler
+
+- **Safari führt `defer`-Skripte aus, bevor die Stylesheets da sind.** Die Kopfzeile
+  mass dann 1449 statt 77 px, und Räume, Seitenschluss und klebende Tafeln rechneten bis
+  zur nächsten Grössenänderung falsch. Nachgestellt bei einem von 50 Aufrufen. Ein
+  Inline-Skript am Ende jeder Seite wartet jetzt auf die Stylesheets;
+  `compatibility_review.py` prüft das auf allen Seiten.
+- **Safari malt von einer Ebene, die mit dem Scroll geht, nur ihre eigene Fläche.**
+  Der Himmel hinter dem Namen ragte als Pseudo-Element darüber hinaus und fehlte auf dem
+  iPhone bis zum Live-Bild.
+- **Landschaftspfeil kurz vor dem Live-Bild:** Traf der Druck der nächsten Landschaft
+  erst nach der Übernahme ein, warf er das Canvas aus der Seite, und bis zum Neuladen
+  blieb das Papier leer. Der Fehler war älter als diese Runde.
+- **Letzter Tisch der Spielchischte gedreht:** Das hochkant gerechnete Bild lag vier bis
+  sechs Sekunden gestreckt hinter den Wörtern.
+- **Handy am Seitenende gedreht:** Der Merker für die Leseposition hielt in WebKit
+  unter Last die bereits gekürzte Seite fest.
+- **Breitere Schriften** (Roboto, Arial): «Spielchischte» bleibt ein Wort.
 
 ### Bekannte Grenzen
 

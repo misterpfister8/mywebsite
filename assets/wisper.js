@@ -419,8 +419,8 @@ void main() {
     const sizes = new ResizeObserver(all);
     sizes.observe(demo); sizes.observe(stage);
     if (reduced.matches) veil.now[0] = veil.goal[0] = 1;
-    new IntersectionObserver(([entry]) => {
-      veil.near = entry.isIntersecting;
+    new IntersectionObserver(entries => {
+      veil.near = entries.at(-1).isIntersecting;
       if (veil.near) weave(); else shop.width = shop.height = 1; // its large picture is no longer needed
     }, {rootMargin:'900px 0px'}).observe(stage);
     document.addEventListener('themechange', all);
@@ -483,11 +483,15 @@ void main() {
   const pace = word => 110 + 24 * word.textContent.length + (word.textContent.endsWith(',') ? 110 : 0);
 
   function listen(source) {
-    if (reduced.matches) return finish();
     stop(); by = source;
     words.forEach(word => delete word.dataset.on); delete demo.dataset.said; way(0);
     phase('listen', text().listen);
     dress();
+    if (reduced.matches) { // the same steps as hard cuts
+      words.forEach(utter);
+      if (source === 'play') later(finish, 1600);
+      return;
+    }
     silk?.breathe(true); smith.light(cap, 0, .55);
     // Its wave leaves the key earlier and drops the word where it belongs, just as it passes there
     let at = 220;
@@ -502,6 +506,7 @@ void main() {
   // Letting go early says the rest quickly, so the clean sentence always matches what was said
   function release() {
     if (!listening()) return;
+    if (reduced.matches) return finish();
     stop(); by = null;
     if (platform() === 'mac') press(false);
     const rest = words.filter(word => !('on' in word.dataset));
@@ -610,9 +615,9 @@ void main() {
 
   // The real right ⌘: only while the drawn key is on screen, and never in the way of a shortcut
   let inView = false;
-  new IntersectionObserver(([entry]) => { inView = entry.intersectionRatio >= .6; }, {threshold:.6}).observe(key);
+  new IntersectionObserver(entries => { inView = entries.at(-1).intersectionRatio >= .6; }, {threshold:.6}).observe(key);
   // Scrolled away: the sample ends on its result instead of running unseen
-  new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && (waiting || demo.dataset.phase !== 'done')) drop(); }).observe(demo);
+  new IntersectionObserver(entries => { if (!entries.at(-1).isIntersecting && (waiting || demo.dataset.phase !== 'done')) drop(); }).observe(demo);
   function drop() { clearTimeout(waiting); waiting = 0; if (demo.dataset.phase !== 'done') finish(); else press(false); }
   addEventListener('keydown', event => {
     if (!/^(Meta|OS)Right$/.test(event.code)) { if (waiting || by === 'meta') drop(); return; }
@@ -655,8 +660,8 @@ void main() {
       smith.tilt(cap, 2 * (event.clientX - box.left) / box.width - 1, 2 * (event.clientY - box.top) / box.height - 1);
     });
     card.addEventListener('pointerleave', () => smith.tilt(cap, 0, 0));
-    new IntersectionObserver(([entry], io) => {
-      if (entry.intersectionRatio < .9) return;
+    new IntersectionObserver((entries, io) => {
+      if (entries.at(-1).intersectionRatio < .9) return;
       io.disconnect();
       if (!reduced.matches) timer = setTimeout(() => { down(); timer = setTimeout(up, 170); }, 240 + 260 * i);
     }, {threshold:.9}).observe(picture);
@@ -701,14 +706,14 @@ void main() {
     stage.addEventListener('pointerleave', () => { if (!grip) { rest(); wake(); } });
     const run = () => { const box = stage.getBoundingClientRect(); goal[5] = 1.5 * clamp((box.top + box.height / 2) / innerHeight - .5, -1, 1); };
     addEventListener('scroll', () => { if (seen && !reduced.matches) { run(); wake(); } }, {passive:true});
-    new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting;
+    new IntersectionObserver(entries => {
+      seen = entries.at(-1).isIntersecting;
       if (seen) { if (!reduced.matches) { run(); if (!now[0]) now[5] = goal[5]; wake(); } return; }
       grip = null; rest(); veil.waves.length = 0; // nothing moves out of sight
       goal.forEach((v, i) => { now[i] = v; speed[i] = 0; });
     }).observe(stage);
-    new IntersectionObserver(([entry], io) => {
-      if (!entry.isIntersecting) return;
+    new IntersectionObserver((entries, io) => {
+      if (!entries.at(-1).isIntersecting) return;
       io.disconnect();
       goal[0] = 1;
       if (reduced.matches) { now[0] = 1; veil.paint(); return; }

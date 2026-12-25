@@ -104,6 +104,7 @@
   translate: 0 -50%;
   aspect-ratio: 1.55;
   perspective: 740px;
+  cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
@@ -179,10 +180,11 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .baseline-actions a, .baseline-actions svg { transition: background-color .2s, translate .24s var(--ease-out); }
-  .baseline-actions a:is(:hover,:focus-visible) svg { translate: 3px 0; }
+  .baseline-actions a:focus-visible svg { translate: 3px 0; }
   .baseline-actions a:active { translate: 0 2px; }
 }
 @media (hover:hover) {
+  .baseline-actions a:hover svg { translate: 3px 0; }
   .baseline-actions a:first-child:hover { background: #edffa2; }
   .baseline-actions a:last-child:hover { background: #155344; }
 }

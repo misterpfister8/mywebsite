@@ -259,7 +259,7 @@
   in vec3 vP,vN,vO,vU;flat in vec4 vI,vQ,vM,vE;out vec4 o;
   uniform mat4 uVP,uLM;uniform vec3 uEye;uniform vec4 uLens,uPool,uSoft,uBase,uTable,uLine,uGlint;
   uniform vec3 uL[3],uT[3],uC[3],uE[3],uSky[2],uBack[3],uPal[16];uniform vec2 uS[3];
-  uniform vec4 uBlob[40],uTint[40],uA[16],uB[16],uDisk[24];uniform int uN,uSeek,uSift;uniform float uMirrored,uBeam;
+  uniform vec4 uBlob[40],uTint[40],uA[16],uB[16],uDisk[24];uniform int uN,uSeek,uSift;uniform float uMirrored,uBeam,uGrow;
   uniform sampler2D uTex,uNum,uMirror,uDepth;
   vec3 V,P,N;vec2 QX,QY;
   float sat(float x){return clamp(x,0.,1.);}
@@ -276,7 +276,7 @@
     return uC[i]*(edge((q.x+s.x)/w)-edge((q.x-s.x)/w))*(edge((q.y+s.y)/w)-edge((q.y-s.y)/w))*smoothstep(.02,.3,c)*mix(1.,.72+.28*q.y/s.y,smoothstep(.4,0.,w));
   }
   vec3 back(){
-    vec2 s=gl_FragCoord.xy/uPx.xy;float t=uBase.w>0.?length((s-vec2(.5,.8))*vec2(1.3,1.))/uBase.w:dot(s,vec2(.55,-.65))+.62;
+    vec2 s=gl_FragCoord.xy/uPx.xy;s.y=(s.y-.5)*uGrow+.5;float t=uBase.w>0.?length((s-vec2(.5,.8))*vec2(1.3,1.))/uBase.w:dot(s,vec2(.55,-.65))+.62;
     return t<.5?mix(uBack[0],uBack[1],smoothstep(0.,1.,t*2.)):mix(uBack[1],uBack[2],smoothstep(0.,1.,t*2.-1.));
   }
   vec3 room(vec3 d){return mix(uSky[1],uSky[0],smoothstep(-.2,.9,d.z));}
@@ -443,6 +443,7 @@
     vec3 nx=dFdx(N),ny=dFdy(N);float curl=min(.16,.4*(dot(nx,nx)+dot(ny,ny)));r=sqrt(sat(r*r+curl));
     float nv=sat(dot(N,V)),ao=1.,lamp=pool(P.xy),far=smoothstep(uPool.z*.8,uPool.z*2.2,length(P.xy-uPool.xy));vec3 sh=vec3(0),light=sh,R=reflect(-V,N),K=reflect(-V,M);
     // Clear glass and the dark far away show no shadows
+    if(kind==STAGE)c*=1.+vE.x; // the wood of a wide stage
     if(kind==STAGE?far<1.||clear>0.:kind==BED||(kind!=MARBLE&&clear<1.)){near(P,N,vM.w,ao,sh);sh*=veil(P,normalize(vN),kind==BALL)*lamp*hole;ao*=cav;light=diffuse(N,sh,ao);}
     float gate=mix(.12,1.,sat(sh.g/max(lamp,.01)));
     if(kind==STAGE||(kind==BED&&clear>0.)){
@@ -517,7 +518,7 @@
     }
     vec3 glow=vec3(0);for(int i=3;i<7;i++){float e=exp2(float(i));for(int j=0;j<4;j++)glow+=dec(min(shot(px+e*(vec2(j&1,j>>1)-.5),float(i)).rgb,vec3(.93)));}
     s=mix(s,glow/16.,uGrade.y);
-    s*=uGrade.x;vec2 v=px/uPx.xy-.5;s*=1.-uGrade.z*smoothstep(.25,1.05,length(v*vec2(1.15,1.)));
+    s*=uGrade.x;vec2 v=px/uPx.xy-.5;s*=1.-uGrade.z*smoothstep(.25,1.05,length(v*vec2(1.15,uLens.y)));
     // Neutral print curve: keeps the hue of saturated paint, rolls off only the lights
     float x=min(s.r,min(s.g,s.b)),f=x<.08?x-6.25*x*x:.04;s-=f;float p=max(s.r,max(s.g,s.b));
     if(p>.76){float d=.24,q=1.-d*d/(p+d-.76);s*=q/p;s=mix(vec3(q),s,1./(.15*(p-q)+1.));}
@@ -904,11 +905,16 @@
           const turn = times(home[1], [-b.q[0], -b.q[1], -b.q[2], b.q[3]]), way = turn[3] < 0 ? -1 : 1;
           for (const i of [0, 1, 2]) { if (i < 2) b.v[i] += ((home[0][i] - b.p[i]) * 25 - b.v[i] * 8) * TICK; b.w[i] += (turn[i] * way * 90 - b.w[i] * 8) * TICK; }
         }});
-      const cam = {far: 76, blur: .05};
-      const frame = (wide) => { Object.assign(cam, wide ? {at: [.35, -.3, .8], yaw: .28, tilt: .55, fov: 13.2, focus: [1, -1, 1.4]} : {at: [4.4, -3.4, .8], yaw: .93, tilt: .76, fov: 16.6, focus: [3, -1.6, 1.4]}); };
+      const cam = {far: 76, blur: .05}, pool = [0, 0, 19], wood = prop('floor', GROUND, [0, 0, -.4], {kind: STAGE, cast: false, e: [0, 0, 0, 0]});
+      // On a wide stage the lamp hangs over the whole table. As long as it is away (1) it stands at the back on the left, and its light comes over the wood ahead of the tray.
+      // The shadows stay sharp around the tray, wherever it hangs (about).
+      const frame = (wide, away = 0) => {
+        Object.assign(cam, wide ? {at: [.35, -.3, .8], yaw: .28, tilt: .55, fov: 13.2, focus: [1, -1, 1.4]} : {at: [4.4, -3.4, .8], yaw: .93, tilt: .76, fov: 16.6, focus: [3, -1.6, 1.4]});
+        Object.assign(pool, wide ? lerp([-1, 13, 46], [-12, 32, 30], away) : [0, 0, 19]); wood.e[0] = wide ? 2.4 : 0;
+      };
       frame(false);
-      return {lens: -.45, wide: 1.55, poster: true, cam, frame, pool: [0, 0, 19], reach: 16, base: HIDE, flick: true,
-        props: [prop('floor', GROUND, [0, 0, -.4], {kind: STAGE, cast: false}), prop('deck', HIDE, [0, 0, 0], {kind: TRAY}), board, ...[1, 2, 3, 4, 5, 6, 7, 8].map(tile), eight, ...list],
+      return {lens: -.45, wide: 1.55, poster: true, cam, frame, pool, about: [0, 0], lamp: true, reach: 16, base: HIDE, flick: true,
+        props: [wood, prop('deck', HIDE, [0, 0, 0], {kind: TRAY}), board, ...[1, 2, 3, 4, 5, 6, 7, 8].map(tile), eight, ...list],
         corners: [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([x, y]) => place(x * 2.6, y * 2.6, 1.41)), // the tiles 1, 3, 9 and 7: transitions.js lets the board fly from here
         ...hand};
     },
@@ -1022,7 +1028,7 @@
     gl = canvas.getContext('webgl2', {antialias: false, depth: false, alpha: false, powerPreference: 'high-performance'});
     if (!gl || !(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'))) return null;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    if (/swiftshader|llvmpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) return null;
+    if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) return null;
     yield;
     const wait = gl.getExtension('KHR_parallel_shader_compile'), crisp = gl.getExtension('EXT_texture_filter_anisotropic');
     const programs = [[SCREEN, BAKE], [VERTEX, HEAD + 'void main(){}'], [VERTEX, STUDIO], [SCREEN, LENS], [SCREEN, PRINT]].map((sources) => {
@@ -1116,10 +1122,10 @@
     }
 
     // One exposure, averaged with the ones before it. A frame in motion takes one or a few right on the canvas, a picture at rest develops in the tray.
-    function expose(scene, L, w, h, {nth = 1, of = 1, skip = 0, sway = [0, 0], rest = false} = {}) {
+    function expose(scene, L, w, h, {nth = 1, of = 1, skip = 0, sway = [0, 0, 0], grow = 1, rest = false} = {}) {
       size(w, h);
-      const c = scene.cam, aspect = w / h, wide = aspect > 1.73, poster = !wide && scene.poster;
-      scene.frame?.(wide);
+      const c = scene.cam, aspect = w / h * grow, wide = aspect > 1.73, poster = !wide && scene.poster;
+      scene.frame?.(wide, sway[2]);
       const yaw = c.yaw + sway[0], tilt = c.tilt + sway[1], stand = c.wall ? ([x, y, z]) => [x, z, -y] : (v) => v, away = stand([sin(yaw) * cos(tilt), -cos(yaw) * cos(tilt), sin(tilt)]), focus = c.far - dot(add(c.focus, c.at, -1), away);
       const f = away.map((v) => -v), right = unit(cross(f, stand(UP))), up = cross(right, f), near = c.far * .25, far = c.far * 6;
       // The picture is composed for 8:5. A stage over the whole window shows more of the table and puts it to one side.
@@ -1131,11 +1137,11 @@
       // Every exposure of a resting picture looks through another point of the aperture; the film blurs only what lies between them
       const open = rest ? 8 * c.blur * c.blur * focus * sy * sqrt(seed * .8191725134 % 1) : 0, turn = seed * .6710436067 * TAU, lx = open * cos(turn), ly = open * sin(turn), eye = add(add(add(c.at, away, c.far), right, lx), up, ly);
       const row = (axis, s, j) => [...axis.map((v, i) => v / s + f[i] * j), -dot(axis, eye) / s - dot(f, eye) * j], a = (far + near) / (far - near);
-      const view = [row(right, sx, (2 * px - 1) / w + lx / focus / sx + shift), row(up, sy, (2 * py - 1) / h + ly / focus / sy - rise), [...f.map((v) => v * a), -dot(f, eye) * a - 2 * far * near / (far - near)], [...f, -dot(f, eye)]];
+      const view = [row(right, sx, (2 * px - 1) / w + lx / focus / sx + shift), row(up, sy * grow, (2 * py - 1) / h + ly / focus / sy / grow - rise), [...f.map((v) => v * a), -dot(f, eye) * a - 2 * far * near / (far - near)], [...f, -dot(f, eye)]];
       const columns = (m) => [0, 1, 2, 3].flatMap((i) => m.map((r) => r[i])), VP = columns(view), mirrored = VP.map((v, i) => (i > 7 && i < 12 ? -v : v));
       // Lamps belong to the camera set-up, not to its sway
       const face = c.wall ? 0 : c.yaw, turned = ([x, y, z]) => unit([x * cos(face) - y * sin(face), x * sin(face) + y * cos(face), z]), lights = scene.lights || L.lights, dirs = lights.map((l) => turned(l[0])), sides = dirs.map((d) => unit(cross(UP, d)));
-      const R = scene.reach, D = R * 1.7, mid = [scene.pool[0], scene.pool[1], 2], axis = (d, s) => [...d.map((v) => v / s), -dot(d, mid) / s];
+      const R = scene.reach, D = R * 1.7, mid = [...(scene.about || scene.pool).slice(0, 2), 2], axis = (d, s) => [...d.map((v) => v / s), -dot(d, mid) / s];
       const lamp = [axis(sides[0], R), axis(cross(dirs[0], sides[0]), R), axis(dirs[0], -D), [0, 0, 0, 1]], LVP = columns(lamp), LM = columns(lamp.map((r, i) => (i < 3 ? r.map((v, k) => v * .5 + (k === 3 ? .5 : 0)) : r)));
       // Props go into one instance buffer, grouped by layer and shape: solid, clear boards, clear pieces
       const matte = (p) => !L.marbles && p.kind === MARBLE, kind = (p) => (matte(p) ? PLAIN : p.kind), part = (p) => (L.one && p.hero ? ACCENT : p.role);
@@ -1170,7 +1176,7 @@
       const common = {uEye: eye, uLM: LM, uPx: [w, h, 1 / W, 1 / H], uLens: [focus, 1 / .6, phase, L.tint], uPool: [...scene.pool, L.pool], uSoft: [2.6 / (2 * R), D * L.soft / R, .02 / (2 * D), L.soft],
         uL: dirs.flat(), uT: sides.flat(), uS: lights.flatMap((l) => [l[1], l[2]]), uC: lights.flatMap((l) => l[3].map((v) => v * l[4])), uE: lights.flatMap((l) => l[3].map((v) => v * l[5])),
         uSky: L.sky.flat(), uBack: L.back.flatMap(hex), uPal: pal.flat(), uBase: [...L.roles[scene.base].slice(0, 3), L.halo], uTable: [...L.roles[GROUND].slice(0, 3), 0], uLine: [...hex(L.line[0]), L.line[1]],
-        uGlint: scene.glint?.line || [0, 0, 1, 0], uBeam: [scene.glint?.at ?? -9], uBlob: blobs.flatMap((b) => b[0]), uTint: blobs.flatMap((b) => b[1]), uA: L.roles.flatMap((r) => r.slice(0, 4)), uB: L.roles.flatMap((r) => r.slice(4)), ...shadows(seek, sift, phase)};
+        uGlint: scene.glint?.line || [0, 0, 1, 0], uBeam: [scene.glint?.at ?? -9], uGrow: [grow], uBlob: blobs.flatMap((b) => b[0]), uTint: blobs.flatMap((b) => b[1]), uA: L.roles.flatMap((r) => r.slice(0, 4)), uB: L.roles.flatMap((r) => r.slice(4)), ...shadows(seek, sift, phase)};
       if (scene.mirror) {
         bind(3, null); into(mirror.f, w >> 1, h >> 1); gl.cullFace(gl.FRONT); stage({...common, ...shadows(4, 6, phase), uVP: mirrored, uMirrored: [1], uN: 0}); draw((g) => g.stands); gl.cullFace(gl.BACK);
         bind(3, mirror.t); gl.generateMipmap(gl.TEXTURE_2D);
@@ -1186,7 +1192,7 @@
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
       gl.bindFramebuffer(gl.FRAMEBUFFER, rest ? tray.f : null);
       if (nth > 1) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / nth); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
-      lens({uPx: common.uPx, uLens: [c.blur * c.blur * h * (rest ? 1 : 2.4), 0, 0, 0], uSift: bokeh, uTap: seeds(bokeh, phase).flatMap(([u, x, y]) => [u * x, u * y, u, Math.log2(.26 * sqrt(u * 48 / bokeh))]), uGrade: [...L.grade, rest ? 0 : 1 / 255]}); screen(); gl.disable(gl.BLEND);
+      lens({uPx: common.uPx, uLens: [c.blur * c.blur * h / grow * (rest ? 1 : 2.4), grow, 0, 0], uSift: bokeh, uTap: seeds(bokeh, phase).flatMap(([u, x, y]) => [u * x, u * y, u, Math.log2(.26 * sqrt(u * 48 / bokeh))]), uGrade: [...L.grade, rest ? 0 : 1 / 255]}); screen(); gl.disable(gl.BLEND);
     }
     // Copies the frame, or with dark the print from the tray, into the canvas of a picture
     function copy(target, w, h, dark) {
@@ -1221,14 +1227,15 @@
     const scene = SCENES[el.dataset.table](), {cam} = scene, canvas = doc.createElement('canvas'), pen = canvas.getContext('2d', {alpha: false});
     const button = el.querySelector('button'), label = button?.textContent, note = el.querySelector('[role=status]');
     const link = el.closest('a'), row = el.closest('.kiste-games'), card = el.closest('.kiste-game,.story-stage') || link || el;
-    const coarse = matchMedia('(pointer: coarse)').matches, sway = [0, 0], aim = [0, 0], walk = [0, 0], pull = [0, 0], me = stats.tables[el.dataset.table] = {acts: 0, moving: false, turned: false, live: false, away: false, cost: Infinity}; // ms per exposure
-    let w = 0, h = 0, speed = 0, age = 9, top = 0, seen = 0, grab = null, dragged = false, asked = false;
+    const coarse = matchMedia('(pointer: coarse)').matches, [sway, aim, walk, pull] = [0, 0, 0, 0].map(() => [0, 0, 0]), me = stats.tables[el.dataset.table] = {acts: 0, moving: false, turned: false, live: false, away: false, cost: Infinity}; // ms per exposure
+    let w = 0, h = 0, grow = 1, speed = 0, age = 9, top = 0, seen = 0, grab = null, dragged = false, asked = false;
     canvas.setAttribute('aria-hidden', 'true');
     // Where they are in the picture right now, as shares of its box
     if (scene.corners) me.corners = () => cam.view && scene.corners.map((p) => {
       const [right, up, f, sx, sy, shift, rise] = cam.view, q = add(p, add(cam.at, f, -cam.far), -1), d = dot(q, f);
       return [(1 + dot(q, right) / sx / d + shift) / 2, (1 - dot(q, up) / sy / d + rise) / 2];
     });
+    const expose = (a, b, more) => studio.expose(scene, look(), a, b, {sway, grow, ...more});
     const print = (a, b, dark, alpha = 1) => {
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; alpha = 1; }
       pen.globalAlpha = alpha; studio.copy(pen, a, b, dark); pen.globalAlpha = 1;
@@ -1237,8 +1244,10 @@
     const t = {el, me, button, wait: scene.wait, shelf: row || el, near: false, seen: false, inside: false, busy: false, fresh: 0,
       get due() { return t.near && !t.busy && t.fresh < DONE; },
       measure() {
-        const {clientWidth: x, clientHeight: y} = el, k = min(devicePixelRatio || 1, 3, sqrt((x > 1000 ? 2.4e6 : 1.15e6) / max(1, x * y))), a = max(2, round(x * k)), b = max(2, round(y * k));
-        if (a !== w || b !== h) { w = a; h = b; t.fresh = 0; wake(); }
+        // The picture of a stage may reach beyond its box, above and below (--bleed)
+        const {clientWidth: x, clientHeight: box} = el, over = parseFloat(getComputedStyle(el).getPropertyValue('--bleed')) || 0, y = box + 2 * over, k = min(devicePixelRatio || 1, 3, sqrt((x > 1000 ? 2.4e6 : 1.15e6) / max(1, x * y))), a = max(2, round(x * k)), b = max(2, round(y * k));
+        grow = y / max(1, box); canvas.style.cssText = over ? `top:${-over}px;height:${y}px` : '';
+        if (a !== w || b !== h) { w = a; h = b; t.dress(); wake(); } // at once, or the old picture would be stretched until the page rests
       },
       play(flick, own) {
         if (!studio) { wanted.push(() => t.play(flick, own)); start(); return; }
@@ -1260,7 +1269,7 @@
         if (of > 1) scene.run(dt / 2);
         for (let nth = 1; nth <= of && me.moving; nth++) {
           if (!scene.run(of > 1 ? dt / 2 / of : dt)) t.rest();
-          studio.expose(scene, look(), a, b, {nth, of, sway});
+          expose(a, b, {nth, of});
         }
         // The fastest thing, in heights of the picture per second. Turning counts as well.
         speed = max(...scene.props.map(({p, q}, i) => { const [x, r] = was[i]; return hypot(...add(p, x, -1)) + 6 * Math.acos(min(1, abs(dot(q, r) + q[3] * r[3]))); })) / fov / dt;
@@ -1273,7 +1282,7 @@
         // The camera leans towards the pointer on a soft spring, and swings to one side and back with every action
         const swing = run ? (me.acts % 2 ? .06 : -.06) * sin(PI * clamp((age += dt) / 1.8)) ** 2 : 0;
         const lean = sway.map((v, i) => {
-          const goal = aim[i] + walk[i] + (i ? abs(swing) * .4 : swing);
+          const goal = aim[i] + walk[i] + [swing, abs(swing) * .4, 0][i];
           pull[i] += ((goal - v) * 70 - pull[i] * 15) * dt; sway[i] += pull[i] * dt;
           if (abs(goal - sway[i]) + abs(pull[i]) * .1 > 2e-4) return true;
           sway[i] = goal; pull[i] = 0;
@@ -1282,7 +1291,7 @@
         if (!t.busy) return false;
         t.fresh = 0;
         const [a, b] = t.fast();
-        if (run) t.shoot(dt, a, b); else studio.expose(scene, look(), a, b, {sway});
+        if (run) t.shoot(dt, a, b); else expose(a, b);
         print(a, b); show();
         return true;
       },
@@ -1290,7 +1299,7 @@
       develop() {
         if (developing !== t) { if (developing?.fresh < DONE) developing.fresh = 0; developing = t; t.fresh = 0; }
         const k = ++t.fresh - FINE;
-        if (k <= 0) { studio.expose(scene, look(), w, h, {nth: t.fresh, rest: true, sway}); if (k < 0) return false; }
+        if (k <= 0) { expose(w, h, {nth: t.fresh, rest: true}); if (k < 0) return false; }
         if (me.live) print(w, h, true, 1 / (7 - k)); else { print(w, h, true); show(); t.fresh = DONE; }
         // Nobody has seen the dice yet: they wait outside of the picture and are thrown in
         if (t.fresh >= DONE && scene.hide && auto() && !me.acts && !me.away && !t.seen) { me.away = true; scene.hide(); t.fresh = 0; }
@@ -1298,9 +1307,9 @@
       },
       dress() { // a new look is drawn at once: the page around it changes in the same moment (kiste.js)
         t.fresh = 0;
-        if (!t.seen || !me.live) return;
+        if (!studio || !t.seen || !me.live) return;
         const [a, b] = t.fast();
-        studio.expose(scene, look(), a, b, {sway}); print(a, b);
+        expose(a, b); print(a, b);
       },
     };
 
@@ -1312,17 +1321,22 @@
     card.addEventListener('pointerleave', () => { if (!coarse) { aim[0] = aim[1] = 0; wake(); } });
     // The scroll walks around the table: without a mouse always, with one while the stage is pinned (home.css), unless a frame is hard work. A pinned
     // stage stands still, so the next one tells how far. In the middle of the hold the camera is where the still was taken.
+    // The lamp of a wide stage comes with the scroll on every machine that is quick enough.
     const drift = () => {
-      if (!auto() || !me.live || !t.seen) return;
-      const next = getComputedStyle(card).position === 'sticky' && card.nextElementSibling;
-      if (!coarse && (!next || me.cost > beat * 600)) return;
-      const hold = next ? parseFloat(getComputedStyle(next).marginTop) : 0, high = card.offsetHeight;
-      const top = next ? next.getBoundingClientRect().top - hold - high : card.getBoundingClientRect().top, p = clamp((innerHeight - top) / (innerHeight + high + hold));
-      const yaw = (p - .5) * .62, tilt = ((next ? .5 : .42) - p) * .32;
-      if (abs(walk[0] - yaw) + abs(walk[1] - tilt) < 1e-4) return;
-      walk[0] = yaw; walk[1] = tilt; wake();
+      if (!me.live || !t.seen) return;
+      const next = getComputedStyle(card).position === 'sticky' && card.nextElementSibling, stroll = coarse || next, way = [0, 0, 0];
+      if (auto() && (stroll || scene.lamp) && (coarse || me.cost < beat * 600)) {
+        const hold = next ? parseFloat(getComputedStyle(next).marginTop) : 0, high = card.offsetHeight;
+        const top = next ? next.getBoundingClientRect().top - hold - high : card.getBoundingClientRect().top, p = clamp((innerHeight - top) / (innerHeight + high + hold));
+        if (stroll) { way[0] = (p - .5) * .62; way[1] = ((next ? .5 : .42) - p) * .32; }
+        if (scene.lamp) way[2] = 1 - ease(p / .42);
+      }
+      if (way.every((v, i) => abs(walk[i] - v) < 1e-4)) return;
+      Object.assign(walk, way); wake();
     };
     addEventListener('scroll', drift, {passive: true});
+    // A jump brings the stage into view with the lamp where it belongs
+    if (scene.lamp) t.enter = () => { drift(); if (sway[2] !== walk[2]) { sway[2] = walk[2]; t.dress(); } };
     if (scene.flick) {
       // Centimetres on the table per pixel
       const scale = () => 2 * cam.view[4] / el.clientHeight;
@@ -1452,10 +1466,10 @@
       t.near = e.isIntersecting;
       if (studio && !tables.some((o) => o.near)) { studio.size(0, 0); developing = null; } // far away: give the memory back
     });
-    watch({}, (t) => t.el, (t, e) => { t.seen = e.isIntersecting; t.measure(); });
+    watch({}, (t) => t.el, (t, e) => { const came = e.isIntersecting && !t.seen; t.seen = e.isIntersecting; t.measure(); if (came) t.enter?.(); });
     watch({threshold: [.3, .6]}, (t) => t.el, (t, e) => { t.inside = e.intersectionRatio >= .6 || e.intersectionRect.height > innerHeight * .45; if (t.inside) direct(t.wait); });
     const size = new ResizeObserver(() => { for (const t of tables) t.measure(); });
-    for (const el of arts) size.observe(el);
+    for (const el of arts) { size.observe(el); size.observe(el.parentElement); } // --bleed goes with the sheet around the box
     doc.addEventListener('visibilitychange', () => { wake(); direct(); });
     doc.addEventListener('lookchange', () => { for (const t of tables) t.dress(); pause = performance.now() + 700; wake(); }); // no other work during the change
     if (auto() || flag === 'still') start();

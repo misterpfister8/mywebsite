@@ -23,19 +23,19 @@
   <meta property="og:image:alt" content="Notenrechner: Notenschnitt und Zielnote berechnen. Um einen Berg liegt die Skala von 1 bis 6, der Schnitt ist 5.25.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Notenrechner","url":"https://misterpfister.net/sechserrechner/","applicationCategory":"EducationalApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"de-CH","author":{"@id":"https://misterpfister.net/#kilian"}}</script>
-  <script src="../assets/transitions.js?v=flug-9"></script>
-  <script src="../assets/theme.js?v=flug-9"></script>
-  <script src="../assets/finder.js?v=flug-8" defer></script>
+  <script src="../assets/transitions.js?v=flug-10"></script>
+  <script src="../assets/theme.js?v=flug-10"></script>
+  <script src="../assets/finder.js?v=flug-10" defer></script>
   <script>/* Reserve the saved layout before the deferred grades.js builds it (no layout shift). */try{if(localStorage.getItem('misterpfister-grades-saving')!=='false'){const d=JSON.parse(localStorage.getItem('misterpfister-grades-v2')),s=d&&Array.isArray(d.subjects)&&d.subjects[d.active|0],r=document.documentElement;if(s&&Array.isArray(s.entries)){r.style.setProperty('--grade-rows',Math.min(s.entries.length,100)||2);if(s.entries.some(e=>e&&typeof e.grade==='string'&&e.grade.trim()))r.dataset.gradeFilled=''}if(d.subjects.length>1)r.dataset.gradeMulti=''}}catch{}</script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
-  <link rel="stylesheet" href="../assets/grades.css?v=flug-8">
+  <link rel="stylesheet" href="../assets/core.css?v=flug-10">
+  <link rel="stylesheet" href="../assets/grades.css?v=flug-10">
   <noscript><style>.calculator-layout, .points-cards { display: none; }</style></noscript>
   <style>@page report { size: A4; margin: 0; }</style>
-  <script src="../assets/motion.js?v=flug-8" defer></script>
-  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/motion.js?v=flug-10" defer></script>
+  <script src="../assets/vista.js?v=flug-10" data-engine="../assets/alps.js?v=flug-10" defer></script>
   <script src="../assets/tool-storage.js?v=flug-8" defer></script>
-  <script src="../assets/tool-math.js?v=flug-8" defer></script>
-  <script src="../assets/grades.js?v=flug-8" defer></script>
+  <script src="../assets/tool-math.js?v=flug-10" defer></script>
+  <script src="../assets/grades.js?v=flug-10" defer></script>
 </head>
 <body class="tool-page grade-page">
   <a href="#main" class="skip-link">Zum Inhalt springen</a>
@@ -134,7 +134,7 @@
             <button type="button" class="text-button" id="loadExample">Beispiel laden</button>
           </div>
           <div class="grade-columns eyebrow" aria-hidden="true"><span>#</span><span>Prüfung<span class="col-optional"> (optional)</span></span><span>Note</span><span>Gewicht</span><span></span></div>
-          <a class="compact-result compact-bar" id="compactResult" href="#result-title" hidden><span><span class="bar-extra" id="compactAverage"></span><span class="bar-short" id="compactShort" aria-hidden="true"></span></span><span class="compact-go"><span class="bar-extra">Zum Ergebnis </span><span id="compactArrow" aria-hidden="true">↑</span></span></a>
+          <a class="compact-bar" id="compactResult" href="#result-title" hidden><span><span class="bar-extra" id="compactAverage"></span><span class="bar-short" id="compactShort" aria-hidden="true"></span></span><span class="compact-go"><span class="bar-extra">Zum Ergebnis </span><span id="compactArrow" aria-hidden="true">↑</span></span></a>
           <form id="gradeForm" novalidate><div id="gradeEntries" class="grade-entries"></div><button class="button ghost add-row" type="button" id="addEntry"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Note hinzufügen <kbd class="enter-hint" aria-hidden="true">⏎ Enter</kbd></button><button type="submit" class="sr-only" tabindex="-1">Noten berechnen</button></form>
           <div class="toast" id="gradeToast" role="status" hidden>
             <span id="toastMessage"></span>
@@ -273,11 +273,11 @@
           <div class="points-card" role="group" aria-labelledby="points-b-title">
             <h3 id="points-b-title">Wunschnote → Punkte</h3>
             <label class="field">Wunschnote<input type="text" inputmode="decimal" id="pointsTarget" value="4"></label>
-            <p class="fineprint">Rechnet mit Maximum und Notenskala aus «Punkte → Note».</p>
+            <p class="fineprint">Rechnet mit Maximum und Notenskala aus «Punkte → Note».</p>
             <div class="points-foot">
               <div class="points-meter is-need" aria-hidden="true" style="--p:.6"><i></i></div>
               <p class="points-formula mono-data" id="pointsNeededFormula" aria-hidden="true">(4 − 1) ÷ 5 × 60 = 36</p>
-              <div class="points-answer points-needed" aria-live="polite" aria-atomic="true">
+              <div class="points-answer" aria-live="polite" aria-atomic="true">
                 <span id="pointsNeededLabel">Nötig für eine 4.00</span>
                 <output id="pointsNeeded">36 von 60</output>
               </div>
@@ -342,5 +342,6 @@
       <p class="report-foot"><span>Nur zur Orientierung. Massgebend sind die Regeln deiner Schule.</span><span>misterpfister.net/sechserrechner</span></p>
     </article>
   </template>
+  <script>/* Safari does not let deferred scripts wait for the stylesheets. This one waits, and they come after it. */</script>
 </body>
 </html>

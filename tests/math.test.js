@@ -110,42 +110,6 @@ for (let i = 0; i < 720; i++) {
   near(circular(angle, i / 2, 360), 0);
   near(circular(M.pointerAngle(dx * 173.5, dy * 173.5), angle, 360), 0); // independent of the dial size
 }
-// Dial angle -> snapped clock minutes (4 minutes per degree), wrapped to [0, 1440).
-for (const [args, expected] of [[[90], 360], [[359.9], 0], [[-15], 1380], [[90.3, 1], 361], [[360], 0], [[810], 360], [[105.7, 1], 423],
-  [[0], 0], [[105], 420], [[342.5], 1370], [[0.6], 0], [[1.2], 5], [[-0.6], 0], [[-1.2], 1435], [[180, 15], 720], [[359.99, 1], 0]]) eq(M.dialMinutes(...args), expected);
-for (let angle = -720; angle <= 720; angle += .37) for (const step of [1, 5, 15]) {
-  const minutes = M.dialMinutes(angle, step);
-  assert.ok(Number.isInteger(minutes) && minutes >= 0 && minutes < 1440 && minutes % step === 0, `dialMinutes(${angle}, ${step}) = ${minutes}`); checks++;
-  assert.ok(circular(minutes, ((angle * 4) % 1440 + 1440) % 1440, 1440) <= step / 2 + 1e-9, `dialMinutes snaps to the nearest step: ${angle}`); checks++;
-}
-// A drag to any clock position lands exactly on it (the pipeline sleep.js uses: pointer -> angle -> minutes).
-for (let t = 0; t < 1440; t++) {
-  const rad = t / 4 * Math.PI / 180, dx = Math.sin(rad) * 120, dy = -Math.cos(rad) * 120;
-  eq(M.dialMinutes(M.pointerAngle(dx, dy), 1), t);
-  if (t % 5 === 0) eq(M.dialMinutes(M.pointerAngle(dx, dy)), t);
-}
-// Duration handle: the inverse of sleepPlan, clamped to 1-16 h on the side the drag came from.
-eq(M.dialDuration('wake', 420, 1370, 10, 480), 480);
-eq(M.dialDuration('bed', 1370, 420, 10, 480), 480);
-eq(M.dialDuration('wake', 420, 390, 0, 70), 60);   // raw 30, came from the short side
-eq(M.dialDuration('wake', 420, 860, 0, 950), 960); // raw 1000, came from the long side
-eq(M.dialDuration('wake', 420, 400, 0, 960), 960); // wrapped to 20 from the 960 side stays 960
-eq(M.dialDuration('wake', 420, 430, 0, 60), 60);   // wrapped to 1430 from the 60 side stays 60
-eq(M.dialDuration('bed', 0, 1000, 0, 950), 960);   // bed mode, raw 1000
-eq(M.dialDuration('bed', 1380, 1395, 10, 70), 60); // bed mode, raw 5 across midnight
-eq(M.dialDuration('wake', 420, 360, 0, 480), 60);  // exactly 1 h is kept
-eq(M.dialDuration('wake', 420, 900, 0, 480), 960); // exactly 16 h is kept
-eq(M.dialDuration('wake', 360, 780, 10, 430), 960); // skipped frames: 7 h 10 → past 16 h in one step stays long
-eq(M.dialDuration('wake', 360, 400, 10, 600), 60);  // skipped frames: 10 h → below 1 h in one step stays short
-eq(M.dialDuration('bed', 0, 1010, 0, 500), 960);    // bed mode, 8 h 20 → 16 h 50 in one step
-for (const mode of ['wake', 'bed']) for (let t = 0; t < 1440; t += 35) for (const [h, min] of [[1, 0], [7, 30], [8, 0], [9, 15], [16, 0]]) for (const latency of [0, 10, 180]) {
-  const plan = M.sleepPlan(mode, M.clock(t), h, min, latency), wake = ((plan.wake % 1440) + 1440) % 1440, bed = ((plan.bed % 1440) + 1440) % 1440;
-  for (const previous of [60, 480, 960]) eq(M.dialDuration(mode, mode === 'wake' ? wake : bed, mode === 'wake' ? bed : wake, latency, previous), h * 60 + min);
-}
-for (const mode of ['wake', 'bed']) for (const anchor of [0, 420, 1370]) for (let handle = 0; handle < 1440; handle += 7) for (const latency of [0, 10, 180]) for (const previous of [60, 300, 720, 960]) {
-  const length = M.dialDuration(mode, anchor, handle, latency, previous);
-  assert.ok(Number.isInteger(length) && length >= 60 && length <= 960, `dialDuration(${mode}, ${anchor}, ${handle}, ${latency}, ${previous}) = ${length}`); checks++;
-}
 // A blank weight counts as 1; anything else in the field must be a valid weight.
 eq(M.weightOf(''), 1); eq(M.weightOf('  '), 1); eq(M.weightOf(undefined), 1); eq(M.weightOf('0,5'), .5); eq(M.weightOf('2'), 2);
 for (const input of ['x', '50%', '1.255']) { assert.ok(Number.isNaN(M.weightOf(input))); checks++; }

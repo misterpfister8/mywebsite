@@ -71,6 +71,12 @@ def frames_stop(page, within_ms, quiet_ms=300):
     return page.evaluate('__frameRequests') == count and gap <= within_ms, round(gap)
 
 
+def neighbours(page):
+    """The laboratory wakes first, the key rack below it after that and swings once. An engine without a place comes last: then all have had their turn."""
+    page.evaluate("new Promise(done => Motion.engine(built => { built(); done(); })())")
+    assert at_rest(page), 'The stages around the laboratory never come to rest'
+
+
 def seed(page):
     """Saved data the tools rebuild on load: three grade subjects (six grades in the active one) and five sleep presets."""
     page.goto(BASE + 'sechserrechner/', wait_until='networkidle'); page.locator('#loadExample').click()
@@ -243,6 +249,7 @@ with sync_playwright() as pw:
     p.goto(args.base_url)
     p.locator('.hero-visual').evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
     p.wait_for_function(SETTLED, timeout=15000)
+    neighbours(p)
     report['hero']['default_state'] = p.evaluate(STATE)
     scene = p.locator('.glass-stage').bounding_box()
     p.mouse.move(scene['x']+scene['width']*.85, scene['y']+scene['height']*.4)
@@ -347,6 +354,7 @@ with sync_playwright() as pw:
     if g.evaluate(STATE) == 'fallback':
         report['hero']['gl_force'] = 'skipped: no WebGL (fallback)'
     else:
+        neighbours(g)
         live = {}
         states = g.evaluate('__glassStates')
         assert 'live' in states and states[-1] == 'idle' and g.evaluate('HeroGL.tier') == 'live', f'?gl=force reaches live, then idle: {states}'

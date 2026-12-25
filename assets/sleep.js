@@ -586,6 +586,11 @@ frame(() => frame(() => {
   daylight();
 }));
 $('anchorTime').addEventListener('focus', ({ target }) => setTimeout(() => target.setSelectionRange(0, 99), 60)); // the new time replaces the old one; select() would take the focus back
+// On a phone the keyboard covers the dial, and the title of its card says the answer. Safari mostly scrolls until both stand above the keys.
+$('anchorTime').addEventListener('focus', ({ target }) => setTimeout(() => {
+  const view = window.visualViewport, over = view ? $('liveTime').getBoundingClientRect().bottom + scrollY - view.pageTop + 14 - view.height : 0;
+  if (over > 0 && target === doc.activeElement && view.scale === 1 && view.height < innerHeight - 150) scrollBy(0, over);
+}, 800));
 doc.documentElement.dataset.ready = '1'; // see #loadError
 })();
 

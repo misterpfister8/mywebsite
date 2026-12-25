@@ -193,9 +193,6 @@ with sync_playwright() as w:
                 p.locator(f'[data-select="{state.split("-")[0]}"]').click()
                 if state.startswith('code-'):
                     p.locator(f'[data-format="{state.split("-")[1]}"]').click()
-                look = p.locator('[data-look-panel]')
-                if look.is_visible() and not look.evaluate('el => el.open'):
-                    look.locator('summary').click()
             if route == 'spielchischte/':
                 p.locator(f'.board-looks [data-look="{state}"]').click()
             if state == 'example':
@@ -203,6 +200,9 @@ with sync_playwright() as w:
             for theme in ['dark', 'light']:
                 if p.locator('html').get_attribute('data-theme') != theme: p.locator('[data-theme-toggle]').click()
                 p.wait_for_function(f"document.documentElement.dataset.theme === '{theme}'")
+                look = p.locator('[data-look-panel]')
+                if route == '' and look.is_visible() and not look.evaluate('el => el.open'):
+                    look.locator('summary').click()  # a click elsewhere closes the panel
                 p.evaluate("() => { scrollTo({top: 0, behavior: 'instant'}); return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))); }")
                 p.wait_for_timeout(100)
                 pairs = p.evaluate(PAIRS)

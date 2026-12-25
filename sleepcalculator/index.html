@@ -23,16 +23,16 @@
   <meta property="og:image:alt" content="Schlafrechner: Bettzeit und Aufstehzeit berechnen. 24-Stunden-Uhr vor einem Bergsee in der Nacht, ins Bett um 22:50.">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Schlafrechner","url":"https://misterpfister.net/sleepcalculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","browserRequirements":"JavaScript","inLanguage":"de-CH","author":{"@id":"https://misterpfister.net/#kilian"}}</script>
-  <script src="../assets/transitions.js?v=flug-9"></script>
-  <script src="../assets/theme.js?v=flug-9"></script>
-  <script src="../assets/finder.js?v=flug-8" defer></script>
-  <link rel="stylesheet" href="../assets/core.css?v=flug-8">
-  <link rel="stylesheet" href="../assets/sleep.css?v=flug-8">
-  <script src="../assets/motion.js?v=flug-8" defer></script>
-  <script src="../assets/vista.js?v=flug-8" data-engine="../assets/alps.js?v=flug-8" defer></script>
+  <script src="../assets/transitions.js?v=flug-10"></script>
+  <script src="../assets/theme.js?v=flug-10"></script>
+  <script src="../assets/finder.js?v=flug-10" defer></script>
+  <link rel="stylesheet" href="../assets/core.css?v=flug-10">
+  <link rel="stylesheet" href="../assets/sleep.css?v=flug-10">
+  <script src="../assets/motion.js?v=flug-10" defer></script>
+  <script src="../assets/vista.js?v=flug-10" data-engine="../assets/alps.js?v=flug-10" defer></script>
   <script src="../assets/tool-storage.js?v=flug-8" defer></script>
-  <script src="../assets/tool-math.js?v=flug-8" defer></script>
-  <script src="../assets/sleep.js?v=flug-8" defer></script>
+  <script src="../assets/tool-math.js?v=flug-10" defer></script>
+  <script src="../assets/sleep.js?v=flug-10" defer></script>
   <noscript><style>.sleep-layout { display: none; }</style></noscript>
 </head>
 <body class="tool-page sleep-page">
@@ -114,7 +114,7 @@
             </div>
           </div>
           <p class="dial-hint fineprint" id="dialHint">Zieh Sonne, Mond oder Bogen.<span class="hint-keys"> Pfeiltasten gehen auch.</span></p>
-          <div class="clock-legend"><span><i class="legend-sleep"></i> <span id="legendDuration">8 h Schlaf</span></span><span><i class="legend-latency"></i> <span id="legendLatency">10 min Einschlafen</span></span></div>
+          <div class="clock-legend"><span><i></i> <span id="legendDuration">8 h Schlaf</span></span><span><i class="legend-latency"></i> <span id="legendLatency">10 min Einschlafen</span></span></div>
           <div class="sleep-timeline">
             <div class="night-bar" style="--lat:10;--len:480;--mid:.1429" aria-hidden="true"><i class="is-latency"></i><i class="is-sleep"></i><b class="midnight">00:00</b></div>
             <div class="timeline-stops">
@@ -195,5 +195,6 @@
     </div>
     <div class="wrap"><svg class="footer-mark" data-spotlight viewBox="0 0 1000 160" aria-hidden="true" focusable="false"><text class="mark-base" x="0" y="132" textLength="1000" lengthAdjust="spacingAndGlyphs">misterpfister</text><text class="mark-lit" x="0" y="132" textLength="1000" lengthAdjust="spacingAndGlyphs">misterpfister</text></svg></div>
   </footer>
+  <script>/* Safari does not let deferred scripts wait for the stylesheets. This one waits, and they come after it. */</script>
 </body>
 </html>

@@ -1,10 +1,13 @@
 """Exercise the homepage demos as visitors, without changing calculator drafts."""
 import argparse
 import json
+import os
 import time
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 
 parser = argparse.ArgumentParser()
@@ -29,7 +32,7 @@ def check(condition, label):
 def watch(page):
     global active_page
     active_page = page
-    page.set_default_timeout(7000)
+    page.set_default_timeout(7000 * PATIENCE)
     page.on('pageerror', lambda error: report['errors'].append(str(error)))
     page.on('console', lambda message: report['errors'].append(message.text) if message.type == 'error' else None)
     page.on('response', lambda response: report['network_errors'].append(f'{response.status} {response.url}') if response.status >= 400 else None)
@@ -181,21 +184,21 @@ def conversion(browser, reduced):
     parsed = json.loads(page.locator('[data-conversion-example]').inner_text())
     check(len(parsed['items']) == 2 and all(item['name'].startswith('Beispiel') and item['login']['username'].startswith('demo.') and item['login']['uris'][0]['uri'].startswith('https://example.com/') for item in parsed['items']), 'JSON sample is parseable and preserves both fictional accounts')
     run.press('Enter')
-    if reduced:
-        check(demo.get_attribute('data-conversion-stage') == 'output' and demo.get_attribute('data-conversion-playing') == 'false', 'Reduced motion provides the conversion result immediately')
-    else:
-        check(demo.get_attribute('data-conversion-stage') == 'export', 'Play starts at the sample export')
-        page.wait_for_function("document.querySelector('[data-conversion-demo]').dataset.conversionStage === 'mapping'", polling=50)
-        check(page.locator('[data-conversion-step="mapping"]').get_attribute('aria-current') == 'step', 'The mapping step is announced during playback')
-        # Changing the output format in flight starts a coherent run with that format.
-        page.locator('[data-format="csv"]').click()
-        check(demo.get_attribute('data-conversion-stage') == 'export', 'Changing format restarts the sample cleanly')
-        page.wait_for_function("document.querySelector('[data-conversion-demo]').dataset.conversionStage === 'output' && document.querySelector('[data-conversion-demo]').dataset.conversionPlaying === 'false'", polling=50)
-        check(page.locator('[data-conversion-example]').inner_text().splitlines() == csv, 'The completed run uses the format selected during playback')
-        run.click()
-        run.click()
-        page.wait_for_function("document.querySelector('[data-conversion-demo]').dataset.conversionStage === 'output' && document.querySelector('[data-conversion-demo]').dataset.conversionPlaying === 'false'", polling=50)
-        check(page.locator('[data-conversion-step="output"]').get_attribute('aria-current') == 'step', 'Repeated play finishes at the output step')
+    check(demo.get_attribute('data-conversion-stage') == 'export', 'Play starts at the sample export')
+    page.wait_for_function("document.querySelector('[data-conversion-demo]').dataset.conversionStage === 'mapping'", polling=50)
+    check(page.locator('[data-conversion-step="mapping"]').get_attribute('aria-current') == 'step', 'The mapping step is announced during playback')
+    moving = page.evaluate("document.querySelector('[data-conversion-demo]').getAnimations({subtree: true}).filter(run => run.effect.getComputedTiming().activeDuration > 20).length")
+    check((moving == 0) == reduced, f'Fields and output move, with reduced motion the steps are hard cuts: {moving}')
+    # Changing the output format in flight starts a coherent run with that format.
+    page.locator('[data-format="csv"]').click()
+    check(demo.get_attribute('data-conversion-stage') == 'export', 'Changing format restarts the sample cleanly')
+    finished = "document.querySelector('[data-conversion-demo]').dataset.conversionStage === 'output' && document.querySelector('[data-conversion-demo]').dataset.conversionPlaying === 'false'"
+    page.wait_for_function(finished, polling=50)
+    check(page.locator('[data-conversion-example]').inner_text().splitlines() == csv, 'The completed run uses the format selected during playback')
+    run.click()
+    run.click()
+    page.wait_for_function(finished, polling=50)
+    check(page.locator('[data-conversion-step="output"]').get_attribute('aria-current') == 'step', 'Repeated play finishes at the output step')
     page.screenshot(path=str(args.output / f'conversion-{"reduced" if reduced else "motion"}.png'), full_page=True, animations='disabled')
     context.close()
 
@@ -295,7 +298,136 @@ def mobile_selection(browser):
         finger('touchEnd'); page.wait_for_timeout(300)
         check(page.evaluate('scrollY') > scroll + 60 and page.locator('.hero-visual').get_attribute('data-glass-form') == 'sleep', f'A vertical drag on the object scrolls the page: {scroll} -> {page.evaluate("scrollY")}')
     page.screenshot(path=str(args.output / 'home-390-touch-selection.png'), full_page=True, animations='disabled')
+    # The look panel: a tap beside it puts it away; scrolling, and touching the figure to see the new look, leave it open
+    panel = page.locator('[data-look-panel]')
+    if panel.is_visible():
+        is_open = lambda: panel.evaluate('el => el.open')
+        panel.locator('summary').tap(); check(is_open(), 'A tap opens the look panel')
+        page.evaluate("scrollBy({top: 30, behavior: 'instant'})"); page.wait_for_timeout(100); check(is_open(), 'Scrolling leaves the look panel open')
+        page.locator('.glass-stage').evaluate("el => { for (const type of ['pointerdown', 'pointerup']) el.dispatchEvent(new PointerEvent(type, {bubbles: true})); }"); check(is_open(), 'Touching the figure leaves the look panel open')
+        page.locator('#demo-title, .lab-copy h2').first.tap(); check(not is_open(), 'A tap beside the look panel closes it')
     context.close()
+
+
+def phone_rooms(browser):
+    """On a narrow window the header and the browser's bars take the colour of the dark stage right below them; everywhere else they keep the paper."""
+    stages = ['.project-story', '.app-teaser', '.app-slab', '.app-teaser-section .baseline', '.app-teaser-section .baseline-copy']
+    state = """() => { const head = document.querySelector('.site-header'), pane = getComputedStyle(head.querySelector('.nav-shell'), '::before');
+      const pen = document.createElement('canvas').getContext('2d', {willReadFrequently: true}), rgb = colour => { pen.fillStyle = colour; pen.fillRect(0, 0, 1, 1); return [...pen.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      return {room: head.matches('.in-room') && rgb(getComputedStyle(head).getPropertyValue('--room-wall')), pane: pane.content === 'none' ? 0 : +pane.opacity, bar: rgb(document.querySelector('meta[name=theme-color]').content),
+        ink: [...head.querySelectorAll('.brand, .main-nav a, .lang-link, .find-trigger, .theme-toggle')].filter(el => el.offsetWidth).map(el => rgb(getComputedStyle(el).color))}; }"""
+    def light(colour):
+        parts = [c / 255 / 12.92 if c / 255 <= .04045 else ((c / 255 + .055) / 1.055) ** 2.4 for c in colour]
+        return .2126 * parts[0] + .7152 * parts[1] + .0722 * parts[2]
+    contrast = lambda a, b: (max(light(a), light(b)) + .05) / (min(light(a), light(b)) + .05)
+    def visit(**options):
+        context = browser.new_context(**{'viewport': {'width': 390, 'height': 844}, 'has_touch': True, 'reduced_motion': 'reduce', 'color_scheme': 'light', 'locale': 'de-CH', **options}); page = context.new_page(); watch(page)
+        page.goto(BASE + '?gl=off', wait_until='networkidle')
+        return page
+    tops = "stages => { scrollTo({top: 0, behavior: 'instant'}); return stages.map(s => document.querySelector(s).getBoundingClientRect().top); }"
+    def go(page, y): page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", y); page.wait_for_timeout(250 * PATIENCE); return page.evaluate(state)
+    for theme in ('light', 'dark'):
+        page = visit(color_scheme=theme); paper = page.evaluate(state)['bar']; seen = []
+        for stage, top in zip(stages, page.evaluate(tops, stages)):
+            now = go(page, top); wall = page.locator(stage).first.evaluate("el => getComputedStyle(el).getPropertyValue('--room-wall')"); wall = [int(wall.strip()[i:i + 2], 16) for i in (1, 3, 5)] if wall.strip().startswith('#') else [int(float(n)) for n in wall.strip()[4:-1].split(',')[:3]]
+            check(now['room'] == wall and now['bar'] == wall and now['pane'] == 1, f'{theme}: header and browser take the wall of {stage}: {now} {wall}')
+            check(min(contrast(ink, wall) for ink in now['ink']) >= 4.5, f'{theme}: the header stays readable in {stage}')
+            seen.append(tuple(wall))
+        check(len(set(seen)) == 5, f'{theme}: every room has a wall of its own: {seen}')
+        for place in ('0', "document.querySelector('.tool-card').getBoundingClientRect().top + scrollY - 200", 'document.documentElement.scrollHeight'):
+            now = go(page, page.evaluate(place))
+            check(not now['room'] and now['pane'] == 0 and now['bar'] == paper, f'{theme}: paper outside of the rooms at {place}: {now}')
+        page.context.close()
+    # Back from another page the header stands in its room with the first picture, not a moment later.
+    page = visit(); top = page.evaluate(tops, stages)[1]; wall = go(page, top + 60)['room']
+    page.context.add_init_script("addEventListener('pagereveal', () => requestAnimationFrame(() => { const head = document.querySelector('.site-header'); window.first = [head.matches('.in-room'), head.style.getPropertyValue('--room-wall')]; }))")
+    page.locator('.app-teaser').click(); page.wait_for_url('**/wisperpfister/'); page.go_back(); page.wait_for_url(lambda url: 'wisperpfister' not in url)
+    page.wait_for_timeout(500 * PATIENCE); first = page.evaluate('window.first')
+    check((first is None or first[0]) and page.evaluate(state)['room'] == wall, f'The way back leads into the same room at once: {first}')
+    page.context.close()
+    # The edge of the wall passes through the header the way the page moves: there is no grey in between.
+    page = visit(reduced_motion='no-preference'); top = page.evaluate(tops, stages)[0]
+    page.evaluate("() => { window.ways = []; const pane = document.querySelector('.site-header .nav-shell'), start = pane.animate; pane.animate = function (steps, how) { ways.push([how.pseudoElement, how.duration, ...steps.map(step => step.clipPath)]); return start.call(this, steps, how); }; }")
+    for y in (top - 300, top + 20, top - 300): go(page, y); page.wait_for_timeout(500 * PATIENCE)
+    ways = page.evaluate('ways')
+    check(len(ways) == 2 and ways[0][2:] == ['inset(100% 0 0)', 'inset(0)'] and ways[1][2:] == ['inset(0)', 'inset(100% 0 0)'] and all(way[0] == '::before' and way[1] <= 300 for way in ways), f'The wall rises through the header and sinks back: {ways}')
+    page.context.close()
+    # Wide windows show the stage through the header instead; a header that scrolls away and forced colours have no rooms.
+    for name, options, marks in (('desktop', {'viewport': {'width': 1366, 'height': 900}, 'has_touch': False}, True), ('phone on its side', {'viewport': {'width': 780, 'height': 360}}, False), ('forced colours', {'forced_colors': 'active'}, None)):
+        page = visit(**options); now = go(page, page.evaluate(tops, stages)[1] + 40)
+        check((name == 'desktop' or now['pane'] == 0) and (name == 'forced colours' or not now['room']), f'{name}: no coloured pane: {now}')
+        if marks is not None: check(page.evaluate("document.documentElement.classList.contains('staged')") == marks, f'{name}: staged is {marks}')
+        page.context.close()
+
+
+def details(browser):
+    """Type and paper of the home page: names in one piece, a result that can be read, a form that dissolves below the header."""
+    lines = "selector => [...document.querySelectorAll(selector)].map(el => { const words = document.createRange(); words.selectNodeContents(el); return new Set([...words.getClientRects()].filter(r => r.width).map(r => Math.round(r.bottom / 4))).size; })"
+    context = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce', locale='de-CH', color_scheme='light'); page = context.new_page(); watch(page)
+    for path in ('', 'en/'):
+        page.goto(BASE + path + '?gl=off', wait_until='networkidle')
+        for width in (320, 360, 393, 901, 960, 1024, 1100, 1101, 1440, 2560):
+            page.set_viewport_size({'width': width, 'height': 800}); page.wait_for_timeout(120)
+            check(page.evaluate(lines, '.app-slab h3') == [1], f'/{path} at {width}px: the name of the app stays in one piece')
+            label = page.evaluate("() => { const words = document.createRange(), box = document.querySelector('.preview-stats'); words.selectNode(box.firstChild); return [words.getClientRects().length, box.scrollWidth - box.clientWidth, document.documentElement.scrollWidth - innerWidth]; }")
+            check(label[1:] == [0, 0] and (label[0] == 1 or width < 340), f'/{path} at {width}px: the label of the ticket stands in one line: {label}')
+        for width, size in ((901, 12), (1024, 13.62), (1440, 15), (1920, 17)):
+            page.set_viewport_size({'width': width, 'height': 900})
+            for kind, wanted in (('csv', size), ('json', 12), ('csv', size)):
+                page.locator(f'[data-format={kind}]').click(); page.wait_for_timeout(120)
+                found = page.evaluate("() => { const code = document.querySelector('.code-example'), css = getComputedStyle(code), form = document.querySelector('.conversion-output'); return [parseFloat(css.fontSize), Math.max(...[...code.children].map(line => line.offsetHeight / parseFloat(css.lineHeight))), code.scrollWidth <= form.clientWidth, document.querySelector('.story-form').offsetHeight]; }")
+                check(abs(found[0] - wanted) < .1 and found[1] < 1.1 and found[2], f'/{path} at {width}px: {kind} at {wanted}px, no line broken: {found}')
+                if kind == 'csv': high = found[3]
+                else: check(abs(found[3] - high) <= 3, f'/{path} at {width}px: the form keeps its height: {high} {found[3]}')
+        page.add_style_tag(content='.app-slab h3{font-family:Arial,"Liberation Sans",sans-serif!important}')  # wider than the fonts of all systems
+        for width in (901, 1024, 1101, 1280, 1440, 2560):
+            page.set_viewport_size({'width': width, 'height': 800}); page.wait_for_timeout(120)
+            check(page.evaluate(lines, '.app-slab h3') == [1] and page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'/{path} at {width}px: the name of the app stays in one piece in Arial, too')
+    context.close()
+    context = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='no-preference', locale='de-CH'); page = context.new_page(); watch(page)
+    page.goto(BASE + '?gl=off', wait_until='networkidle')
+    if page.evaluate("CSS.supports('animation-timeline', 'view()')"):
+        check(page.evaluate("getComputedStyle(document.querySelector('.story-form')).animationName") == 'sink-under', 'The paper form dissolves before it reaches the words of the header')
+    context.close()
+
+
+def app_rooms(browser):
+    """On both app pages the header belongs to what lies below it as well, on every width, in every look and theme; the paper around it stays paper."""
+    state = """el => { const head = document.querySelector('.site-header'), pen = document.createElement('canvas').getContext('2d', {willReadFrequently: true});
+      const rgb = colour => { pen.clearRect(0, 0, 1, 1); pen.fillStyle = colour; pen.fillRect(0, 0, 1, 1); const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data; return [r, g, b, a / 255]; };
+      const wall = head.matches('.in-room') && rgb(getComputedStyle(head).getPropertyValue('--room-wall')), here = head.querySelector('.main-nav a[aria-current=page]'), pill = [here, '::before'].map((p, i) => rgb(getComputedStyle(here, i ? p : null).backgroundColor)).find(c => c[3]);
+      return {wall, own: el && rgb(getComputedStyle(el).getPropertyValue('--room-wall')), staged: document.documentElement.matches('.staged'), bar: rgb(document.querySelector('meta[name=theme-color]').content), pill,
+        ink: [...head.querySelectorAll('.brand-word, .brand-word span, .main-nav a, .back-link, .lang-link, .find-trigger, .theme-toggle')].filter(e => e.offsetWidth).map(e => rgb(getComputedStyle(e).color)), here: rgb(getComputedStyle(here).color)}; }"""
+    def light(colour):
+        parts = [c / 255 / 12.92 if c / 255 <= .04045 else ((c / 255 + .055) / 1.055) ** 2.4 for c in colour[:3]]
+        return .2126 * parts[0] + .7152 * parts[1] + .0722 * parts[2]
+    contrast = lambda a, b: (max(light(a), light(b)) + .05) / (min(light(a), light(b)) + .05)
+    cases = [('spielchischte/', look, theme, ['.game-board .game-art', '.game-roll', '.kiste-look:last-child', '.kiste-end']) for look, theme in (('classic', 'dark'), ('acrylic', 'light'), ('minimal', 'light'))]
+    cases += [('wisperpfister/', '', theme, ['.wisper-demo', '.wisper-section', '#support', '.wisper-soon']) for theme in ('light', 'dark')]
+    for path, look, theme, rooms in cases:
+        for width, height in ((390, 844), (1366, 900)):
+            context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=width < 1100, reduced_motion='reduce', color_scheme=theme, locale='de-CH'); page = context.new_page(); watch(page)
+            page.goto(BASE + path + '?gl=off', wait_until='networkidle'); name = f'{path} {look} {theme} {width}'
+            if look: page.evaluate("look => document.querySelector(`.kiste-looks [data-look=${look}]`).click()", look); page.wait_for_timeout(200)
+            def seen(good, el=None):  # an observer reports when the machine finds the time
+                read = lambda: el.evaluate(state) if el else page.evaluate(state, None)
+                for _ in range(12):
+                    if good(read()): break
+                    page.wait_for_timeout(250 * PATIENCE)
+                page.wait_for_timeout(200 * PATIENCE); return read()
+            paper = seen(lambda now: not now['wall'] and not now['staged']); check(not paper['wall'] and not paper['staged'], f'{name}: paper at the top: {paper}')
+            for room in rooms:
+                page.evaluate("room => { const el = document.querySelector(room); scrollBy({top: el.getBoundingClientRect().top - document.querySelector('.site-header').offsetHeight + Math.min(60, el.offsetHeight / 2), behavior: 'instant'}); }", room)
+                now = seen(lambda now: now['wall'] and now['wall'] == now['own'] and now['staged'] == (width > 1100), page.locator(room).first)
+                check(now['wall'] and now['wall'] == now['own'] and now['bar'][:3] == now['wall'][:3] and now['staged'] == (width > 1100), f'{name}: the header takes the wall of {room}: {now}')
+                worst = min(contrast(ink, now['wall']) for ink in now['ink']); check(worst >= 4.5, f'{name}: the header stays readable over {room}: {worst:.2f}')
+                over = [p * now['pill'][3] + w * (1 - now['pill'][3]) for p, w in zip(now['pill'], now['wall'][:3])]; check(contrast(now['here'], over) >= 4.5, f'{name}: so does the current page over {room}: {contrast(now["here"], over):.2f}')
+            if look and theme == 'light':
+                page.evaluate("scrollBy({top: document.querySelector('.game-roll').getBoundingClientRect().top - 20, behavior: 'instant'})"); page.wait_for_timeout(260 * PATIENCE); before = page.evaluate(state, None)['wall']
+                page.evaluate("document.querySelector('.kiste-looks [data-look=classic]').click()"); page.wait_for_timeout(200); check(page.evaluate(state, None)['wall'] != before, f'{name}: a new look changes the header with it')
+            page.evaluate("scrollTo({top: 0, behavior: 'instant'})"); now = seen(lambda now: not now['wall'] and not now['staged'])
+            check(not now['wall'] and not now['staged'], f'{name}: paper again at the top: {now}')
+            context.close()
 
 
 with sync_playwright() as playwright:
@@ -312,6 +444,9 @@ with sync_playwright() as playwright:
         layouts(browser)
         duration_layouts(browser)
         mobile_selection(browser)
+        phone_rooms(browser)
+        app_rooms(browser)
+        details(browser)
         conversion(browser, reduced=True)
         conversion(browser, reduced=False)
         context = browser.new_context(viewport={'width': 1366, 'height': 900}, reduced_motion='reduce', locale='de-CH', timezone_id='Europe/Zurich')

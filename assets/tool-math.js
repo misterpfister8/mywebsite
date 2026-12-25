@@ -133,24 +133,7 @@
     const deg = Math.atan2(dx, -dy) * 180 / Math.PI;
     return (deg + 360) % 360;
   }
-  // Dial angle -> clock minutes [0, 1440), snapped to `step` minutes (4 minutes per degree).
-  function dialMinutes(angleDeg, step = 5) {
-    const a = ((angleDeg % 360) + 360) % 360;
-    const m = Math.round(a * 4 / step) * step;
-    return ((m % 1440) + 1440) % 1440;
-  }
-  // Sleep length when the end handle sits at `handle` minutes, clamped to 60..960.
-  // wake mode: handle = bed, length = wake - latency - bed; bed mode: handle = wake, length = wake - bed - latency.
-  function dialDuration(mode, anchor, handle, latency, previous) {
-    const raw = mode === 'wake' ? anchor - latency - handle : handle - anchor - latency;
-    const len = ((raw % 1440) + 1440) % 1440;
-    if (len >= 60 && len <= 960) return len;
-    // Wrapped past a bound: follow the shortest way round from the previous length, so a
-    // skipped frame (fast flick, busy main thread) still stays on the side we came from.
-    const travelled = previous + ((((len - previous + 720) % 1440) + 1440) % 1440) - 720;
-    return travelled > 960 ? 960 : 60;
-  }
-  const api = Object.freeze({ decimal, round, weightOf, summary, neededGrade, neededSeries, quickGrade, gradeList, plusPoints, parseTime, clock, duration, sleepPlan, points, pointsFor, pointerAngle, dialMinutes, dialDuration });
+  const api = Object.freeze({ decimal, round, weightOf, summary, neededGrade, neededSeries, quickGrade, gradeList, plusPoints, parseTime, clock, duration, sleepPlan, points, pointsFor, pointerAngle });
   globalThis.WorkshopMath = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })();

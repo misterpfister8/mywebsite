@@ -3,9 +3,12 @@ import argparse
 import base64
 import json
 import math
+import os
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://127.0.0.1:8000/')
@@ -16,6 +19,8 @@ args.output.mkdir(parents=True, exist_ok=True)
 BASE = args.base_url.rstrip('/') + '/'
 passed, failures, skipped = 0, [], []
 
+# After these the page has heard of its new size and has kept its place (transitions.js); a slow machine takes its time for that
+TWO_FRAMES = '() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))'
 FRAMES = '''(() => { const native = window.requestAnimationFrame; window.__frames = 0;
   window.requestAnimationFrame = callback => { window.__frames++; return native.call(window, callback); }; })();'''
 RECT = '''selector => { const el = document.querySelector(selector); if (!el || !el.checkVisibility()) return null;
@@ -70,7 +75,7 @@ def check(condition, label):
 def visit(browser, path='', width=1440, height=900, touch=False, motion=False, init=None, **options):
     context = browser.new_context(viewport={'width': width, 'height': height}, has_touch=touch, is_mobile=touch, locale='de-CH',
                                   color_scheme='dark', reduced_motion='no-preference' if motion else 'reduce', **options)
-    page = context.new_page(); page.set_default_timeout(9000); page.set_default_navigation_timeout(30000)
+    page = context.new_page(); page.set_default_timeout(9000 * PATIENCE); page.set_default_navigation_timeout(30000)
     page.on('pageerror', lambda error: failures.append(f'JavaScript error on /{path}: {error}') if 'Transition was' not in str(error) else None)
     if init: page.add_init_script(init)
     page.goto(BASE + path, wait_until='load')
@@ -95,7 +100,7 @@ def layout(browser):
     check(lab['height'] <= 900 - header['height'], f'The whole laboratory fits below the header at 1440x900 ({lab["height"]:.0f} px)')
     gaps = page.evaluate('''() => { const box = s => document.querySelector(s).getBoundingClientRect();
       return [box('.story-stage').top - box('.lab').bottom, box('.app-teaser').top - box('.story-form').bottom, box('.about-section .eyebrow').top - box('.baseline').bottom].map(Math.round); }''')
-    check(max(gaps) <= 104, f'No dead zone between the sections: {gaps}')
+    check(max(gaps[:2]) <= 104 and gaps[2] <= 176, f'No dead zone between the sections: {gaps}')  # the greeting has the evening sky above it
     strip = page.evaluate("document.querySelector('.lab').getBoundingClientRect().top - document.querySelector('.tools-section').getBoundingClientRect().bottom")
     check(abs(strip) < 1, f'Tickets and laboratory lie on one ground, without a strip of the grain below it: {strip:.0f} px')
     radii = page.evaluate('''() => Object.fromEntries(['.hero-actions .button', '.story-copy .button', '.baseline-actions a', '.conversion-run', '.lab-bar', '.story-demo::before', '.story-stage', '.app-teaser', '.app-slab', '.baseline']
@@ -117,7 +122,7 @@ def layout(browser):
     for path, sizes in (('', ((1101, 640), (1280, 720), (1440, 900), (1920, 1080), (2560, 1300), (3440, 1440))), ('en/', ((1101, 640), (1440, 900)))):
         page = visit(browser, path); page.wait_for_selector('.hero-demo:not([hidden])')
         for width, height in sizes:
-            page.set_viewport_size({'width': width, 'height': height}); page.wait_for_timeout(120); lab_on_screen(page)
+            page.set_viewport_size({'width': width, 'height': height}); page.evaluate(TWO_FRAMES); page.wait_for_timeout(120); lab_on_screen(page)
             for name in ('grade', 'sleep', 'code'):
                 page.locator(f'[data-select={name}]').click(); page.wait_for_timeout(60)
                 covered, lab, figure = page.evaluate(COVERED), page.evaluate(RECT, '.lab'), page.evaluate(FIGURE)
@@ -358,7 +363,10 @@ def stages(browser):
             for share, more in ((.5, 0), (1, 0), (1, 260)):
                 page.evaluate(cover, [following, share, more]); page.wait_for_timeout(120)
                 page.locator(stage).evaluate('el => el.focus({focusVisible: true})'); page.wait_for_timeout(700)
-                check(page.evaluate(clear, stage), f'The focus brings {stage} to the top {where}, {share:.0%} covered and {more} px further')
+                check(page.evaluate(clear, stage), f'The focus leads to {stage} lying open {where}, {share:.0%} covered and {more} px further')
+            if rolling:
+                page.evaluate(cover.replace('document.activeElement.blur(); ', ''), [following, 1, 4]); page.wait_for_timeout(120)
+                check(page.evaluate("([on, next]) => document.activeElement.matches(on) && !!document.elementFromPoint(innerWidth / 2, innerHeight * .6)?.closest(next)", [stage, following]), f'With the focus on it {stage} is covered by the next one like without {where}')
         page.evaluate(cover, ['.baseline', 1, 0]); page.locator('.baseline a').first.focus(); page.wait_for_timeout(500)
         for stage in ('.app-slab', '.app-teaser'):
             page.keyboard.press('Alt+Shift+Tab' if args.browser == 'webkit' else 'Shift+Tab'); page.wait_for_timeout(700)  # Safari keeps links for Option and Tab
@@ -646,6 +654,104 @@ def handle(browser):
     page.context.close()
 
 
+# What a visitor sees of the laboratory from now on, frame by frame: state, number, and how much of photograph, canvas and drawing is there
+WATCH = '''() => { const q = s => document.querySelector(s), of = el => { const s = el && getComputedStyle(el); return !s || s.visibility === 'hidden' ? 0 : +s.opacity; };
+  const cells = [...document.querySelectorAll('.lab-figure[data-figure=grade] > span')]; window.__seen = [];
+  (function look() { const [a, b, c] = [0, 2, 3].map(i => cells[i].firstElementChild.textContent), turned = -parseFloat(cells[3].firstElementChild.style.transform.slice(11)) / 100;
+    __seen.push([q('.hero-visual').dataset.glassState, a * 100 + b * 10 + +c + turned, of(q('.glass-photo')), of(q('.glass-canvas')), of(q('.glass-fallback'))]); requestAnimationFrame(look); })(); }'''
+# Mean difference of two pictures of one size, in steps of 255
+APART = '''async pictures => { const [a, b] = await Promise.all(pictures.map(async picture => { const image = new Image(); image.src = `data:image/png;base64,${picture}`; await image.decode();
+    const pen = Object.assign(document.createElement('canvas'), {width: image.naturalWidth, height: image.naturalHeight}).getContext('2d', {willReadFrequently: true}); pen.drawImage(image, 0, 0);
+    return pen.getImageData(0, 0, image.naturalWidth, image.naturalHeight).data; }));
+  let sum = 0; for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]); return sum / a.length * 4 / 3; }'''
+
+
+def picture(page, selector):
+    """The part of an element that is in the window, as it stands on the page."""
+    box = page.evaluate('''selector => { const r = document.querySelector(selector).getBoundingClientRect(), x = Math.max(0, r.left), y = Math.max(0, r.top);
+      return {x, y, width: Math.min(innerWidth, r.right) - x, height: Math.min(innerHeight, r.bottom) - y}; }''', selector)
+    return base64.b64encode(page.screenshot(clip=box)).decode()
+
+
+def awakening(browser):
+    """Whoever is at the laboratory before the engine sees the finished glass, and nothing goes back when it comes to life. Whoever comes later sees it open."""
+    ready = "['idle', 'still', 'fallback'].includes(HeroGL.state)"
+    photo = "(el => { const s = el && getComputedStyle(el); return {image: s?.backgroundImage || '', opacity: s?.opacity || '1'}; })(document.querySelector('.glass-photo'))"
+    for width, height, name in ((1440, 900, 'glas-nacht'), (393, 852, 'glas-nacht-m')):
+        page = visit(browser, '?gl=force', width, height, touch=width < 900, motion=True); where = f'{width}x{height}'
+        page.evaluate("document.querySelector('.hero-visual').scrollIntoView({block: 'center', behavior: 'instant'})")
+        page.wait_for_function(f"(({{image, opacity}}) => image !== 'none' && opacity === '1' || HeroGL.state !== 'compiling')({photo})", timeout=9000 * PATIENCE); page.evaluate(WATCH); page.wait_for_timeout(60)
+        first, source = page.evaluate('__seen.at(-1)'), page.evaluate(photo)['image']
+        if first[0] == 'compiling': check(first[2:] == [1, 0, 0] and f'{name}.' in source, f'A photograph of the glass waits for the engine at {where}: {first} {source[:120]}')
+        else: skipped.append(f'photograph: the engine was faster at {where}: {first}')
+        page.wait_for_function(ready, timeout=30000 * PATIENCE, polling=100)
+        if page.evaluate("HeroGL.state === 'fallback'"): skipped.append(f'awakening: no WebGL at {where}'); page.context.close(); continue
+        page.wait_for_timeout(1500 * PATIENCE); seen = page.evaluate('__seen')
+        numbers = {round(n, 2) for _, n, *_ in seen}; swap = [(p, c) for _, _, p, c, _ in seen]
+        check(numbers == {540}, f'The result stands still while the photograph comes to life at {where}: {sorted(numbers)[:12]}')
+        check(swap[-1] == (0, 1) and all(abs(p + c - 1) < .12 for p, c in swap) and not any(d for *_, d in seen), f'Photograph and glass always add up to one picture at {where}: {[(round(p, 2), round(c, 2)) for p, c in swap if 0 < c < 1]}')
+        page.context.close()
+
+        page = visit(browser, '?gl=force', width, height, touch=width < 900, motion=True)
+        page.wait_for_function(ready, timeout=30000 * PATIENCE, polling=100); page.evaluate(WATCH); page.wait_for_timeout(200)
+        page.evaluate("document.querySelector('.hero-visual').scrollIntoView({block: 'center', behavior: 'instant'})")
+        page.wait_for_function("__seen.at(-1)[1] === 540", timeout=20000 * PATIENCE, polling=100); page.wait_for_timeout(300)
+        numbers = [n for _, n, *_ in page.evaluate('__seen')]
+        check(numbers[0] == 525 and numbers[-1] == 540 and min(b - a for a, b in zip(numbers, numbers[1:])) > -1, f'The number counts from the four grades to the fifth and never jumps back at {where}: {numbers[0]:.0f} to {numbers[-1]:.0f}, back {min(b - a for a, b in zip(numbers, numbers[1:])):.1f}')
+        page.context.close()
+
+    # The photograph shows one form at one value; for everything else there is the drawing. It is taken again when the scene changes.
+    page = visit(browser, '?gl=off'); page.evaluate("document.querySelector('.hero-visual').dataset.glassState = 'waiting'"); asked = []
+    grade = lambda value: page.locator('#demoGrade').evaluate("(el, value) => { el.value = value; el.dispatchEvent(new Event('input', {bubbles: true})); }", value)
+    for act in (lambda: None, lambda: grade(5), lambda: grade(6), lambda: page.locator('[data-select=sleep]').click()):
+        act(); page.wait_for_timeout(500 * PATIENCE); asked.append(page.evaluate("['.glass-photo', '.glass-fallback'].map(s => document.querySelector(s)).map(el => el && +getComputedStyle(el).opacity)"))
+    check(asked == [[1, 0], [0, 1], [1, 0], [0, 1]], f'Another value or form shows the drawing, the first one the photograph: {asked}')
+    page.context.close()
+    for width, height, theme in ((1440, 900, 'dark'), (1440, 900, 'light'), (393, 852, 'dark'), (393, 852, 'light')):
+        page = visit(browser, '?gl=still', width, height, touch=width < 900); page.evaluate("theme => { document.documentElement.dataset.theme = theme; }", theme)
+        page.evaluate("document.querySelector('.hero-visual').scrollIntoView({block: 'center', behavior: 'instant'})")
+        page.wait_for_function(ready, timeout=30000 * PATIENCE, polling=100)
+        if page.evaluate("HeroGL.state === 'fallback'"): skipped.append('photograph against glass: no WebGL'); page.context.close(); break
+        page.add_style_tag(content='.turn-hint, .site-header { visibility: hidden !important }'); page.wait_for_timeout(700 * PATIENCE); live = picture(page, '.glass-stage')
+        page.add_style_tag(content='.glass-photo { opacity: 1 !important; visibility: visible !important } .glass-canvas { opacity: 0 !important }'); page.wait_for_timeout(500); print_ = picture(page, '.glass-stage')
+        page.add_style_tag(content='.glass-photo { translate: 6px 0 }'); page.wait_for_timeout(100); beside = picture(page, '.glass-stage')
+        near, far = page.evaluate(APART, [live, print_]), page.evaluate(APART, [live, beside])
+        check(near < far * .55, f'The photograph is the glass itself, in its place: {width} {theme}, {near:.2f} apart, moved by 6 px {far:.2f}')
+        page.context.close()
+
+    # The engine whose picture is closest starts first
+    page = visit(browser, '?gl=off', motion=True); page.evaluate("document.querySelector('.hero-visual').scrollIntoView({block: 'center', behavior: 'instant'})")
+    page.evaluate('''() => { window.__order = []; Motion.stir();
+      for (const place of ['.baseline', '.app-slab', '.hero-visual']) Motion.engine(done => { __order.push(place); done(); }, document.querySelector(place))(); }''')
+    page.wait_for_function('__order.length === 3', timeout=20000 * PATIENCE, polling=100); order = page.evaluate('__order')
+    check(order == ['.hero-visual', '.app-slab', '.baseline'], f'Engines start in the order of their distance from the window: {order}')
+    page.context.close()
+
+
+def cloth(browser):
+    """The silk of Wisperpfister hangs on its stage from the first look, whatever its engine does."""
+    host = "document.querySelector('.app-teaser .sound-silk')"
+    state = f"(() => {{ const el = {host}, print = getComputedStyle(el, '::before'); return [el.dataset.silk || '', el.childElementCount, +print.opacity, print.backgroundImage.match(/seide-\\w+/)?.[0]]; }})()"
+    bare = '.app-teaser kbd, .site-header, .teaser-copy, .text-cta, .section-heading { visibility: hidden !important }'
+    for width, height, name in ((1440, 900, 'seide-breit'), (393, 852, 'seide-hoch'), (844, 390, 'seide-breit')):
+        pictures = {}; where = f'{width}x{height}'
+        for query in ('?gl=off', '?gl=force'):
+            page = visit(browser, query, width, height, touch=width < 900); page.add_style_tag(content=bare)
+            page.evaluate("document.querySelector('.app-teaser').scrollIntoView({block: 'end', behavior: 'instant'})")
+            if query == '?gl=force': page.wait_for_function(f"{host}.dataset.silk || document.querySelector('.hero-visual').dataset.glassTier === 'fallback'", timeout=20000 * PATIENCE, polling=100)
+            else: page.wait_for_function(f"{host}.dataset.silk || getComputedStyle({host}, '::before').backgroundImage !== 'none'", timeout=9000 * PATIENCE, polling=100)
+            page.wait_for_timeout(900 * PATIENCE); found = page.evaluate(state)
+            if query == '?gl=off': check(found == ['', 0, 1, name], f'Without its engine the silk is a photograph at {where}: {found}')
+            elif found[0]: check(found == ['gl', 1, 0, name], f'The threads have taken its place at {where}: {found}')
+            else: skipped.append(f'silk: no WebGL at {where}'); page.context.close(); break
+            pictures[query] = picture(page, '.app-teaser .app-art')
+            if query == '?gl=off': page.add_style_tag(content='.sound-silk { display: none }'); page.wait_for_timeout(100); pictures['empty'] = picture(page, '.app-teaser .app-art')
+            if len(pictures) == 3:
+                near, empty = page.evaluate(APART, [pictures['?gl=off'], pictures['?gl=force']]), page.evaluate(APART, [pictures['empty'], pictures['?gl=force']])
+                check(near < empty * .45, f'The photograph shows the threads where they hang at {where}: {near:.2f} apart, the empty stage {empty:.2f}')
+            page.context.close()
+
+
 def contrast_mode(browser):
     page = visit(browser, forced_colors='active')
     faces = '''selector => [...document.querySelectorAll(selector)].map(el => { const s = getComputedStyle(el);
@@ -676,7 +782,7 @@ def contrast_mode(browser):
 
 with sync_playwright() as playwright:
     browser = getattr(playwright, args.browser).launch()
-    sections = [layout, phones, words, tickets, touch, objects, example, stages, stack, crown, rally, posters, laboratory, result, refraction, handle]
+    sections = [layout, phones, words, tickets, touch, objects, example, stages, stack, crown, rally, posters, laboratory, result, refraction, handle, awakening, cloth]
     if args.browser == 'chromium': sections.append(contrast_mode)
     for section in sections:
         try: section(browser)

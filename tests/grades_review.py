@@ -4,10 +4,13 @@ Every case runs in its own browser context, so one failure never hides the next.
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--browser', choices=['chromium', 'webkit'], default='chromium')
@@ -52,7 +55,7 @@ class Tool:
     def __init__(self, context, saved=None):
         self.context, self.errors, self.dialogs, self.answer = context, [], [], True
         self.page = context.new_page()
-        self.page.set_default_timeout(4000)
+        self.page.set_default_timeout(4000 * PATIENCE)
         self.page.on('pageerror', lambda e: self.errors.append(str(e)))
         self.page.on('dialog', self._dialog)
         self.page.goto(PAGE)
@@ -666,6 +669,38 @@ def entries_first(open_tool):
     assert 8 <= gap <= 24, f'The jump ends with the result right below the header: {gap}'
 
 
+@case('The average stays in sight above the keyboard', viewport={'width': 393, 'height': 714}, has_touch=True, is_mobile=True)
+def average_above_keyboard(open_tool):
+    t = open_tool(model(subject('Allgemein', ['5', '4.5', '6', '3.5', '5', '4', '5.5'])))
+    keys = lambda height: t.evaluate("height => { Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => height}); visualViewport.dispatchEvent(new Event('resize')); }", height)
+    t.grade(6).focus(); keys(361)
+    t.evaluate("scrollBy({top: document.activeElement.getBoundingClientRect().top - 240, behavior: 'instant'})")
+    title = "() => { const el = document.querySelector('.input-panel .panel-heading'), at = box => Math.round(box.top); return [el.matches('.afloat:not(.adrift)'), at(el.getBoundingClientRect()) - Math.round(document.querySelector('.site-header').getBoundingClientRect().bottom), document.querySelector('.live-average').checkVisibility({opacityProperty: true})]; }"
+    t.evaluate("visualViewport.dispatchEvent(new Event('scroll'))"); t.wait_for_function("document.querySelector('.panel-heading.afloat:not(.adrift)')"); t.wait_for_timeout(260)
+    eq(t.evaluate(title), [True, 0, True], 'The title has come along to the edge of the header and says the average')
+    t.keyboard.press('Backspace'); eq(t.text('#liveValue'), t.average(), 'and follows every key')
+    keys(714); t.wait_for_function("!document.querySelector('.panel-heading.afloat')")
+    eq(t.locator('.input-panel .panel-heading').evaluate("el => el.style.translate"), '', 'Without the keyboard it is back in its place')
+
+
+@case('A new grade stands above the keyboard, and card and bars make room in motion', viewport={'width': 402, 'height': 714}, has_touch=True, is_mobile=True, reduced_motion='no-preference')
+def new_row(open_tool):
+    t = open_tool(model(subject('Allgemein', ['5', '4.5', '6', '3.5', '5'])))
+    t.evaluate("scrollTo({top: document.querySelector('#addEntry').getBoundingClientRect().top + scrollY - 600, behavior: 'instant'})"); t.wait_for_timeout(200)
+    t.evaluate("() => { document.addEventListener('focusin', () => setTimeout(() => { Object.defineProperty(visualViewport, 'height', {configurable: true, get: () => 361}); visualViewport.dispatchEvent(new Event('resize')); }, 60)); }")
+    t.locator('#addEntry').click()
+    t.wait_for_function("() => { const b = document.activeElement.getBoundingClientRect(); return document.activeElement.matches('.grade-row:last-child .grade-grade') && b.bottom <= 361 && b.top > 60; }")
+    t.wait_for_function("!document.querySelector('.input-panel').getAnimations({subtree: true}).some(run => run.playState === 'running')")
+    # Taken away and brought back: nothing jumps, and at the end everything stands as before.
+    spots = "() => [...document.querySelectorAll('.grade-row, #addEntry, .input-limits, .next-panel')].map(el => Math.round(el.getBoundingClientRect().top + scrollY))"
+    before = t.evaluate(spots); t.locator('.grade-row .icon-button').nth(1).click()
+    first = t.evaluate(spots); eq([first[0], abs(first[1] - before[2]) < 60], [before[0], True], 'The rows below start where they stood')
+    eq(t.locator('.chart-bars .is-gone').count(), 1, 'The bar of the grade leaves')
+    t.wait_for_function("!document.querySelector('.is-gone')"); eq(t.locator('.chart-bars i:not(.is-ghost)').count(), 4, 'Bars left')
+    t.wait_for_timeout(200); t.locator('#undoAction').click(); t.wait_for_timeout(450)
+    eq(t.evaluate(spots), before, 'Everything is back in its place'); eq(t.locator('.chart-bars i:not(.is-ghost)').count(), 5, 'Bars again')
+
+
 @case('The undo notice stays readable on the narrowest phones', viewport={'width': 320, 'height': 640}, has_touch=True, is_mobile=True)
 def narrow_toast(open_tool):
     t = open_tool(); t.locator('#loadExample').click()
@@ -742,7 +777,7 @@ PRIVACY = ['spielchischte/datenschutz/', 'en/spielchischte/privacy/', 'wisperpfi
 
 @case('Calculators and privacy pages open on one line, and the instrument keeps its place')
 def openings(open_tool, context):
-    page = context.new_page(); page.set_default_timeout(4000)
+    page = context.new_page(); page.set_default_timeout(4000 * PATIENCE)
     for width, height in [(320, 640), (393, 852), (768, 1024), (1024, 900), (1440, 900), (1920, 1080), (2560, 1440)]:
         page.set_viewport_size({'width': width, 'height': height}); lines, cards = set(), []
         for path in TOOLS + PRIVACY:
@@ -758,7 +793,7 @@ def openings(open_tool, context):
 
 @case('Every ticket is printed matter of its own')
 def tickets(open_tool, context):
-    page = context.new_page(); page.set_default_timeout(4000)
+    page = context.new_page(); page.set_default_timeout(4000 * PATIENCE)
     for path in ('', 'en/'):
         page.goto(ROOT + path)
         for width in (320, 393, 768, 1024, 1440):
@@ -783,7 +818,7 @@ def pull(page, dx, dy, steps=14):
 
 @case('A ticket is torn off by hand: pulled far it opens, let go early it is whole again', reduced_motion='no-preference')
 def tear(open_tool, context):
-    page = context.new_page(); page.set_default_timeout(5000); errors = []; page.on('pageerror', lambda e: errors.append(str(e)))
+    page = context.new_page(); page.set_default_timeout(5000 * PATIENCE); errors = []; page.on('pageerror', lambda e: errors.append(str(e)))
     turned = "() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('.card-grade .ticket-stub')).transform); return Math.round(Math.atan2(m.b, m.a) * 1800 / Math.PI) / 10; }"
     pull(page, 30, 80); short = page.evaluate(turned)
     assert 1 < short < 5, f'Pulled a little, the stub hangs on its other end: {short} degrees'
@@ -796,9 +831,34 @@ def tear(open_tool, context):
     page.close()
 
 
+@case('A thumb is shown once that the ticket gives way', viewport={'width': 393, 'height': 760}, has_touch=True, is_mobile=True, reduced_motion='no-preference')
+def hint(open_tool, context):
+    page = context.new_page(); page.set_default_timeout(5000 * PATIENCE)
+    page.add_init_script("window.turns = []; setInterval(() => { const card = document.querySelector('.tool-card.pulled'); if (card) turns.push([card.classList.contains('card-grade'), parseFloat(card.style.getPropertyValue('--turn'))]); }, 30)")
+    def rest(at):
+        page.evaluate("([name, block]) => document.querySelector(name + ' .ticket-stub').scrollIntoView({block, behavior: 'instant'})", at); page.wait_for_timeout(1200 * PATIENCE)
+    page.goto(ROOT); page.wait_for_load_state('load')
+    rest(('.card-grade', 'end')); assert not page.evaluate('turns.length'), 'At the edge of the window nothing happens yet'
+    rest(('.card-grade', 'center')); page.wait_for_function("turns.length && !document.querySelector('.pulled')")
+    turns = page.evaluate('turns'); assert all(first for first, _ in turns) and 1.5 < max(turn for _, turn in turns) < 6, f'The first ticket gives a little: {max(turn for _, turn in turns)} degrees'
+    count = len(turns); rest(('.card-sleep', 'center')); rest(('.card-grade', 'center'))
+    eq((page.evaluate('turns.length'), page.url), (count, ROOT), 'Once is enough, and the page stays')
+    page.reload(); page.locator('.card-sleep .ticket-stub').dispatch_event('pointerdown'); rest(('.card-grade', 'center'))
+    eq(page.evaluate('turns.length'), 0, 'Whoever has touched a stub needs no hint'); page.close()
+
+
+@case('Both results of the converter stand on one line', viewport={'width': 1440, 'height': 900})
+def converter_lines(open_tool):
+    t = open_tool()
+    for width in (1025, 1100, 1440, 1920, 2560):
+        t.set_viewport_size({'width': width, 'height': 900}); t.wait_for_timeout(80)
+        ends = t.evaluate("['#pointsResult', '#pointsNeeded'].map(id => document.querySelector(id).getBoundingClientRect().bottom)")
+        assert abs(ends[0] - ends[1]) <= 1, f'{width}px: {ends}'
+
+
 @case('The search leaves its button and returns to it', reduced_motion='no-preference')
 def finder(open_tool, context):
-    page = context.new_page(); page.set_default_timeout(4000)
+    page = context.new_page(); page.set_default_timeout(4000 * PATIENCE)
     for width in (1440, 393):
         page.set_viewport_size({'width': width, 'height': 852}); page.goto(PAGE)
         page.wait_for_selector('.find-trigger')

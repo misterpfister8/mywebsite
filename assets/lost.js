@@ -72,10 +72,10 @@
       }
     }
 
-    // The stylesheet decides on one line or two and on the width of a cell. The notice stands at the end or on the second line.
+    // The address on the first line, the notice on the second. The stylesheet decides on the width of a cell.
     function layout() {
-      const { clientWidth: w, clientHeight: h } = canvas, [lines, cell] = ['--lines', '--cell'].map((name) => parseFloat(style.getPropertyValue(name)));
-      const cols = Math.max(notice.length, Math.round((w + GAP) / (cell + GAP))), pitch = (w + GAP) / cols, step = (h + GAP) / lines;
+      const { clientWidth: w, clientHeight: h } = canvas, cell = parseFloat(style.getPropertyValue('--cell'));
+      const cols = Math.max(notice.length, Math.round((w + GAP) / (cell + GAP))), pitch = (w + GAP) / cols, step = (h + GAP) / 2;
       dense = Math.min(devicePixelRatio, 3);
       canvas.width = Math.round(w * dense);
       canvas.height = Math.round(h * dense);
@@ -83,9 +83,9 @@
       half = Math.floor((step - GAP) * dense / 2);
       high = 2 * half;
       tiles = new Map();
-      const address = shorten(lines > 1 ? cols : cols - notice.length - 1), from = cols * lines - (lines > 1 ? cols : notice.length);
-      cells = Array.from({ length: cols * lines }, (_, i) => {
-        const column = i % cols, hot = i >= from, letter = (hot ? notice[i - from] : address[i]) ?? ' ';
+      const address = shorten(cols);
+      cells = Array.from({ length: cols * 2 }, (_, i) => {
+        const column = i % cols, hot = i >= cols, letter = (hot ? notice : address)[column] ?? ' ';
         const run = 5 + Math.round(column / cols * 13 + Math.random() * 6), stop = DRUM.length + Math.max(0, DRUM.indexOf(letter.toLowerCase()));
         return {
           x: Math.round(column * pitch * dense), y: Math.round(Math.floor(i / cols) * step * dense), hot, delay: Math.random() * 90,

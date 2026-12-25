@@ -23,7 +23,9 @@
   const PAL=[{bg:'#101E31',ink:'#E9E2D0',print:'#FAF6EB',sheen:'#FFD9C8',emit:'#FF6A42 #8E78FF #2FD9C2',tint:[[.42,.36,.3],[.42,.46,.24],[.9,.32,.36]],shade:[.72,.7,.64],gather:[.15,.155,.165],glow:[1.7,.4],body:.3},
     {bg:'#FAF6EB',ink:'#14283A',print:'#102633',sheen:'#FFF1E4',emit:'#D2401F #5B40C8 #0B8A7B',tint:[[.5,.62,.66],[.7,.8,.34],[1.4,.42,.5]],shade:[.5,.44,.36],gather:[.1,.1,.1],glow:[1.15,.3],body:0}]
     .map((p)=>({...p,bg:lin(p.bg)[0],ink:lin(p.ink)[0],print:lin(p.print)[0],sheen:lin(p.sheen)[0],emit:lin(p.emit)}));
-  const FILM=[{tint:[1.7,.22,.75],sheen:lin('#8CF5CF')[0]},{tint:[.75,1.5,.2],sheen:lin('#C6A6FF')[0]}];
+  // body: what the glass gives back of the light it swallowed, uneven like tint, so that their product has the colour of the film;
+  // glaze: the same colours on the matt material, [night, paper]
+  const FILM=[{tint:[1.7,.22,.75],body:[.135,3.7,.74],sheen:lin('#8CF5CF')[0],glaze:[[.55,1.75,1.4],[.5,.93,.76]]},{tint:[.75,1.5,.2],body:[.61,.2,4.1],sheen:lin('#C6A6FF')[0],glaze:[[1.35,1,2.2],[.74,.6,.98]]}];
   const SCENE=`precision highp float;
 uniform mat3 uRot;
 uniform float uFormA,uFormB,uMorph,uWob,uTime,uBead;
@@ -182,7 +184,7 @@ void main(){
   gl_FragColor=vec4(a*step(abs(line),.5)*step(abs(v.x),.5)*(1.-smoothstep(.41,.5,abs(v.y))));
 }`;
   const FS=`uniform vec2 uRes,uJit,uLamp,uWall,uShift,uPaper;
-uniform vec3 uView,uEye,uBg,uTint,uBody,uEmit,uInk,uSheen,uBound,uPrint,uGather,uShade;
+uniform vec3 uView,uEye,uBg,uTint,uBody,uEmit,uInk,uSheen,uBound,uPrint,uGather,uShade,uGlaze;
 uniform float uTheme,uSatin,uClear,uFine,uSteps,uSweep,uEdge,uExtent,uSplit;
 uniform sampler2D uLight,uFigure;
 const float IOR=1.46;
@@ -231,7 +233,7 @@ vec3 paint(vec3 n,vec3 rd,vec3 tint,float lit,float air){
 vec3 porcelain(vec3 p,vec3 n,vec3 rd,float core){
   vec3 v=cam(rd),m=cam(n),k=key();
   float nv=max(-dot(v,m),0.),wrap=clamp((dot(m,k)+.5)/1.5,0.,1.);
-  vec3 body=mix(mix(vec3(.17,.2,.235),vec3(.86,.85,.82),uTheme),uEmit*mix(1.15,1.,uTheme),smoothstep(.098,.089,core));
+  vec3 body=mix(mix(vec3(.17,.2,.235),vec3(.86,.85,.82),uTheme)*uGlaze,uEmit*mix(1.15,1.,uTheme),smoothstep(.098,.089,core));
   return body*(.24+.86*wrap)+uSheen*pow(1.-nv,3.)*mix(.18,.1,uTheme)+pow(max(dot(reflect(v,m),k),0.),9.)*.1;
 }
 // Follows one ray through the glass. uFine: 0 one wall in, one wall out; 1 adds colour split and mirrors; 2 adds more
@@ -338,9 +340,9 @@ void main(){
 }`;
 
   let gl,glass,light,press,built,ready=false,started=false,soft=false,canLive=false,photons=0;
-  let tier='',state='',raf=0,last=0,lastIn=-1e9,visible=true,near=!window.IntersectionObserver,closed=false,dirty=false;
+  let tier='',state='',raf=0,last=0,lastIn=-1e9,visible=true,near=!window.IntersectionObserver,seen=near,closed=false,dirty=false;
   let W=0,H=0,band=BAND.matches,rect=null,middle=0,rT=0,rest=0,places=[],printed='';
-  let A=0,B=0,m=0,tw=null,sweepT=-1,wob=0,shown=-1,pass=0,fling=null;
+  let A=0,B=0,m=0,tw=null,sweepT=-1,wob=0,shown=-1,pass=0,fling=null,rested=null;
   let dragV=0,drag=null,swipe=null,suppress=false;
   let qAdj=0,stepAdj=0,ema=0,slow=0,fast=0,rolling=false;
   try {[qAdj,stepAdj]=JSON.parse(sessionStorage.getItem('mp-glq'))||[0,0];} catch {/* optional */}
@@ -397,7 +399,7 @@ void main(){
     for (const i in L) L[i]/=n;
     const beam=radius+.06,extent=(radius+.36)*1.12;
     const green=clamp(mint.x),purple=clamp(violet.x),all=green+purple,weight=Math.max(1,all);
-    const look=(own,key)=>own.map((v,j)=>v*(1-all/weight)+(FILM[0][key][j]*green+FILM[1][key][j]*purple)/weight);
+    const look=(own,key,of=(film)=>film[key])=>own.map((v,j)=>v*(1-all/weight)+(of(FILM[0])[j]*green+of(FILM[1])[j]*purple)/weight);
     const gapT=beam/photons/extent*MAP,point=clamp(gapT*5.3,8,16),emit=at('emit'),glow=mix(N.glow,P.glow,T);
     Object.assign(V,{
       uRot:R,uFormA:A,uFormB:B,uMorph:mm,uWob:wob,uBead:clamp(grip.x,0,1.2),uTime:now()/670%TURN,
@@ -410,7 +412,7 @@ void main(){
       uGain:.25*gapT*gapT/L[2]/(.86*(point/2)**2),uSplit:.013,uPaper:[SPAN,1],
       uRes:[w,h],uView:view,uEye:obj(0,0,E),uBg:mix(N.bg,P.bg,T),uPrint:mix(N.print,P.print,T),uInk:mix(N.ink,P.ink,T),
       uShade:mix(N.shade,P.shade,T),uGather:mix(N.gather,P.gather,T),
-      uSheen:look(mix(N.sheen,P.sheen,T),'sheen'),uTint:look(at('tint'),'tint'),uEmit:emit,uBody:emit.map((v)=>v*(N.body+(P.body-N.body)*T)),uGlow:emit.map((v)=>v*glow[0]+glow[1]),
+      uSheen:look(mix(N.sheen,P.sheen,T),'sheen'),uTint:look(at('tint'),'tint'),uGlaze:look([1,1,1],'glaze',(film)=>mix(...film.glaze,T)),uEmit:emit,uBody:look(emit,'body').map((v)=>v*(N.body+(P.body-N.body)*T)),uGlow:emit.map((v)=>v*glow[0]+glow[1]),
       uLamp:[lx,ly],uTheme:T,uSatin:clamp(satin.x),uClear:clamp(clear.x),
       uSweep:sweepT>=0?-1.35+2.7*clamp((now()-sweepT)/700):-9,
       uFine:fine&&soft?0:tc?(qAdj<-.25?0:qAdj<0?1:2):fine?2:qAdj<0?0:1,uSteps:fine?(soft?56:80):clamp((tc?48:64)+stepAdj,40,64),
@@ -502,7 +504,7 @@ void main(){
   }
   function halt() {if (raf) cancelAnimationFrame(raf); raf=0; rolling=false;}
   function wake(input=true) {
-    if (input) lastIn=now();
+    if (input) {lastIn=now(); rested=null;}
     if (!raf&&canRender()) {last=now(); rolling=false; raf=requestAnimationFrame(frame);}
   }
   // The instrument falls into the drop faster than the next one grows out of it; same speed where both meet
@@ -510,8 +512,8 @@ void main(){
   function step(dt,t) {
     if (fling) {
       const k=clamp((t-fling.t0)/850);
-      free.x=free.t=fling.to-fling.way*(1-k)**fling.n; free.v=0;
-      if (k>=1) {free.x=free.t=0; fling=null;}
+      free.x=free.t=k<1?fling.at(k):0; free.v=0;
+      if (k>=1) fling=null;
     }
     // Small integration steps keep spring damping consistent across refresh rates.
     const steps=Math.max(1,Math.ceil(dt*240)),h=dt/steps;
@@ -541,6 +543,7 @@ void main(){
   function frame(t) {
     raf=0;
     if (!canRender()) return;
+    Motion.stir(); // no other engine starts while this one moves
     const d=t-last,counting=globalThis.LabFigure?.step(t);
     last=t;
     if (rolling) adapt(d);
@@ -550,7 +553,7 @@ void main(){
       // Rest: one sharp picture, then a few shifted samples smooth every edge, then zero rAF
       if (!pass) settle();
       draw(true,++pass); rolling=false;
-      if (pass>=samples()) {pass=0; setState('idle'); return;}
+      if (pass>=samples()) {pass=0; setState(rested?'live':'idle'); rested?.(); rested=null; return;}
     }
     raf=requestAnimationFrame(frame);
   }
@@ -622,6 +625,7 @@ void main(){
     bench.dispatchEvent(new CustomEvent('benchturn',{detail:{form:FORMS[A],degrees:(angle(aim(e))+drag.off+540)%360-180}}));
   }
   function onMove(e) {
+    if (drag&&!(e.buttons&1)) onUp(e); // let go outside the picture
     if (swipe?.id===e.pointerId) {
       swipe.x=e.clientX; swipe.y=e.clientY;
       if (canRender()) {
@@ -652,7 +656,7 @@ void main(){
   // A throw takes as many turns as its speed is worth and lands face-on; a slow release springs back
   function letGo(v) {
     const to=TURN*Math.round((free.x+v*.28)/TURN),way=to-free.x,n=v*.85/way;
-    if (n>1.4) fling={to,way,n:Math.min(n,6),t0:now()}; else {free.t=to; free.v=v;}
+    if (n>1.4) fling={t0:now(),at:(k)=>to-way*(1-k)**Math.min(n,6)}; else {free.t=to; free.v=v;}
     dragV=0;
   }
   const onLeave=()=>{if (drag) return; hv.classList.remove('is-over-object','is-over-bead'); px.t=py.t=grip.t=0; if (live()) wake();};
@@ -661,7 +665,7 @@ void main(){
     if (!swipe||!e.cancelable) return;
     const {clientX,clientY}=e.touches[0];
     swipe.own??=e.touches.length===1&&Math.abs(clientX-swipe.x0)>Math.abs(clientY-swipe.y0);
-    if (swipe.own) e.preventDefault();
+    if (swipe.own) {e.preventDefault(); hv.dataset.turned='';} // whoever has turned it needs no hint
   }
   function onDown(e) {
     suppress=false;
@@ -724,12 +728,12 @@ void main(){
     if (t===tier) return;
     setTier(t);
     if (!started) return;
-    closed=false; halt(); scr.t=0; settle(); refresh();
+    release(); halt(); scr.t=0; settle(); refresh();
     setState(live()?'idle':'still');
   }
   function fallback(msg) {
     if (msg) console.warn('HeroGL fallback:',msg);
-    halt(); ready=started=false; setTier('fallback'); setState('fallback'); setForm(selected()); built?.();
+    release(); halt(); ready=started=false; setTier('fallback'); setState('fallback'); setForm(selected()); built?.();
   }
 
   function buffer(data) {
@@ -780,8 +784,11 @@ void main(){
     show(selected());
     const begin=()=>{
       if (!ready) return;
-      started=true; built?.();
-      if (closed&&near) {open(); return;}
+      started=true;
+      if (closed&&seen) Motion.stir();
+      built?.();
+      if (closed&&seen) {wakeUp(); return;}
+      if (closed) globalThis.LabFigure?.hold();
       setState(live()?'idle':'still');
       refresh();
     };
@@ -791,11 +798,22 @@ void main(){
   }
   // The entrance waits until the object is really on screen: the drop unfolds into the instrument while the drums count
   function open() {
-    closed=false;
+    release();
     if (!canRender()) {settle(); refresh(); return;}
     tw={t0:now(),dur:900,intro:true,u0:0};
-    globalThis.LabFigure?.enter();
     setState('live'); wake();
+  }
+  function release() {closed=false; globalThis.LabFigure?.enter();}
+  // Whoever stands before its photograph already sees that come to life: finished in the same pose, the picture takes its place (hero-demo.css),
+  // then the instrument turns to the light and back, and to where the page stands
+  function wakeUp() {
+    closed=false; settle(); scr.x=scr.t=0; refresh();
+    if (!live()) {setState('still'); return;} // reduced motion has been switched on meanwhile
+    rested=()=>setTimeout(()=>{
+      scr.t=travel();
+      if (!canRender()||drag||fling||moving(free)) return; // the visitor has already turned it
+      sweepT=now(); fling={t0:now(),at:(k)=>.22*Math.sin(Math.PI*k)**2}; wake();
+    },200);
   }
   function compile() {
     const t0=now(),ext=gl.getExtension('KHR_parallel_shader_compile'),flat='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -808,7 +826,7 @@ void main(){
     };
     glass=program(flat,SCENE+FS); light=program(SCENE+LIGHT_VS,LIGHT_FS); press=program(flat,PRINT_FS);
     const all=[glass,light,press];
-    const check=()=>{ // setTimeout, never rAF. The drawn specimen stands in until the programs are ready.
+    const check=()=>{ // setTimeout, never rAF. Photograph or drawing stand in until the programs are ready.
       if (ext&&!all.every((p)=>gl.getProgramParameter(p.id,ext.COMPLETION_STATUS_KHR))) return now()-t0>8000?fallback('Compile timeout'):void setTimeout(check,16);
       const broken=all.find((p)=>!gl.getProgramParameter(p.id,gl.LINK_STATUS));
       if (broken) fallback(broken.log()||'Link failed'); else setup();
@@ -851,10 +869,11 @@ void main(){
     else if (!visible||doc.hidden) {halt(); settle(); dirty=true; setState(live()?'idle':'still');}
     else if (live()) wake(); else if (dirty) refresh();
   };
-  if (window.IntersectionObserver) new IntersectionObserver(([en])=>{
-    visible=en.isIntersecting; near=en.intersectionRatio>=.35;
+  if (window.IntersectionObserver) new IntersectionObserver((list)=>{
+    const en=list.at(-1); // a busy page hears of several changes at once
+    visible=en.isIntersecting; near=en.intersectionRatio>=.35; seen=en.intersectionRatio>=.12; // above that there is only air
     if (closed&&started&&near) open(); else vis();
-  },{threshold:[0,.35]}).observe(hv);
+  },{threshold:[0,.12,.35]}).observe(hv);
   if (window.ResizeObserver) new ResizeObserver(([en])=>{
     const {width,height}=en.contentRect;
     if (width===W&&height===H) return;
@@ -873,6 +892,13 @@ void main(){
     if (live()&&e.target.closest?.('a[href*="sechserrechner"],a[href*="sleepcalculator"]')) {bump(-.05); wake();}
   },{capture:true,passive:true});
   on(doc,'themechange',onTheme);
+  const assets=doc.currentScript.src;
+  on(doc,'themeprepare',({detail})=>{ // the circle must not open onto a photograph that is still on its way
+    if (started||!visible) return;
+    const photo=new Image();
+    photo.src=new URL(`glas-${detail.theme==='light'?'tag':'nacht'}${band?'-m':''}.avif?v=flug-2`,assets);
+    detail.wait(photo.decode().catch(()=>{}));
+  });
   new MutationObserver(onTheme).observe(root,{attributes:true,attributeFilter:['data-theme']});
   RM.addEventListener?.('change',pickTier);
   BAND.addEventListener?.('change',()=>{
@@ -884,8 +910,8 @@ void main(){
   // It waits for its turn among the engines of the page
   if (!flag && window.IntersectionObserver) {
     setState('waiting'); setForm(selected());
-    const needed=Motion.engine((done)=>{built=done; nearby.disconnect(); setState('compiling'); idle(probe,200);});
-    const nearby=new IntersectionObserver(([entry])=>{if (entry.isIntersecting) needed();},{rootMargin:'360px'});
+    const needed=Motion.engine((done)=>{built=done; nearby.disconnect(); setState('compiling'); idle(probe,200);},hv);
+    const nearby=new IntersectionObserver((list)=>{if (list.at(-1).isIntersecting) needed();},{rootMargin:'800px'});
     nearby.observe(hv);
   } else idle(probe,200);
 })();

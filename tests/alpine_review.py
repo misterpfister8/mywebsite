@@ -1,7 +1,10 @@
 """Local end-to-end checks for site search, the panorama and comparisons."""
 import argparse
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://127.0.0.1:8000/')
@@ -13,7 +16,7 @@ base = args.base_url.rstrip('/') + '/'
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     page = browser.new_page(reduced_motion='reduce', color_scheme='light', locale='de-CH')
-    page.set_default_timeout(5000)
+    page.set_default_timeout(5000 * PATIENCE)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('requestfailed', lambda req: errors.append(req.url))

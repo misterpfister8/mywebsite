@@ -28,24 +28,26 @@
   if (prints && CSS.supports('background-image', 'image-set(url("a.avif") type("image/avif"))')) {
     let view = 'flight';
     try { view = sessionStorage.getItem('mp.view.v1') || view; } catch { /* the first one */ }
-    const link = document.createElement('link');
-    Object.assign(link, {
-      rel: 'preload', as: 'image', type: 'image/avif', fetchPriority: 'high',
-      href: `${prints}${view === 'rail' ? '' : `${view}-`}${root.dataset.theme === 'light' ? 'day' : 'night'}${matchMedia('(max-width: 680px)').matches ? '-m' : ''}.avif`,
+    const hour = root.dataset.theme === 'light' ? 'day' : 'night', phone = matchMedia('(max-width: 680px)').matches;
+    const picture = (file) => new Promise((done) => {
+      const link = document.createElement('link');
+      Object.assign(link, { rel: 'preload', as: 'image', type: 'image/avif', fetchPriority: 'high', href: prints + file, onload: done, onerror: done });
+      document.head.append(link);
     });
     // The scene appears together with its picture, never a balloon over bare paper.
     const arrived = () => root.classList.remove('print-due');
-    link.onload = link.onerror = arrived;
-    setTimeout(arrived, 2500);
     root.classList.add('print-due');
-    document.head.append(link);
+    setTimeout(arrived, 2500);
+    const placed = view === 'flight' || new Promise((done) => document.addEventListener('DOMContentLoaded', done)); // the HTML holds the first scene, panorama.js puts the chosen one there
+    Promise.all([placed, picture(`${view === 'rail' ? '' : `${view}-`}${hour}${phone ? '-m' : ''}.avif`), view === 'flight' && picture(`balloon-${hour}.avif?v=flug-2`)]).then(arrived);
   }
 
   const current = () => (root.dataset.theme === 'light' ? 'light' : 'dark');
   const syncMeta = () => {
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = themeColors[current()];
+    if (meta) meta.content = room || themeColors[current()];
   };
+  let room = ''; // the wall of the dark room below the header of a narrow window (panorama.js)
   syncMeta();
 
   function syncControls() {
@@ -133,22 +135,36 @@
   }
   // iOS Safari colours its status bar like the topmost opaque layer fixed to the upper edge, or else like the ground of the page. It looks
   // again only when such a layer comes or goes, and finds none during a view transition. So a strip nobody sees (.bar) comes once one is
-  // over, or a change of colours without one. Near the end, where the ground is the evening (html.at-end), it stays. A dialog brings a strip of its own.
-  const strip = document.createElement('i');
-  strip.className = 'bar';
-  let phase = '', leaving;
+  // over, or a change of colours without one. Near the end, where the ground is the evening (html.at-end), and in a dark room it stays.
+  // The same strip in a new colour would not count: every change brings a new one, and the old one goes a moment later. A dialog brings its own.
+  // While the header's dark pane fades out behind a room, the strip shows the paper: Safari would keep the shade halfway.
+  let phase = '', strip = null, fading = 0;
   function tintBar() {
-    const bar = document.querySelector('dialog[open] > .bar:not(.foot)') || strip, home = bar.parentNode || document.body;
-    clearTimeout(leaving);
-    strip.remove();
-    if (phase && phase !== 'at-end') return;
-    home.append(bar);
-    if (phase !== 'at-end') leaving = setTimeout(() => strip.remove(), 120);
+    const own = document.querySelector('dialog[open] > .bar:not(.foot)'), old = strip;
+    strip = null;
+    if (phase && phase !== 'at-end') { old?.remove(); return; }
+    setTimeout(() => old?.remove(), 120);
+    own?.parentNode.append(own);
+    const next = strip = document.createElement('i');
+    next.className = 'bar';
+    if (room || fading) next.style.cssText = `height:24px;background:${room || 'var(--bg)'}`;
+    document.body.append(next);
+    if (phase !== 'at-end' && !room && !fading) setTimeout(() => { next.remove(); if (strip === next) strip = null; }, 120);
   }
-  if (typeof navigator.standalone === 'boolean') new MutationObserver(() => {
+  const iOS = typeof navigator.standalone === 'boolean';
+  if (iOS) new MutationObserver(() => {
     const now = ['at-end', 'changing-theme', 'theme-vt', 'look-vt', 'vt-arrival'].filter((name) => root.classList.contains(name)).join();
     if (now !== phase) { phase = now; tintBar(); }
   }).observe(root, { attributeFilter: ['class'] });
+  if (iOS) matchMedia('(orientation: portrait)').addEventListener('change', () => { setTimeout(tintBar, 450); }); // a turn makes Safari forget the colour
+  document.addEventListener('roomchange', ({ detail }) => {
+    room = detail;
+    syncMeta();
+    if (!iOS) return;
+    clearTimeout(fading);
+    fading = room ? 0 : setTimeout(() => { fading = 0; tintBar(); }, 500);
+    tintBar();
+  });
   function toggle(event) {
     // The start scene may take over: its sun sets first and the new palette opens from there.
     if (event.currentTarget.matches('[data-theme-toggle]') && !document.dispatchEvent(new CustomEvent('themeask', { cancelable: true }))) return;

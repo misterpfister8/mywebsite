@@ -159,14 +159,15 @@ html[data-grade-multi] #subjectSummary[hidden] { display: inline-flex !important
 /* Bars: width = weight, height = grade. The dashed one is the next grade and can be pulled up and down */
 .entry-chart { --above: 26px; position: relative; margin-top: 12px; padding-top: var(--above); border-top: 1px solid var(--rule); }
 .chart-plot { position: relative; height: var(--plot, 76px); border-bottom: 1px solid var(--rule-strong); clip-path: inset(-24px -24px 0); }
-.chart-bars { display: flex; align-items: flex-end; gap: 4px; height: 100%; }
-[data-dense] .chart-bars { gap: 1px; }
+.chart-bars { --gap: 4px; display: flex; align-items: flex-end; gap: var(--gap); height: 100%; }
+[data-dense] .chart-bars { --gap: 1px; }
 .chart-bars i {
   flex: var(--w, 1) 1 0; min-width: 1px; height: 100%; border-radius: 4px 4px 0 0;
   background: linear-gradient(rgb(255 255 255 / .5) 1.5px, transparent 0) no-repeat, linear-gradient(var(--lacquer-a), var(--lacquer-b));
-  transform: translateY(min((1 - var(--h, 0)) * 100%, 100% - 3px)); transition: transform 280ms var(--ease-out);
+  transform: translateY(min((1 - var(--h, 0)) * 100%, 100% - 3px)); transition: transform 280ms var(--ease-out), flex-grow 280ms var(--ease-out), margin-right 280ms var(--ease-out);
 }
-@starting-style { .chart-bars i { transform: translateY(100%); } }
+@starting-style { .chart-bars i { flex-grow: 0; transform: translateY(100%); } }
+.chart-bars .is-gone { flex-grow: 0; margin-right: calc(-1 * var(--gap)); transform: translateY(100%); }
 .chart-bars .is-ghost { position: relative; z-index: 2; background: color-mix(in srgb, var(--sleep-gfx) 24%, transparent); border: 1.5px dashed var(--sleep-gfx); border-bottom: 0; }
 .is-ghost { --tab: min(0px, var(--h) * 100% - 13px); cursor: ns-resize; -webkit-user-select: none; user-select: none; }
 .is-ghost::before { content: ""; position: absolute; inset: -100% 0 100%; } /* the mouse may also point above the bar */
@@ -289,6 +290,7 @@ html:not([data-grade-filled]) .result-panel:has(#entryChart[data-empty=true]) .e
 @media (hover: hover) and (pointer: fine) { .enter-hint { display: inline-block; } }
 .input-limits { margin-top: 12px; }
 .empty-result-example { display: inline-block; flex: 1 0 100%; min-height: 44px; padding-block: 12px; line-height: 1.4; text-align: center; color: var(--grade-text); font-size: 13px; }
+.empty-result-example { --focus: #ff997e; } /* the forest behind it is dark in both palettes */
 /* Match the initial saved layout before grades.js removes this bootstrap flag. */
 html[data-grade-filled] .empty-result-example { display: none; }
 #gradeError:not(:empty) { margin-top: 8px; }
@@ -432,7 +434,14 @@ html[data-grade-filled] .empty-result-example { display: none; }
 #pointsToGrade { height: auto; padding-block: 10px; white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }
 #pointsError:empty { margin-top: -16px; } /* no gap for an empty message */
 @media (min-width: 901px) { .points-panel { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; align-items: start; } }
-@media (min-width: 1025px) { .points-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1025px) { /* both results stand on one line, whatever lies above and below them */
+  .points-cards { grid-template: auto auto 1fr auto auto / repeat(2, minmax(0, 1fr)); gap: 0 14px; }
+  .points-card { display: grid; grid-row: 1 / span 5; grid-template-rows: subgrid; row-gap: 16px; }
+  .points-form { grid-row: 2 / span 2; }
+  .points-foot { grid-row: 4; align-content: start; margin-top: 0; }
+  .points-answer { align-items: baseline; }
+}
+#pointsNeeded { word-spacing: .12em; }
 .privacy-line { margin-top: 28px; }
 /* The whole pill is the link; on phones it reads "Ø 5.25 ↑" inside the header */
 .compact-bar { text-decoration: none; }
@@ -556,4 +565,9 @@ html[data-grade-filled] .empty-result-example { display: none; }
   .input-panel .panel-heading h2{transition:opacity .16s,translate .32s var(--spring)}
   .input-panel.has-average:has(input:focus) .panel-heading h2{opacity:0;translate:0 -9px}
   .input-panel.has-average:has(input:focus) .live-average{opacity:1;translate:0 -50%}
+  /* Many grades: grades.js takes the title along to the upper edge of what the keyboard leaves. */
+  .input-panel .panel-heading.afloat{z-index:5;animation:surface .2s ease-out}
+  .afloat::before{content:"";position:absolute;z-index:-1;inset:-1px -16px -5px;background:var(--surface);box-shadow:0 1px 0 var(--rule),0 12px 16px -14px rgb(0 0 0/.4)}
+  .panel-heading.adrift{visibility:hidden}
 }
+@keyframes surface{from{opacity:0}}

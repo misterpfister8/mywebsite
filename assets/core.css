@@ -154,13 +154,14 @@ body::before {
 ::selection { background: color-mix(in srgb, var(--grade-gfx) 32%, transparent); }
 
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; }
-h1 { font-size: var(--fs-tool-h1); font-weight: 680; line-height: .92; letter-spacing: -.041em; word-spacing: .04em; }
+h1 { font-size: var(--fs-tool-h1); font-weight: 680; line-height: .92; letter-spacing: -.041em; word-spacing: .04em; overflow-wrap: anywhere; } /* it breaks only for readers who set wider letters */
 h2 { font-size: var(--fs-h2); font-weight: 650; line-height: .98; letter-spacing: -.032em; word-spacing: .03em; }
 h3 { font-size: var(--fs-h3); font-weight: 600; line-height: 1.15; letter-spacing: -.02em; }
 p { text-wrap: pretty; }
 .hero-description { hanging-punctuation: first; }
 .num, output { font-variant-numeric: tabular-nums lining-nums; }
 .wrap { width: min(var(--wrap-max), 100% - 2 * var(--gutter)); margin-inline: auto; }
+.whole { white-space: nowrap; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .icon { width: 24px; height: 24px; flex: none; stroke-linecap: round; stroke-linejoin: round; }
 :where(.button, .icon-button, .theme-toggle, .text-cta) .icon { width: 20px; height: 20px; }
@@ -180,7 +181,7 @@ html[data-by-hand] :focus-visible:not(input, textarea, select) { outline: none !
 }
 .skip-link:focus { transform: translateY(0); outline-color: var(--ink); box-shadow: var(--shadow-float); }
 a:not([class]) { color: var(--accent-text); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:not([class]):hover { text-decoration-thickness: 2px; }
+@media (hover: hover) { a:not([class]):hover { text-decoration-thickness: 2px; } } /* a finger would leave the hovered state behind */
 
 /* 4. Glass surfaces and header */
 .site-header, .glass, .toast, .compact-bar {
@@ -190,6 +191,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
 }
 /* One pane of glass over the whole width. The name for page transitions stands on the content: a named header would blank its own blur. */
 .site-header { border-width: 0 0 1px; border-color: var(--rule); box-shadow: none; position: sticky; top: 0; z-index: var(--z-header); }
+@supports (-webkit-touch-callout: none) { .site-header { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } } /* iOS paints the strip behind its clock in this colour, without what shines through glass: there would be an edge */
 .nav-shell { view-transition-name: site-header; display: flex; align-items: center; --gap: 12px; gap: var(--gap); height: 60px; padding: 0 var(--gutter); }
 @media (min-width: 681px) {
   .site-header { padding-inline: var(--gutter); }
@@ -216,7 +218,7 @@ a:not([class]):hover { text-decoration-thickness: 2px; }
   background: var(--film); transform: scaleX(0); transform-origin: left center;
   transition: transform var(--t-ui) var(--ease-out);
 }
-.main-nav a[aria-current=page] { color: var(--ink); background: var(--surface-2); }
+.main-nav a[aria-current=page] { --pill: var(--surface-2); color: var(--ink); background: var(--pill); }
 .back-link { gap: 4px; margin-left: 6px; padding-left: 8px; }
 .back-link::before { content: ""; position: absolute; left: -9px; top: 12px; bottom: 12px; width: 1px; background: var(--rule-strong); }
 .theme-toggle, .icon-button { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; }
@@ -249,14 +251,33 @@ html:not(.js) .theme-toggle { display: none; }
   html:is(.aloft, .pale, .dusk, .evening, .staged) .main-nav a { color: var(--ink); }
   html:is(.pale, .dusk, .evening, .staged) .nav-shell::before { opacity: 1; --lid: var(--bg); --lid-mid: color-mix(in srgb, var(--bg) 88%, transparent); }
   html:is(.dusk, .evening) .nav-shell::before { --lid: rgb(16 14 38 / .74); --lid-mid: rgb(16 14 38 / .5); }
-  html.evening .nav-shell::before { --lid: rgb(16 14 38 / .8); --lid-mid: rgb(16 14 38 / .7); } /* a still print stays as light as in the afternoon */
-  html.staged .nav-shell::before { --lid: rgb(4 6 12 / .86); --lid-mid: rgb(4 6 12 / .8); }
+  html.evening .nav-shell::before { --lid: rgb(16 14 38 / .8); --lid-mid: rgb(16 14 38 / .7); }
+  html.staged .nav-shell::before { --lid: var(--room-wall); --lid-mid: color-mix(in srgb, var(--room-wall) 93%, transparent); }
   html.vt-arrival .nav-shell::before { transition: none; animation: vt-fade-in .3s .1s both; } /* it is part of the header's picture, which would lay it on the page that is being left at once */
-  html:is(.dusk, .evening, .staged) :is(.brand, .main-nav a, .back-link, .find-trigger, .theme-toggle) { color: #fffaf0; }
-  html:is(.dusk, .evening, .staged) .brand-word span { color: #ffb49a; }
-  html:is(.dusk, .evening, .staged) .main-nav a[aria-current=page] { background: #fffaf024; }
-  html:is(.dusk, .evening, .staged) .theme-toggle { background: #fffaf01f; border-color: #fffaf033; }
+  html:is(.dusk, .evening) .site-header { --room-ink: #fffaf0 !important; --room-mark: #ffb49a !important; } /* important: vista.js leaves the ink of the last room on it */
+  html:is(.dusk, .evening, .staged) :is(.brand, .main-nav a, .back-link, .find-trigger, .theme-toggle) { color: var(--room-ink); }
+  html:is(.dusk, .evening, .staged) .brand-word span { color: var(--room-mark); }
+  html:is(.dusk, .evening, .staged) .main-nav a[aria-current=page] { --pill: color-mix(in srgb, var(--room-ink) 14%, transparent); }
+  html:is(.dusk, .evening, .staged) .theme-toggle { background: color-mix(in srgb, var(--room-ink) 12%, transparent); border-color: color-mix(in srgb, var(--room-ink) 20%, transparent); }
 }
+/* Rooms: the header is part of what lies right below it (vista.js). Its wall goes on behind the words and fades out over the picture;
+   from 1101px as the shade above, so that it can turn into the evening at the end of the page. */
+@property --room-wall { syntax: "<color>"; inherits: true; initial-value: rgb(4 6 12 / .86); }
+.site-header { --room-ink: #fffaf0; --room-mark: #ffb49a; }
+@media screen and (max-width: 1100px) and (forced-colors: none) {
+  .nav-shell::before { content: ""; position: absolute; z-index: -1; inset: 0 0 -34px; pointer-events: none; opacity: 0; background: linear-gradient(var(--room-wall) calc(100% - 34px), transparent); }
+  .in-room .nav-shell::before { opacity: 1; }
+  .site-header.in-room :is(.brand, .main-nav a, .back-link, .lang-link, .find-trigger, .theme-toggle) { color: var(--room-ink); }
+  .site-header.in-room .brand-word span { color: var(--room-mark); }
+  .site-header.in-room .main-nav a[aria-current=page] { --pill: color-mix(in srgb, var(--room-ink) 14%, transparent); }
+  .site-header.in-room .theme-toggle { border-color: color-mix(in srgb, var(--room-ink) 20%, transparent); background: color-mix(in srgb, var(--room-ink) 12%, transparent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .site-header { transition: --room-wall .4s; }
+    /* The edge of the wall passes through the header (vista.js); the words change as it reaches them. */
+    :is(.brand, .brand-word span, .main-nav a, .back-link, .lang-link, .find-trigger, .theme-toggle) { transition: color 0s .07s, background-color 0s .07s, border-color 0s .07s, transform var(--t-hover) var(--ease-out); } /* in one step, when the edge of the wall passes the words */
+  }
+}
+@media (forced-colors: none) { .site-header.in-room :focus-visible { outline-color: color-mix(in srgb, var(--room-mark) 60%, var(--room-ink)); } }
 @media (min-width: 1101px) and (forced-colors: active) { /* no picture there, only words passing below */
   html:is(.pale, .evening, .staged) .site-header { background: Canvas !important; }
   html:is(.pale, .evening, .staged) .nav-shell::before { display: none; }
@@ -377,10 +398,10 @@ html:not(.js) .theme-toggle { display: none; }
 }
 :where(textarea) { height: auto; min-height: 96px; padding-block: 12px; }
 :where(input, textarea)::placeholder { color: var(--faint); opacity: 1; }
-:where(input:not([type=checkbox],[type=radio],[type=range],[type=file]), select, textarea):hover { border-color: var(--faint); }
+@media (hover: hover) { :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]), select, textarea):hover { border-color: var(--faint); } }
 :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]), select, textarea):focus {
   border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent);
-  outline: none;
+  outline: 2px solid var(--focus); outline-offset: -2px;
 }
 :where(input:not([type=checkbox],[type=radio],[type=range],[type=file]), select, textarea)[aria-invalid=true] {
   border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 16%, transparent);
@@ -403,11 +424,11 @@ html:not(.js) .theme-toggle { display: none; }
   border: 1px solid var(--control-rule); background: var(--field); color: var(--ink);
   transition: border-color var(--t-hover), box-shadow var(--t-hover);
 }
-.input-unit:hover { border-color: var(--faint); }
-.input-unit:focus-within { border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent); }
+@media (hover: hover) { .input-unit:hover { border-color: var(--faint); } }
+.input-unit:focus-within { border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in srgb, var(--focus) 18%, transparent); outline: 2px solid var(--focus); outline-offset: -2px; }
 .input-unit:has([aria-invalid=true]) { border-color: var(--danger); box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 16%, transparent); }
 .input-unit input { flex: 1; height: 46px; border: 0; background-color: transparent; box-shadow: none; }
-.input-unit input:focus, .input-unit input[aria-invalid=true] { box-shadow: none; }
+.input-unit input:focus, .input-unit input[aria-invalid=true] { box-shadow: none; outline: none; }
 .input-unit > :is(span, small) { flex: none; padding-right: 14px; color: var(--muted); font-size: 14px; font-weight: 500; }
 
 .range {
@@ -580,10 +601,17 @@ html:not(.js) .theme-toggle { display: none; }
 .opening .app-icon { width: 56px; height: 56px; }
 .opening > :is(.app-icon, .local-badge) { grid-column: -2 / -1; }
 .opening + .kiste-legal.panel h2 { margin-top: 28px; } /* the first line as well: its two halves are one rule */
-@media (max-width: 680px) { .opening :is(.local-badge, .app-icon, .eyebrow-extra) { display: none; } }
+@media (max-width: 680px) {
+  .tool-page .opening { display: block; } /* the title has the whole width */
+  .opening :is(.local-badge, .app-icon, .eyebrow-extra) { display: none; }
+}
 @media (min-width: 681px) {
   .tool-page .opening { padding-block: 26px 24px; }
   .opening .tool-lead { display: block; grid-row: 2; grid-column: 1 / -1; margin: 0; }
+}
+@media (min-width: 681px) and (max-width: 1024px) {
+  .opening > :first-child { grid-area: 1 / 1 / 2 / -1; } /* the title may need the whole width: the badge moves up, beside the small line */
+  .opening > .local-badge { grid-row: 1; align-self: start; }
 }
 @media (min-width: 1025px) {
   .tool-page .opening { --col: calc((min(var(--wrap-max), 100vw - 2 * var(--gutter)) - 24px) / 12); grid-template-columns: calc(var(--col) * 5) minmax(0, 1fr) auto; align-items: end; align-items: last baseline; }
@@ -618,6 +646,7 @@ html:not(.js) .theme-toggle { display: none; }
   .footer-note { text-align: center; }
   .footer-row > a:not(.footer-top) { margin-left: auto; }
 }
+@media (min-width: 901px) { .footer-row { position: relative; } .footer-note { position: absolute; left: 50%; translate: -50% 0; } } /* the middle of the page, whatever stands beside it */
 @media (max-width: 680px) {
   .footer-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; }
   .footer-row > span:first-child { grid-area: 1 / 1; }
@@ -921,7 +950,7 @@ html.vt-out .finder {display:none}
 /* A note that does not fit beside the name wraps out of sight instead of being cut off. */
 .finder-text {flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 14px;height:24px;overflow:hidden;line-height:24px;white-space:nowrap}
 .finder-name {overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:560;letter-spacing:-.012em}
-.finder-note {font-size:13px;color:var(--muted)}
+.finder-note {flex:1 1 96px;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;text-align:right;color:var(--muted)} /* with less room than that it goes, line and all */
 .finder a > svg {width:18px;height:18px;color:var(--faint);opacity:.5;transition:translate .2s var(--ease-out),opacity .16s}
 .finder a[target] > svg {opacity:1}
 .finder .on > svg {color:var(--tone);opacity:1;translate:3px 0}
@@ -973,7 +1002,7 @@ html.vt-out .finder {display:none}
 @media(max-width:540px) and (forced-colors:none){
   /* The link keeps its 44px touch height; only the painted pill is flatter */
   .main-nav a[aria-current=page]{isolation:isolate;background:none}
-  .main-nav a[aria-current=page]::before{content:"";position:absolute;inset:6px -2px;z-index:-1;border-radius:var(--r-pill);background:var(--surface-2)}
+  .main-nav a[aria-current=page]::before{content:"";position:absolute;inset:6px -2px;z-index:-1;border-radius:var(--r-pill);background:var(--pill);transition:background-color .3s}
 }
 @media(max-width:420px){
   .nav-shell {padding-inline:clamp(6px,calc(25vw - 74px),16px);--gap:0px}
@@ -1002,7 +1031,7 @@ html.vt-out .finder {display:none}
     }
   }
   .brand-mark {transition:transform .44s var(--spring)}
-  .brand:hover .brand-mark {transform:rotate(-10deg) scale(1.09)}
+  @media (hover:hover) {.brand:hover .brand-mark {transform:rotate(-10deg) scale(1.09)}}
 }
 @keyframes read-line {from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes ride {from{transform:translateX(-100%)}to{transform:translateX(0)}}
@@ -1033,7 +1062,7 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--land) c
 .terminus .alps {position:absolute;display:block}
 .terminus.live {mask-image:none}
 .terminus.live .express {translate:none;transform-origin:0 0}
-.express::before{content:"";position:absolute;background:center/contain no-repeat;left:39%;bottom:32%;width:25.14%;aspect-ratio:362/44;--from:translateX(139%);--to:translateX(-78%)}
+.express::before{content:"";position:absolute;background:center/contain no-repeat;left:39%;bottom:32%;width:25.14%;aspect-ratio:362/44;transform:var(--to);--from:translateX(139%);--to:translateX(-78%)}
 :is(.near,.live) .express::before{background-image:url(train.svg)}
 [data-view=rail] .express::before{bottom:22.46%;--to:translateX(6%)}
 [data-view=pass] .express::before{left:68.33%;top:34.32%;width:10.56%;aspect-ratio:1;--from:translate(120%,-49.9%);--to:translate(-190%,79%)}
@@ -1048,9 +1077,16 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--land) c
   }
 }
 @keyframes last-train{from{transform:var(--from)}to{transform:var(--to)}}
+/* The last landscape fills the window: at the end nothing of the page is left below the header, and from 1101px on the header has reached the evening (vista.js). */
+:where(.tool-page:not(.lost-page)) .site-footer:has(.terminus){--fill:calc(100lvh - var(--header-h));display:grid;grid-template:minmax(206px,1fr)/minmax(0,1fr);grid-auto-rows:auto;min-height:var(--fill)}
+:where(.tool-page:not(.lost-page)) .terminus{height:auto}
+@media (min-width:1101px){
+  :where(.tool-page:not(.lost-page)) .site-footer:has(.terminus){--fill:calc(100lvh + 340px - var(--header-h));grid-template-rows:minmax(clamp(206px,37vw,900px),1fr)}
+  :where(.tool-page:not(.lost-page)) .terminus::before{mask-image:linear-gradient(transparent,#0003 10%,#000 34%)} /* the sky goes on above the print */
+}
 .site-footer:has(.terminus) .footer-row{padding-top:16px}
 .site-footer:has(.terminus) a {color:#fff7e9}
-.site-footer:has(.terminus) a:hover {color:#ffad8c}
+@media (hover:hover) {.site-footer:has(.terminus) a:hover {color:#ffad8c}}
 .site-footer:has(.terminus) .footer-mark text{fill:#14283c;stroke:#415b72}
 .site-footer:has(.terminus) .footer-mark .mark-lit {stroke:#ff8963;fill:#ff8963}
 /* The last stretch of the page draws the outline, also on phones without a pointer */
@@ -1111,10 +1147,19 @@ html:not(.js) .terminus::before,.terminus.near::before {background:var(--land) c
 .sound-silk{position:absolute;inset:0;pointer-events:none}
 .sound-silk canvas{width:100%;height:100%}
 
-/* Upright screens: the last landscape fills most of the window, and its vehicles come to rest inside the closer frame. */
+/* Upright screens: the last landscape fills the window down to the last lines, and its vehicles come to rest inside the closer frame. */
+@property --ending{syntax:"<length>";inherits:true;initial-value:0px} /* vista.js reads it in pixels */
 @media(max-width:680px),(max-aspect-ratio:5/6){
-  .terminus{height:min(132vw,64svh)}
+  .terminus{--ending:max(min(132vw,64svh),100lvh - var(--header-h) - 206px);--k:max(var(--ending) / 690,100vw / 1440);--middle:792;height:var(--ending);mask-image:none}
+  .terminus::before{mask-image:linear-gradient(transparent,#0004 9%,#000 30%)}
+  /* The print shows the same part of the landscape as the live picture (layout in vista.js), so one can turn into the other. */
+  .terminus::before,.terminus::after,.express{left:max(100% - 1440 * var(--k),50% - var(--middle) * var(--k));width:calc(1440 * var(--k));translate:none}
+  [data-view=rail]{--middle:1000}
+  [data-view=flight]{--middle:1030}
+  [data-view=lake]{--middle:1090}
+  [data-view=pass]{--middle:990}
   .terminus::after{background:linear-gradient(transparent 80%,var(--evening) 99%)}
+  .lost-page .terminus{--ending:min(132vw,64svh)}
   [data-view=valley] .express::before{--from:translateX(175%);--to:translateX(22%)}
   [data-view=rail] .express::before{--from:translateX(210%);--to:translateX(60%)}
   [data-view=lake] .express::before{--from:translate(380%,-10%);--to:translate(-55%,6%)}

@@ -83,7 +83,7 @@ def search(browser):
     noten, schlaf = 'sechserrechner/', 'sleepcalculator/'
     wisper, kiste, game = 'wisperpfister/', 'spielchischte/', 'https://misterpfister.net/baseline-tennis/'
     page = browser.new_page(locale='de-CH', reduced_motion='reduce', viewport={'width': 1280, 'height': 800})
-    page.set_default_timeout(4000)
+    page.set_default_timeout(4000 * PATIENCE)
     errors, requests = [], []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.on('request', lambda r: requests.append(r.url))
@@ -212,6 +212,20 @@ def search(browser):
     check(phone.locator('.finder').is_hidden(), 'The close button closes')
     check(phone.evaluate("Object.keys(localStorage).length + Object.keys(sessionStorage).length") == 0, 'Nothing is stored')
     phone.close()
+    # An iPhone measures the field when that gets the focus, and pushes the page behind along while its keyboard comes up.
+    phone = browser.new_page(viewport={'width': 393, 'height': 760}, has_touch=True, locale='de-CH')
+    phone.add_init_script('''Object.defineProperty(navigator, 'standalone', {value: false});
+      document.addEventListener('focusin', e => { if (e.target.matches('.finder input')) { const r = e.target.getBoundingClientRect(); window.met = [r.x, r.y, r.width]; } });''')
+    phone.goto(base); phone.evaluate("scrollTo({top: 900, behavior: 'instant'})"); phone.wait_for_timeout(200)
+    phone.locator('.find-trigger').evaluate('el => el.click()')
+    met, moving = phone.evaluate("[window.met, document.querySelector('.finder').getAnimations().length]"); phone.wait_for_timeout(500)
+    rest = phone.evaluate("(r => [r.x, r.y, r.width])(document.querySelector('.finder input').getBoundingClientRect())")
+    check(max(abs(a - b) for a, b in zip(met, rest)) < 1.5 and moving > 0, f'The field has its final place when it gets the focus, and the ticket still flies in: {met} {rest} {moving}')
+    phone.evaluate("scrollTo({top: 300, behavior: 'instant'})"); phone.wait_for_timeout(200)
+    check(phone.evaluate('scrollY') == 900, f'The page behind the search stays where it is: {phone.evaluate("scrollY")}')
+    phone.locator('.finder-close').tap(); phone.wait_for_timeout(300); phone.evaluate("scrollTo({top: 300, behavior: 'instant'})"); phone.wait_for_timeout(100)
+    check(phone.evaluate('scrollY') == 300, 'Afterwards it scrolls again')
+    phone.close()
     check(not errors, f'No script errors: {errors}')
 
 
@@ -235,7 +249,7 @@ def lost(browser):
     # The test server knows no custom error page, so unknown addresses are answered here the way GitHub Pages does it.
     def visit(path, wait, **options):
         page = browser.new_context(**{'locale': 'de-CH', 'viewport': {'width': 1280, 'height': 800}, **options}).new_page()
-        page.set_default_timeout(4000)
+        page.set_default_timeout(4000 * PATIENCE)
         page.errors = []
         page.on('pageerror', lambda e: page.errors.append(str(e)))
         page.route(lambda url: '/nope' in url, lambda route: route.fulfill(status=404, content_type='text/html; charset=utf-8', body=page.request.get(base + '404.html').text()))
@@ -428,7 +442,7 @@ def seams(browser, errors):
 
     for address in todo:
         pages[address] = browser.new_page(locale='de-CH', viewport={'width': 1280, 'height': 800})
-        pages[address].set_default_timeout(8000)
+        pages[address].set_default_timeout(8000 * PATIENCE)
         pages[address].on('pageerror', lambda e: errors.append(str(e)))
         pages[address].add_init_script(FLIGHT)
     for attempt in range(3):  # without a graphics card Chromium sometimes draws nothing during a whole transition
@@ -490,7 +504,7 @@ def slow_line(browser, errors):
             request.wfile.write(body[part:])
     server, line = serve(answer)
     page = browser.new_page(locale='de-CH', viewport={'width': 1280, 'height': 800})
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script("""addEventListener('pagereveal', e => {
       window.came_ = {kept: !!e.viewTransition, whole: !!document.querySelector('.site-footer'), names: [...document.querySelectorAll('*')].map(e => getComputedStyle(e).viewTransitionName).filter(n => /-tool$/.test(n))};
@@ -529,7 +543,7 @@ def board(browser, errors, **device):
     """Spielchischte: the number board leaves the tray of the home page, becomes the one on its own page and returns."""
     phone = 'has_touch' in device
     page = browser.new_page(locale='de-CH', **device)
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script(FLIGHT)
     page.goto(base)
@@ -562,6 +576,8 @@ def board(browser, errors, **device):
         for moment in (0, 100, 200, 680):
             way[side, moment] = page.evaluate('a => hold_(...a)', [moment, side]), page.screenshot(animations='allow')
     if there:
+        pages = page.evaluate("['old', 'new'].map(kind => { const css = getComputedStyle(document.documentElement, `::view-transition-${kind}(root)`); return [css.opacity, css.clipPath.split('(')[0]]; })")
+        check(pages == [['1', 'none'], ['1', 'circle']], f'Both pages stay opaque, the new one opens as a circle around the board: {pages}')
         page.evaluate('land_()')
         check(until(page, "document.documentElement.classList.contains('vt-arrived')"), 'The board has landed')
     back = travel(page.go_back, base)
@@ -608,7 +624,7 @@ DRAWN = '''async src => {
 def key(browser, errors, **device):
     """Wisperpfister: the key of the home page flies onto its own page, turns into the one there on the way, and flies back. Its threads are there all the time."""
     lab, page = browser.new_page(viewport=device['viewport']), browser.new_page(locale='de-CH', color_scheme='dark', **device)
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script(FLIGHT.replace('kiste-tool', 'wisper-key'))
     page.goto(base)
@@ -635,6 +651,9 @@ def key(browser, errors, **device):
             check(whole > (60 if 'has_touch' in device else 200), f'{way}, {moment} ms: the threads never leave the picture: {whole} fields')
         page.evaluate('land_()')
         check(until(page, "document.documentElement.classList.contains('vt-arrived') && !document.querySelector('[style*=\"wisper-key\"], [style*=\"wisper-cap\"]')"), f'{way}: the flight leaves nothing behind')
+        page.wait_for_timeout(900)
+        moved = page.evaluate("new Promise(done => { let sum = 0; try { new PerformanceObserver(list => { for (const e of list.getEntries()) if (!e.hadRecentInput) sum += e.value; done(sum); }).observe({type: 'layout-shift', buffered: true}); } catch {} setTimeout(() => done(sum), 300); })")
+        check(moved < .02, f'{way}: the silk comes back into its frame without moving the layout: {moved}')
         if page.locator('.sound-silk[data-silk=gl]').count():
             check(until(page, "!document.querySelector('.sound-silk canvas').style.cssText"), f'{way}: the silk hangs in its own place again')
             # A page out of the browser's cache is the same page: it follows every flight, not only the first
@@ -660,7 +679,7 @@ SPREAD = '''async src => {
 def circle(browser, errors, **device):
     """The page of Wisperpfister opens as a circle around the flying key and closes on the way back. Both pages stay opaque: at no moment is the window one dissolved grey."""
     lab, page = browser.new_page(viewport=device['viewport']), browser.new_page(locale='de-CH', **device)
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script(FLIGHT.replace('kiste-tool', 'wisper-key'))
     name, moves = f"{device['color_scheme']}, {device['viewport']['width']} px", "document.getAnimations().filter(a => a.effect.pseudoElement?.startsWith('::view-transition'))"
@@ -714,7 +733,7 @@ def transitions(browser):
     wanted = {pair: 'forward' for pair in ahead} | {pair[::-1]: 'back' for pair in ahead}
     wanted |= {way: 'twin' for pair in twins for way in (pair, pair[::-1])} | {pair: '' for pair in neither}
     page = browser.new_page(locale='de-CH', viewport={'width': 1280, 'height': 800})
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     opposite = {'forward': 'back', 'back': 'forward'}
@@ -780,7 +799,7 @@ def transitions(browser):
 
     # The old place is there at once. Links within the page still glide.
     page = browser.new_page(locale='de-CH', viewport={'width': 1280, 'height': 800})
-    page.set_default_timeout(8000)
+    page.set_default_timeout(8000 * PATIENCE)
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.add_init_script('window.at_ = []; const note = () => { at_.push(Math.round(scrollY)); if (at_.length < 300) requestAnimationFrame(note); }; requestAnimationFrame(note);')
     page.goto(base)
@@ -951,7 +970,7 @@ def policy(browser):
     context = browser.new_context(locale='de-CH', viewport={'width': 1280, 'height': 800}, accept_downloads=True)
     context.add_init_script(WATCH)
     page = context.new_page()
-    page.set_default_timeout(6000)
+    page.set_default_timeout(6000 * PATIENCE)
     errors, blocked = [], lambda: page.evaluate('blocked')
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(base)

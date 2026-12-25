@@ -129,7 +129,7 @@
   // Undo steps { model, after, undone, row }: checkpoint() before a change, done() after it.
   const steps = [];
   const subjectsNow = () => JSON.stringify(model.subjects);
-  function checkpoint(undone = 'Rückgängig gemacht.', row = 0) {
+  function checkpoint(undone = 'Rückgängig gemacht.', row) {
     steps.push({ model: clone(model), undone, row });
     if (steps.length > MAX_UNDO) steps.shift();
   }
@@ -172,7 +172,7 @@
         checkpoint('Note wiederhergestellt.', index); active().entries.splice(index, 1);
         if (!active().entries.length) active().entries.push(emptyRow());
         lastGrade = Math.min(index, active().entries.length - 1);
-        renderRows(); compute(); persist(); done('Note entfernt.');
+        glide(() => { renderRows(); compute(); persist(); done('Note entfernt.'); }, index);
         // Straight to "Rückgängig": the phone keyboard stays closed, and the notice stays while it has focus.
         $('undoAction').focus({ preventScroll: true });
       });
@@ -199,6 +199,23 @@
     renderRows(index + fits.length - 1); compute(); persist(); glint();
     done([`${plural(fits.length, 'Note', 'Noten')} eingefügt.`, extra && `${extra} weitere haben keinen Platz: höchstens ${MAX_ROWS} pro Fach.`,
       skipped && `${plural(skipped, 'Zeile', 'Zeilen')} ohne gültige Note ausgelassen.`, odd && `${plural(odd, 'Gewicht', 'Gewichte')} nicht erkannt.`].filter(Boolean).join(' '));
+  }
+  // A row or a notice that comes or goes makes its room in motion. Only margins move, so rows, button, the edge of the card and all below it keep one clock.
+  let gliding = [];
+  function glide(change, at = Infinity) {
+    if (reduced.matches || !list.animate) { change(); return; }
+    const button = $('addEntry'), limits = inputPanel.querySelector('.input-limits');
+    const room = () => [list.offsetHeight, limits.offsetTop - button.offsetTop], [rows, below] = room();
+    for (const run of gliding) run.cancel();
+    gliding = [];
+    change();
+    const [rowsNow, belowNow] = room(), more = rowsNow - rows, row = list.children[Math.min(at, list.children.length - (more > 0 ? 1 : 0))];
+    const run = (el, frames) => gliding.push(el.animate(frames, { duration: 320, easing: 'cubic-bezier(.22,.9,.26,1)' }));
+    const make = (el, side, from) => { const rest = parseFloat(getComputedStyle(el)[side]); run(el, { [side]: [`${rest + from}px`, `${rest}px`] }); };
+    if (more) make(more > 0 ? row : row ?? button, more > 0 ? 'marginBottom' : 'marginTop', -more);
+    if (more > 0) run(row, { opacity: [0, .3, 1] });
+    if (belowNow !== below) make(limits, 'marginTop', below - belowNow);
+    if (belowNow > below) run(toastBox, { opacity: [0, .3, 1] });
   }
   const syncSlider = () => setVar(slider, '--p', (Number(slider.value) - 1) / 5);
   function populate() {
@@ -415,15 +432,24 @@
   // Bars: width = weight, height = grade. The dashed one is the next grade.
   const ghost = make('i', 'is-ghost'), tab = make('span', 'chart-tab');
   ghost.append(tab, make('span', 'chart-grab'));
+  let drawn = [];
   const shape = (bar, grade, weight) => { setVar(bar, '--h', (grade - 1) / 5); bar.style.setProperty('--w', weight); };
   function renderChart(sim, need) {
     const data = tidy(active().entries).map(entry => [M.decimal(entry.grade), M.decimal(entry.weight)]).filter(([grade, weight]) => inRange(grade, 1, 6) && inRange(weight, .01, 100));
-    const real = data.length;
+    const real = data.length, before = drawn.length;
+    // One bar more or less comes or goes at its own place, and its neighbours make room or close up.
+    if (Math.abs(real - before) === 1) {
+      let at = 0;
+      while (at < Math.min(real, before) && String(data[at]) === String(drawn[at])) at++;
+      if (real > before) pool.splice(at, 0, make('i'));
+      else { const [bar] = pool.splice(at, 1); bar.className = 'is-gone'; setTimeout(() => bar.remove(), reduced.matches ? 0 : 300); }
+    }
+    drawn = data;
     while (pool.length < real) pool.push(make('i'));
     pool.forEach((bar, index) => {
       if (index >= real) { bar.remove(); return; }
       shape(bar, ...data[index]);
-      if (!bar.isConnected) bars.insertBefore(bar, ghost.parentElement && ghost);
+      if (!bar.isConnected) bars.insertBefore(bar, pool.slice(index + 1).find(next => next.isConnected) ?? (ghost.isConnected ? ghost : null));
     });
     if (sim && real) {
       shape(ghost, ...sim); tab.textContent = sim[0].toFixed(2).replace(/0$/, '');
@@ -479,9 +505,7 @@
   }
   $('addEntry').addEventListener('click', () => {
     if (active().entries.length >= MAX_ROWS) return;
-    active().entries.push(emptyRow()); renderRows(active().entries.length - 1); compute(); persist();
-    const row = list.lastElementChild;
-    if (!reduced.matches && row.animate) row.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'translateY(0)' }], { duration: 220, easing: 'ease-out' });
+    glide(() => { active().entries.push(emptyRow()); renderRows(active().entries.length - 1); compute(); persist(); });
   });
   // Leaving a field, or Enter in it, completes the value: 45 becomes 4.5, a blank weight 1, and "0" is judged.
   function settle(field) {
@@ -547,8 +571,10 @@
     // Own grades stay untouched: the example opens as its own subject.
     if (own) { model.subjects.push(siblingSubject('Beispiel')); model.active = model.subjects.length - 1; }
     active().entries = clone(EXAMPLE);
-    if (own) populate(); else { renderRows(); compute(); }
-    persist(); done(own ? 'Beispiel als neues Fach «Beispiel» geöffnet.' : 'Beispielnoten eingesetzt.'); glint();
+    glide(() => {
+      if (own) populate(); else { renderRows(); compute(); }
+      persist(); done(own ? 'Beispiel als neues Fach «Beispiel» geöffnet.' : 'Beispielnoten eingesetzt.'); glint();
+    });
   });
   $('resultExample').addEventListener('click', () => {
     $('loadExample').click();
@@ -566,9 +592,11 @@
     const step = steps.at(-1);
     if (!step) return;
     if (step.after !== subjectsNow() && !confirm('Inzwischen hast du weitere Eingaben geändert. Rückgängig setzt auch diese auf den vorherigen Stand zurück. Trotzdem rückgängig machen?')) return;
-    steps.pop(); model = step.model; removal = null; populate(); persist(); glint();
-    if (steps.length) toast(`${step.undone} Noch ${plural(steps.length, 'Schritt', 'Schritte')}.`, true, toastBox.classList.contains('is-far'));
-    else closeToast(event.detail === 0, step.row);
+    glide(() => {
+      steps.pop(); model = step.model; removal = null; populate(); persist(); glint();
+      if (steps.length) toast(`${step.undone} Noch ${plural(steps.length, 'Schritt', 'Schritte')}.`, true, toastBox.classList.contains('is-far'));
+      else closeToast(event.detail === 0, step.row ?? 0);
+    }, step.row);
   }
   $('undoAction').addEventListener('click', undo);
   $('undoLast').addEventListener('click', undo);
@@ -578,7 +606,7 @@
     if (event.target.closest?.('input:not([type=range], [type=checkbox], [type=radio]), dialog')) return;
     event.preventDefault(); undo(event);
   });
-  $('closeToast').addEventListener('click', event => closeToast(event.detail === 0));
+  $('closeToast').addEventListener('click', event => glide(() => closeToast(event.detail === 0)));
   toastBox.addEventListener('keydown', event => { if (event.key === 'Escape') { event.preventDefault(); closeToast(true); } });
   $('saveGrades').addEventListener('change', () => {
     persistent = $('saveGrades').checked;
@@ -762,8 +790,8 @@
   }
   // The head script's layout reservation has done its job; the live DOM decides from here.
   delete root.dataset.gradeFilled; root.style.removeProperty('--grade-rows');
-  if (!seen) setTimeout(() => new IntersectionObserver(([entry]) => {
-    seen = entry.isIntersecting;
+  if (!seen) setTimeout(() => new IntersectionObserver((entries) => {
+    seen = entries.at(-1).isIntersecting;
     if (seen) wake(); else { cancelAnimationFrame(frame); frame = 0; }
   }, { rootMargin: '-10% 0px' }).observe(scale), reduced.matches ? 0 : 320);
   // The other print is decoded before the page turns, so the circle never opens on an empty sky.
@@ -775,14 +803,27 @@
   // Compact bar while the number is off screen: behind the header, or still below the entries on phones.
   if ('IntersectionObserver' in window) {
     // One observer per direction, endless in the other, so a jump right past the number is noticed as well.
-    for (const [side, rootMargin] of [['above', '-76px 0px 99999px'], ['below', '99999px 0px 0px']]) new IntersectionObserver(([entry]) => {
-      passed[side] = !entry.isIntersecting; syncCompact();
+    for (const [side, rootMargin] of [['above', '-76px 0px 99999px'], ['below', '99999px 0px 0px']]) new IntersectionObserver((entries) => {
+      passed[side] = !entries.at(-1).isIntersecting; syncCompact();
     }, { rootMargin }).observe($('average'));
     // Everything above the top fifth of the screen counts, so a jump to the footer is seen as well.
-    new IntersectionObserver(([entry]) => {
-      passed.grades = entry.isIntersecting; syncCompact();
+    new IntersectionObserver((entries) => {
+      passed.grades = entries.at(-1).isIntersecting; syncCompact();
     }, { rootMargin: '99999px 0px -80%' }).observe(q('.points-panel'));
   }
+  // With many grades the title of the card, which says the average, leaves above the open keyboard. It comes along to the upper edge of what
+  // can be seen, but only once the scrolling rests: what a script moves lags behind a finger.
+  const title = $('entries-title').parentElement, view = window.visualViewport;
+  let pan = 0, rest;
+  const follow = () => {
+    const field = document.activeElement, seenAt = (edge) => edge + scrollY - view.pageTop;
+    const top = seenAt(title.getBoundingClientRect().top) - pan, lid = Math.max(0, seenAt(header.getBoundingClientRect().bottom));
+    const typing = view.height < innerHeight - 150 && view.scale === 1 && field.matches('.input-panel.has-average .grade-entries input');
+    pan = typing && top < lid && seenAt(field.getBoundingClientRect().top) > lid + title.offsetHeight ? lid - top : 0;
+    title.style.translate = pan ? `0 ${pan}px` : ''; title.classList.toggle('afloat', pan > 0); title.classList.remove('adrift');
+  };
+  const drift = () => { if (pan) title.classList.add('adrift'); clearTimeout(rest); rest = setTimeout(follow, 140); };
+  if (view) { for (const type of ['scroll', 'resize']) view.addEventListener(type, drift); for (const type of ['focusin', 'focusout']) list.addEventListener(type, drift); }
   // Sticky result while it fits; the input-panel class is a legacy hook.
   const fitPanel = () => {
     inputPanel.classList.toggle('fits-viewport', inputPanel.offsetHeight + 32 <= innerHeight);

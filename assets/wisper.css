@@ -28,6 +28,11 @@
   position: relative; isolation: isolate; padding-bottom: 28px;
   background: radial-gradient(90% 60% at 24% 56%, #4a1a5a66, transparent 70%), linear-gradient(var(--bg), #1f1030 34%, #170d24 70%, var(--deep));
 }
+/* The header goes along with the ground (core.css, vista.js): the paper of the site above the name, then the stage, then the depth. */
+.wisper-page .tool-main { --room-wall: var(--deep); --room-ink: var(--ink); --room-mark: var(--grade-text); }
+.wisper-page .tool-intro { --room-ink: initial; }
+.wisper-demo { --room-wall: #1a0f2a; }
+:root[data-theme=light] .wisper-demo { --room-wall: #fbede5; }
 :root[data-theme=light] .wisper-stage { background: radial-gradient(70% 55% at 24% 56%, #ffd0e24d, transparent 70%), linear-gradient(var(--bg), #fdf1ec 40%, var(--deep)); }
 
 .wisper-page .tool-intro { position: relative; z-index: 3; display: block; padding-block: 12px 0; }
@@ -289,6 +294,7 @@ svg.specimen { width: 100%; height: auto; stroke-width: 1; }
 .wisper-soon { position: relative; z-index: 1; isolation: isolate; display: grid; margin-top: clamp(48px, 7vw, 112px); touch-action: pan-y pinch-zoom; }
 .wisper-soon > .wrap { display: grid; align-content: end; justify-items: start; gap: 14px; padding-block: 78vw calc(var(--hem) + 12px); }
 .wisper-soon h2 { font-size: clamp(44px, 14.6vw, 128px); line-height: .92; letter-spacing: -.058em; text-wrap: balance; }
+.wisper-soon .eyebrow { color: var(--ink); text-shadow: 0 0 4px var(--bg), 0 0 10px var(--bg), 0 0 18px var(--bg); } /* the cloth behind it has the colour of the other labels */
 .wisper-soon p:not(.eyebrow) { max-width: 30em; font-size: clamp(16px, 2.3vw, 18px); line-height: 1.5; color: var(--muted); }
 .wisper-veil { position: absolute; inset: 0; pointer-events: none; --print: url(seide-nacht.webp?v=flug-2); }
 :root[data-theme=light] .wisper-veil { --print: url(seide-tag.webp?v=flug-2); }
@@ -332,3 +338,6 @@ html:is(.vt-arrival, .vt-arrived) .wisper-stage :is(h1, .eyebrow, .tool-lead, .w
   .wisper-steps li::before { visibility: hidden; }
   .keycap i { border: 2px solid ButtonText; }
 }
+
+/* On paper the pens and markers are missing with the backgrounds, but their gaps in the letters would stay. */
+@media print { :is(.wisper-raw, .specimen) :is(del, u)::after { display: none; } :is(.wisper-raw, .specimen) del { text-decoration: line-through; } .specimen u { text-decoration: underline; } }

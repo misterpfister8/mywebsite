@@ -6,9 +6,12 @@ origin-backed localStorage. Requires a running static HTTP server.
 import argparse
 import json
 import math
+import os
 import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 ROOT = Path(__file__).resolve().parents[1]
 # Hero engine state contract (spec §5.5.1): tests wait for a settled state before judging frames or pixels.
@@ -53,12 +56,12 @@ BROKEN_REFS = '''() => [...document.querySelectorAll('[aria-labelledby], [aria-d
   .filter(id => !document.getElementById(id))'''
 # Cache versions differ per file: only a changed asset gets a new one.
 ASSET_VERSIONS = {
+    **dict.fromkeys(('kiste-gl.js', 'tool-storage.js', 'weather.js', 'workbench.js'), 'flug-8'),
     **dict.fromkeys(('alps.js', 'baseline.css', 'baseline.js', 'conversion.css', 'conversion.js', 'core.css',
                      'finder.js', 'flight.js', 'grades.css', 'grades.js', 'hero-demo.css', 'hero-demo.js',
-                     'hero-gl.js', 'home.css', 'kiste-gl.js', 'kiste.css', 'kiste.js', 'lost.js', 'motion.js',
-                     'panorama.js', 'silk.js', 'sleep.css', 'sleep.js', 'tickets.js', 'tool-math.js',
-                     'tool-storage.js', 'vista.js', 'weather.js', 'wisper.css', 'wisper.js', 'workbench.js'), 'flug-8'),
-    **dict.fromkeys(('tables.js', 'theme.js', 'transitions.js'), 'flug-9'),
+                     'hero-gl.js', 'home.css', 'kiste.css', 'kiste.js', 'lost.js', 'motion.js', 'panorama.js',
+                     'silk.js', 'sleep.css', 'sleep.js', 'tables.js', 'theme.js', 'tickets.js', 'tool-math.js',
+                     'transitions.js', 'vista.js', 'wisper.css', 'wisper.js'), 'flug-10'),
 }
 
 
@@ -267,7 +270,7 @@ class Review:
     def open(self, route='', blocked=False, init=None, media=None, viewport=None):
         if self.page:
             self.page.close()
-        self.page = self.context.new_page(); self.page.set_default_timeout(5000)
+        self.page = self.context.new_page(); self.page.set_default_timeout(5000 * PATIENCE)
         if viewport:
             self.page.set_viewport_size(viewport)
         if init:
@@ -479,6 +482,10 @@ def run(review):
     static_fallbacks(r)
     hero_load(r)
     home_layout(r)
+    about_landing(r)
+    turning(r)
+    titles(r)
+    wide_letters(r)
     card_numbers(r)
     wisper_page(r)
     reveals(r)
@@ -610,7 +617,7 @@ def workflow(r):
     r.check(p.locator('#compactResult').is_hidden(), 'Wide screens need no compact result bar')
     # Short laptop screens: a smaller gauge keeps the instrument sticky and whole while the inputs scroll.
     for w, h in [(1366, 657), (1024, 640), (1280, 560)]:
-        p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
+        p.set_viewport_size({'width': w, 'height': h}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
         natural = p.locator('.result-panel').evaluate('el => el.getBoundingClientRect().top + scrollY'); bar = p.locator('.site-header').bounding_box()['height']
         p.evaluate(f'scrollTo(0, {natural - bar + 160})'); r.frames()
         box = p.locator('.result-panel').bounding_box()
@@ -762,7 +769,8 @@ def extended(r):
     r.check(p.locator('#sleepClock').is_visible(), 'Native navigation between tools')
     p.locator('.brand').click(); p.wait_for_url(args.base_url.rstrip('/')+'/')
     r.check(p.locator('[data-workbench]').get_attribute('data-selection') == 'sleep' and waits(p, "document.querySelector('.hero-visual').dataset.glassForm === 'sleep'"), 'Returning from the sleep tool preselects sleep')
-    p.locator('.card-sleep').click(); p.wait_for_url('**/sleepcalculator/')
+    waits(p, "!document.documentElement.classList.contains('vt-arrival')", 15000)
+    p.locator('.card-sleep').click(timeout=15000 * PATIENCE); p.wait_for_url('**/sleepcalculator/')
     p.go_back(); p.wait_for_url(args.base_url.rstrip('/')+'/')
     r.check(p.locator('.card-sleep').is_visible(), 'Project card navigation and back')
 
@@ -897,7 +905,7 @@ def instruments(r):
     # and the two subject icon buttons stay on one row.
     sizes = {}
     for w, h in [(1440, 900), (1151, 900), (1150, 900), (901, 900), (768, 1024), (402, 874), (360, 800)]:
-        p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
+        p.set_viewport_size({'width': w, 'height': h}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
         sizes[w] = p.evaluate("() => ({slider: Math.round(document.querySelector('#scenarioSlider').getBoundingClientRect().width / document.querySelector('.next-panel').clientWidth * 100), next: Math.round(document.querySelector('.next-panel').getBoundingClientRect().top), name: Math.round(document.querySelector('.grade-name').getBoundingClientRect().width), bar: [...new Set([...document.querySelectorAll('#addSubject, #openSubjectSettings')].map(el => Math.round(el.getBoundingClientRect().top)))].length})")
     p.set_viewport_size({'width': 1440, 'height': 1000}); r.frames()
     r.check(all(sizes[w]['slider'] >= 60 for w in (1440, 1151, 768)), f'The simulation slider gets the panel width, in per cent of the card: {[(w, v["slider"]) for w, v in sizes.items()]}')
@@ -1127,7 +1135,7 @@ def dial(r):
     p.locator('.sleep-tuning').scroll_into_view_if_needed(); p.evaluate('scrollBy(0, 400)')
     r.check(waits(p, "!document.querySelector('#sleepCompact').hidden") and compact.is_visible(), 'At 768px the compact bar appears after scrolling past the dial')
     # Wide screens (spec §7.2): the night panel stays under the header while the tuning scrolls; no compact bar.
-    p.set_viewport_size({'width': 1440, 'height': 1000}); p.evaluate('scrollTo(0, 0)'); r.frames()
+    p.set_viewport_size({'width': 1440, 'height': 1000}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
     visual = p.locator('.sleep-visual')
     natural = visual.evaluate('el => el.getBoundingClientRect().top + scrollY'); header = p.locator('.site-header').bounding_box()['height']
     p.evaluate(f'scrollTo(0, {natural - header + 64})'); r.frames()
@@ -1136,15 +1144,15 @@ def dial(r):
     r.check(p.locator('#sleepCompact').is_hidden(), 'Wide screens need no sleep compact bar')
     # Short desktops: sticky while the panel fits (measured), otherwise the compact bar takes over.
     for w, h in [(1366, 657), (1024, 600), (1280, 560)]:
-        p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
+        p.set_viewport_size({'width': w, 'height': h}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
         natural = visual.evaluate('el => el.getBoundingClientRect().top + scrollY'); bar = p.locator('.site-header').bounding_box()['height']
         p.evaluate(f'scrollTo(0, {natural - bar + 64})'); r.frames()
         box = visual.bounding_box()
         r.check(visual.evaluate('el => getComputedStyle(el).position') == 'sticky' and bar <= box['y'] <= bar + 24 and box['y'] + box['height'] <= h and p.locator('#sleepCompact').is_hidden(), f'The night panel stays sticky and whole at {w}x{h}: {box["y"]:.0f}..{box["y"] + box["height"]:.0f}')
-    p.set_viewport_size({'width': 1280, 'height': 540}); p.evaluate('scrollTo(0, 0)'); r.frames()
+    p.set_viewport_size({'width': 1280, 'height': 540}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
     p.locator('.sleep-tuning').scroll_into_view_if_needed(); p.evaluate('scrollBy(0, 300)')
     r.check(visual.evaluate('el => getComputedStyle(el).position') != 'sticky' and waits(p, "!document.querySelector('#sleepCompact').hidden") and compact.is_visible(), 'At 1280x540 the panel no longer fits: the compact bar appears instead of a sticky panel')
-    p.set_viewport_size({'width': 1440, 'height': 1000}); p.evaluate('scrollTo(0, 0)')
+    p.set_viewport_size({'width': 1440, 'height': 1000}); r.frames(); p.evaluate('scrollTo(0, 0)')
 
 
 def hero_load(r):
@@ -1166,7 +1174,7 @@ def home_layout(r):
     p = r.open(); r.settle()
     box = "s => { const b = document.querySelector(s).getBoundingClientRect(); return {left: b.left, top: b.top, right: b.right, bottom: b.bottom}; }"
     for w, h in [(1280, 720), (1366, 768), (1440, 790), (1536, 730), (1100, 700), (1024, 600), (1366, 657), (901, 1000), (1000, 1000), (1100, 1000), (1200, 1000), (1440, 1000)]:
-        p.set_viewport_size({'width': w, 'height': h}); p.evaluate('scrollTo(0, 0)'); r.frames()
+        p.set_viewport_size({'width': w, 'height': h}); r.frames(); p.evaluate('scrollTo(0, 0)'); r.frames()
         r.check(p.evaluate(box, '.hero-actions')['bottom'] <= h, f'Both tool links above the fold at {w}x{h}')
         # Below the header stand heading, number, bar and caption, every word of them free
         p.evaluate("() => { const lab = document.querySelector('.lab').getBoundingClientRect(); scrollBy({top: lab.top - document.querySelector('.site-header').offsetHeight, behavior: 'instant'}); }"); r.frames()
@@ -1180,6 +1188,66 @@ def home_layout(r):
             badge, demo = p.evaluate(box, '[data-conversion-format]'), p.evaluate(box, '.story-demo')
             r.check(demo['left'] <= badge['left'] and badge['right'] <= demo['right'], f'The {fmt} badge stays inside the demo card at {w}px: {badge["left"]:.0f}..{badge["right"]:.0f} in {demo["left"]:.0f}..{demo["right"]:.0f}')
     p.set_viewport_size({'width': 1440, 'height': 1000})
+
+
+def about_landing(r):
+    """The jump to «Über mich» leaves its first line readable: below the header and its fade."""
+    for route, name in (('', '#hintergrund'), ('en/', '#about')):
+        p = r.open(route)
+        for w, h in ((1280, 720), (1440, 900), (1920, 1080), (393, 852)):
+            p.set_viewport_size({'width': w, 'height': h}); r.frames()  # the page first brings back what was in view
+            p.evaluate("name => document.querySelector(name).scrollIntoView({behavior: 'instant'})", name); r.frames()
+            top, header = p.evaluate("['.about-section .eyebrow', '.site-header'].map(s => document.querySelector(s).getBoundingClientRect()).map((b, i) => i ? b.bottom : b.top)")
+            r.check(top >= header + (56 if w > 1100 else 4), f'The first line of {name} is clear of the header at {w}x{h}: {top:.0f} below {header:.0f}')
+
+
+def turning(r):
+    """Whoever turns the phone or narrows the window keeps what they were looking at, and finds it again when they turn back."""
+    eye = """() => { const el = document.elementFromPoint(innerWidth / 2, innerHeight * .45).closest('.landing-hero, .hero, .tools-section, .lab, .project-story, .app-teaser, .app-slab, .baseline, .about-section, .site-footer, main > *');
+      return el.matches('.about-section, .site-footer') ? 'end' : el.classList[0]; }"""  # on a wide window the greeting stands in the sky of the footer
+    def found(p, place):  # a busy browser reports the new width late, and until then the page stands anywhere
+        return place if waits(p, f'({eye})() === {json.dumps(place)}', 3000) else p.evaluate(eye)
+    for upright, across in (((393, 852), (852, 393)), ((820, 1180), (1180, 820)), ((1440, 900), (1000, 800))):
+        p = r.open(''); size = lambda s: (p.set_viewport_size({'width': s[0], 'height': s[1]}), p.wait_for_timeout(280))
+        size(upright); end = p.evaluate('document.documentElement.scrollHeight - innerHeight')
+        for part in (.2, .4, .55, .65, .8, .95):
+            p.evaluate("y => scrollTo({top: y, behavior: 'instant'})", end * part); p.wait_for_timeout(280)
+            before = p.evaluate(eye); size(across); turned = found(p, before); size(upright); back = found(p, before)
+            r.check(before == turned == back, f'Turning {upright[0]}x{upright[1]} at {part:.0%} keeps the place: {before}, {turned}, {back}')
+        # The page still coasts when the phone turns: what counts is where it is, not where the scroll began.
+        size(upright); p.evaluate("y => new Promise(done => { scrollTo({top: y, behavior: 'instant'}); setTimeout(done, 600); })", end * .2)
+        p.evaluate("y => scrollTo({top: y, behavior: 'instant'})", end * .65); r.frames()
+        before = p.evaluate(eye); size(across); turned = found(p, before)
+        r.check(before == turned, f'Turning {upright[0]}x{upright[1]} in the middle of a scroll keeps the place: {before}, {turned}')
+
+
+def titles(r):
+    """The large title of a calculator or a policy stands on one line and never lies on the badge beside it."""
+    for route in ('sechserrechner/', 'sleepcalculator/', 'wisperpfister/datenschutz/', 'spielchischte/datenschutz/'):
+        p = r.open(route)
+        for w in (320, 360, 390, 430, 681, 740, 1024, 1440):
+            p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(120)
+            lines, free = p.evaluate("""() => { const h = document.querySelector('h1'), words = document.createRange(); words.selectNodeContents(h);
+                const t = words.getBoundingClientRect(), base = h.getBoundingClientRect().bottom - parseFloat(getComputedStyle(h).fontSize) * .7; // small letters begin here
+                return [Math.round(h.clientHeight / parseFloat(getComputedStyle(h).lineHeight)), [...document.querySelectorAll('.opening > :is(.local-badge, .app-icon)')].every(e => { const b = e.getBoundingClientRect(); return !b.width || b.left >= t.right || b.bottom <= base; })]; }""")
+            r.check(lines == 1 and free, f'The title of {route} stands on one line and clear of the badge at {w}px: {lines} {free}')
+    for route in ('', 'en/'):  # the greeting at the end of the home page
+        p = r.open(route)
+        for w in (320, 393, 680, 901, 1024, 1440, 2560):
+            p.set_viewport_size({'width': w, 'height': 800}); p.wait_for_timeout(160)
+            tops = p.evaluate("() => new Set([...document.querySelectorAll('#about-title .w')].flatMap(e => { const t = document.createRange(); t.selectNodeContents(e); return [...t.getClientRects()].map(q => Math.round(q.top)); })).size")
+            r.check(tops == 1, f'The greeting of {route or "home"} stands on one line at {w}px: {tops}')
+
+
+def wide_letters(r):
+    """Readers who set wider lines, letters and words (WCAG 1.4.12) keep every heading whole."""
+    for route in ('', 'en/', 'sechserrechner/', 'sleepcalculator/', 'wisperpfister/', 'spielchischte/', 'spielchischte/datenschutz/'):
+        p = r.open(route)
+        p.add_style_tag(content='*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}p{margin-bottom:2em!important}')
+        for w, h in ((393, 852), (768, 1024), (1440, 900)):
+            p.set_viewport_size({'width': w, 'height': h}); p.wait_for_timeout(200)  # sizes in vw lag a little: with reduced motion everything has a very short transition
+            cut = p.evaluate("""() => [...document.querySelectorAll('main :is(h1, h2, h3):not(.sr-only)')].filter(e => e.checkVisibility() && !e.closest('.hero, dialog')).flatMap(e => { const words = document.createRange(); words.selectNodeContents(e); const b = words.getBoundingClientRect(); return b.right > innerWidth + 1 || b.left < -1 ? [`${e.textContent.trim()} ${Math.round(b.left)}..${Math.round(b.right)}`] : []; })""")
+            r.check(not cut, f'Wide letters fit on {route or "home"} at {w}px {cut}')
 
 
 def card_numbers(r):
@@ -1221,11 +1289,12 @@ def wisper_page(r):
     mails = p.locator('a[href^="mailto:"]')
     r.check(mails.count() == 1 and mails.first.get_attribute('href').startswith('mailto:wisperpfister@misterpfister.net'), 'The page names the support address, once')
     r.check(p.locator('.main-nav a[href="./datenschutz/"]').count() == 1, 'The navigation leads to the privacy policy')
-    # Reduced motion (the review default): playing jumps straight to the result.
+    # Reduced motion (the review default): the same steps as hard cuts, first all that was said, then the result.
     play = p.locator('[data-wisper-play]')
     r.check(play.is_visible(), 'With JavaScript the sample can be played')
     play.click(); r.frames()
-    r.check(demo.get_attribute('data-phase') == 'done' and r.text('[data-wisper-status]') == 'Im Feld: Der Termin ist am Mittwoch.', 'Reduced motion settles the sample at once')
+    r.check(demo.get_attribute('data-phase') == 'listen' and p.locator('.wisper-raw [data-word]:not([data-on])').count() == 0, 'Reduced motion shows the whole spoken line at once')
+    r.check(waits(p, "document.querySelector('[data-wisper-demo]').dataset.phase === 'done'", 3000) and r.text('[data-wisper-status]') == 'Im Feld: Der Termin ist am Mittwoch.', 'Reduced motion ends on the result')
     set_motion(p, 'no-preference')
     p.locator('.wisper-switch label').nth(1).click()
     r.check(p.locator('[data-step=clean] [data-only=iphone]').is_visible() and p.locator('[data-step=clean] [data-only=mac]').is_hidden(), 'The platform switch shows the iPhone steps')

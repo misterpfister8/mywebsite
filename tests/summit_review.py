@@ -1,7 +1,10 @@
 """Local panorama, navigation and focus timer regression checks."""
 import argparse
+import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://127.0.0.1:8000/')
@@ -14,7 +17,7 @@ with sync_playwright() as pw:
     browser = pw.chromium.launch()
     for lang, theme in [('', 'light'), ('en/', 'dark')]:
         page = browser.new_page(reduced_motion='reduce', color_scheme=theme)
-        page.set_default_timeout(5000)
+        page.set_default_timeout(5000 * PATIENCE)
         errors, requests = [], []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('request', lambda req: requests.append(req.url))
@@ -116,7 +119,7 @@ with sync_playwright() as pw:
         page.close()
     # Chromium touch input also exercises transitions without reduced motion.
     page = browser.new_page(is_mobile=True, has_touch=True, viewport={'width': 390, 'height': 844})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(5000 * PATIENCE)
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.route('**/*', lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())

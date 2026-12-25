@@ -12,6 +12,7 @@
   const status = root.querySelector('[data-kiste-status]'), shuffleButton = root.querySelector('[data-kiste-shuffle]');
   const tiles = [...well.querySelectorAll('[data-tile]')]; // in the order of their numbers
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const { stir = () => {}, engine = (start) => () => start(() => {}) } = globalThis.Motion || {}; // the board also stands without motion.js
   const column = (i) => i % n, row = (i) => Math.floor(i / n);
   const clamp = (v, low, high) => Math.min(high, Math.max(low, v));
   const smooth = (t) => t * t * (3 - 2 * t);
@@ -316,7 +317,7 @@
       busy ||= moves;
     }
     if (onScreen || (borrowed && !busy)) paint(); // last, because the cards are painted on the same canvas
-    if (busy) Motion.stir();
+    if (busy) stir();
     ticking = busy ? requestAnimationFrame(tick) : 0;
     if (lit) adapt(late);
   }
@@ -500,6 +501,7 @@
       },
       paint() {
         const glint = [-.1 + x.at * .35, -.42 + y.at * .3], { width, height } = picture;
+        if (!width || !height) return; // hidden, on paper for example
         draw({ ...pictured(card, own), size: [width, height], light: lamp.at, glint, key: [glint[0] - .65, glint[1] - .63, 1.1] });
         pen.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
       },
@@ -559,6 +561,13 @@
     disc.ink = ink();
   }
 
+  // Safari on the iPhone keeps the old ground of the page when only the body has a new colour. It paints it again after a change of
+  // the root, here one that nobody sees.
+  function ground() {
+    page.style.backgroundColor = '#000';
+    if (page.offsetWidth) page.style.backgroundColor = '';
+  }
+
   function setLook(next, x, y) {
     if (next === worn) return;
     const from = worn, moving = !calm.matches && !document.hidden, at = handle.getBoundingClientRect().left, develop = moving && document.startViewTransition && lit && onScreen ? still() : null;
@@ -586,7 +595,7 @@
       wake();
     };
     opening?.skipTransition();
-    if (!moving || !document.startViewTransition) { change(); if (moving) turn((far) => far / 1800); return; }
+    if (!moving || !document.startViewTransition) { change(); ground(); if (moving) turn((far) => far / 1800); return; }
     const reach = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
     for (const [name, value] of [['x', `${x}px`], ['y', `${y}px`], ['r', `${reach}px`], ['t', `${SPREAD}s`]]) page.style.setProperty(`--vt-${name}`, value);
     page.classList.add('look-vt');
@@ -604,6 +613,7 @@
       if (opening !== vt) return;
       opening = null;
       page.classList.remove('look-vt');
+      ground();
       for (const s of stones) if (!s.turn) s.look = '';
       wake();
     });
@@ -668,7 +678,7 @@
       fit();
       show();
       wake();
-      Motion.stir();
+      stir();
       done();
     });
     if (draw) setTimeout(show, 1200); else { show(); done(); }
@@ -694,5 +704,5 @@
   document.addEventListener('visibilitychange', () => { if (document.hidden) sleep(); else wake(); });
   document.addEventListener('themechange', () => { tint(); paint(); });
   // After the other scripts: compiling must not hold them up. The tables further down wait until the board has landed.
-  document.addEventListener('DOMContentLoaded', () => Motion.engine(light)(), { once: true });
+  document.addEventListener('DOMContentLoaded', () => engine(light, stage)(), { once: true });
 })();

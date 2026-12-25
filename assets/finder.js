@@ -38,34 +38,34 @@ document.head.append(Object.assign(document.createElement('meta'), {
   // Path, icon, colour, name, note and further words. The word that matches replaces the note.
   const german = 'In German';
   const policy = 'Privacy policy, Datenschutzerklärung';
-  const app = 'App, Apps, iPhone, iPad, Support, Kontakt, Contact, E-Mail, Mail';
+  const app = 'App, Apps, App Store, iPhone, iPad, Support, Kontakt, Contact, E-Mail, Email, Mail';
   const game = 'Browserspiel, Browser game, Spiel, Game, Sport, Match, Online';
   const index = [
     [t('Werkzeuge', 'Tools'), [
       ['sechserrechner/', 'gauge', 'grade', t('Notenrechner', 'Grade calculator'), t('Schnitt und Zielnote', german),
-        'Notenrechner, Noten, Schnitt, Notenschnitt, Durchschnitt, Zielnote, Simulation, Was-wäre-wenn, Fächer, Schule, Schweiz, Grade calculator, Grades, Average, Target grade, What-if, Marks, School, Swiss'],
+        'Notenrechner, Noten berechnen, Schnitt, Notenschnitt, Durchschnitt, Zielnote, Simulation, Was-wäre-wenn, Fächer, Schule, Schweiz, Grade calculator, Calculate grades, Average, Target grade, What-if, Marks, School, Swiss'],
       ['sechserrechner/#points-title', 'line', 'grade', t('Punkte in Noten umrechnen', 'Points to grades'), t('Prüfungspunkte', german),
         'Punkte, Prüfung, Notenskala, Wunschnote, Points, Score, Exam, Test'],
       ['sleepcalculator/', 'dial', 'sleep', t('Schlafrechner', 'Sleep calculator'), t('Bett- und Aufstehzeit', german),
-        'Schlafrechner, Schlaf, Bettzeit, Schlafenszeit, Aufstehen, Aufstehzeit, Einschlafen, Wecker, Sleep calculator, Bedtime, Wake up, Alarm'],
+        'Schlafrechner, Schlaf planen, Bettzeit, Schlafenszeit, Aufstehen, Aufstehzeit, Einschlafen, Wecker, Sleep calculator, Plan your sleep, Bedtime, Wake up, Alarm'],
       [home + '#focus', 'timer', '', t('Fokusmodus', 'Focus mode'), 'Timer', 'Fokus, Focus, Lernen, Study, Pomodoro'],
       [home + '#format-demo', 'cube', 'data', 'SpasstoCSV', t('Passwörter umziehen', 'Move your passwords'),
         'Passwort, Passwortmanager, Password manager, Samsung Pass, Bitwarden, Proton, Chrome, Export, CSV, JSON, Python'],
     ]],
     ['Apps', [
-      [home + 'wisperpfister/', 'wave', 'wisper', 'Wisperpfister', t('Diktier-App, demnächst', 'Dictation app, coming soon'),
-        app + ', Mac, Diktat, Spracherkennung, Sprache, Text, Mikrofon, Tastatur, Dictation, Speech, Voice, Microphone, Keyboard, Typing'],
+      [home + 'wisperpfister/', 'wave', 'wisper', 'Wisperpfister', t('Diktier-App, demnächst', 'Dictation, coming soon'),
+        app + ', Mac, Diktat, Diktieren, Spracherkennung, Sprache, Text, Mikrofon, Tastatur, Flüstern, Whispering, Dictation, Dictate, Transcribe, Speech, Voice, Microphone, Keyboard, Typing'],
       [home + 'spielchischte/', 'board', 'kiste', 'Spielchischte', t('21 Spiele, demnächst', '21 games, coming soon'),
         app + ', Spiele, Games, Brettspiele, Board games, Schach, Chess, Mühle, Nine men’s morris, Vier in einer Reihe, Four in a row, Tic-Tac-Toe, '
         + 'Schiffe versenken, Battleship, Würfel, Dice, Zehntausend, Ten thousand, Eile mit Weile, Ludo, Meiern, Mia, Billard, Pool, Minigolf, Mini golf, '
         + 'Darts, Air-Hockey, Curling, Schnippbrett, Shuffleboard, Carrom, Kopfsport, Brain training, 15-Puzzle, Solitär, Peg solitaire, Stirnzettel, '
         + 'Hochstapler, Pfisterkiste'],
-      [baseline, 'racket', 'game', 'Baseline · Tennis', t('Browserspiel', 'Browser game, in German'), game + ', Turnier, Tournament'],
-      [baseline + '#tischtennis', 'bat', 'game', t('Baseline · Tischtennis', 'Baseline · Table tennis'), t('Browserspiel', 'Browser game, in German'),
+      [baseline, 'racket', 'game', 'Baseline · Tennis', t('Browserspiel', 'Game in German'), game + ', Turnier, Tournament'],
+      [baseline + '#tischtennis', 'bat', 'game', t('Baseline · Tischtennis', 'Baseline · Table tennis'), t('Browserspiel', 'Game in German'),
         game + ', Tischtennis, Table tennis, Ping-Pong, Pingpong'],
     ]],
     [t('Seiten', 'Pages'), [
-      [home, 'peak', '', t('Startseite', 'Home'), t('Alle Werkzeuge und Projekte', 'All tools and projects'), 'misterpfister, Werkplatz, Workshop, Home'],
+      [home, 'peak', '', t('Startseite', 'Home'), t('Werkzeuge und Projekte', 'Tools and projects'), 'misterpfister, Werkplatz, Workshop, Home'],
       [home + '#labor', 'sliders', 'data', t('Interaktives Labor', 'Interactive lab'), t('Was wäre, wenn?', 'What if?'), 'Labor, Lab, Glas, Glass, WebGL, 3D, Demo'],
       [home + t('#hintergrund', '#about'), 'person', '', t('Über mich', 'About me'), 'Kilian Pfister', 'System Engineering, Automatisierung, Automation, About'],
       [home + 'wisperpfister/' + t('datenschutz/', 'privacy/'), 'lock', '', t('Datenschutz · Wisperpfister', 'Privacy · Wisperpfister'), '', policy],
@@ -106,7 +106,7 @@ document.head.append(Object.assign(document.createElement('meta'), {
   toggle.before(trigger);
 
   const dialog = make('dialog', 'finder'), bar = make('i', 'bar');
-  let input, list, sheet, status, tips, groups, rows = [], at = 0, spoken, pressed;
+  let input, list, sheet, status, tips, groups, rows = [], at = 0, spoken, pressed, stood = 0;
 
   function build() {
     dialog.setAttribute('aria-label', title);
@@ -222,6 +222,7 @@ document.head.append(Object.assign(document.createElement('meta'), {
 
   // Phones shrink only the visual viewport when the keyboard comes up.
   function fit() {
+    if (visualViewport.height < 90) return; // for a moment Safari reports less than nothing
     dialog.style.setProperty('--top', `${visualViewport.offsetTop}px`);
     dialog.style.setProperty('--room', `${visualViewport.height}px`);
     if (rows.length) list.style.height = `${sheet.offsetHeight}px`;
@@ -234,18 +235,30 @@ document.head.append(Object.assign(document.createElement('meta'), {
     }
     html.style.setProperty('--bar', `${innerWidth - html.clientWidth}px`); // the page behind stays put while its scrollbar is gone
     input.value = '';
+    stood = scrollY;
+    // The keyboard of an iPhone measures the field the moment that has the focus: it shall find it in its place, not on the way there.
+    const phone = typeof navigator.standalone === 'boolean';
+    if (phone) dialog.style.transition = 'none';
     dialog.showModal();
     // The ticket comes out of the button and goes back into it
     const from = trigger.getBoundingClientRect();
     dialog.style.setProperty('--from', `${from.x + from.width / 2 - dialog.offsetLeft}px ${from.y + from.height / 2 - dialog.offsetTop}px`);
     search();
     input.focus();
-    // The clock of an iPhone stands on the dimmed header (theme.js, .bar), once the ticket lies still: until then a layer inside it has no fixed place.
-    if (typeof navigator.standalone !== 'boolean') return;
-    const header = getComputedStyle(document.querySelector('.site-header')).backgroundColor;
-    bar.style.background = `color-mix(in srgb, #04101c 58%, ${/rgba|\//.test(header) ? 'var(--bg)' : header})`;
+    if (!phone) return;
+    dialog.offsetWidth;
+    dialog.style.transition = '';
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dialog.animate({ opacity: [0, 1] }, 100);
+      dialog.animate({ transform: ['scale(.12) rotate(5deg)', 'none'] }, { duration: 260, easing: 'cubic-bezier(.16,1,.3,1)' });
+    }
+    // The clock stands on the dimmed header (theme.js, .bar), once the ticket lies still: until then a layer inside it has no fixed place.
+    const header = document.querySelector('.site-header'), ground = header.matches('.in-room') ? header.style.getPropertyValue('--room-wall') : getComputedStyle(header).backgroundColor;
+    bar.style.background = `color-mix(in srgb, #04101c 58%, ${/rgba|\//.test(ground) ? 'var(--bg)' : ground})`;
     Promise.allSettled(dialog.getAnimations().map((motion) => motion.finished)).then(() => { if (dialog.open) dialog.append(bar); });
   }
+  // An iPhone pushes the page behind along while its keyboard comes up. The search never moves, so the page need not either.
+  addEventListener('scroll', () => { if (dialog.open && scrollY !== stood) scrollTo({ top: stood, behavior: 'instant' }); }, { passive: true });
   trigger.addEventListener('click', () => {
     trigger.focus(); // Safari leaves a clicked button without focus, so nothing would get it back
     open();

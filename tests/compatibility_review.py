@@ -1,10 +1,14 @@
 """Run the public routes and core workflows in one desktop and one touch profile."""
 import argparse
+import os
+import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlsplit
 
 from playwright.sync_api import expect, sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--base-url', default='http://127.0.0.1:8000/')
@@ -50,6 +54,18 @@ def check_routes(page, routes, mobile):
               return issues;
             }""")
             assert not issues, (path, width, issues)
+
+
+def check_late_styles(page, routes):
+    """The scripts measure the page. So they wait for its stylesheets, also in Safari, which does not do that for deferred scripts."""
+    def late(route):
+        time.sleep(.3)
+        route.continue_()
+    page.route('**/assets/core.css*', late)
+    page.add_init_script("addEventListener('DOMContentLoaded', () => { window.dressed = getComputedStyle(document.body).marginTop === '0px'; })")
+    for url in routes + [origin + '/404.html']:
+        page.goto(base + urlsplit(url).path[1:])
+        assert page.evaluate('window.dressed'), (url, 'the scripts ran before the stylesheets')
 
 
 def check_actions(page, mobile):
@@ -115,7 +131,7 @@ with sync_playwright() as pw:
         options = {} if args.browser == 'firefox' else dict(is_mobile=mobile)
         page = browser.new_page(**options, has_touch=mobile, color_scheme='dark' if mobile else 'light',
                                 reduced_motion='reduce', locale='de-CH', timezone_id='Europe/Zurich')
-        page.set_default_timeout(9000)
+        page.set_default_timeout(9000 * PATIENCE)
         errors = []
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('response', lambda r: errors.append((r.status, r.url)) if r.status >= 400 else None)
@@ -128,6 +144,8 @@ with sync_playwright() as pw:
         assert origin + '/' in urls and len(set(urls)) == len(urls) and all(u.startswith(origin + '/') for u in urls)
         check_routes(page, urls, mobile)
         check_actions(page, mobile)
+        if not mobile:
+            check_late_styles(page, urls)
         assert not errors, errors
         print('PASS:', len(urls) + 1, 'routes and workflows', 'touch' if mobile else 'desktop')
         page.close()

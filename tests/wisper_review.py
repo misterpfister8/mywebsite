@@ -55,7 +55,7 @@ def visit(browser, path='wisperpfister/', size=(1440, 900), motion='no-preferenc
         if args.browser != 'firefox':
             options.update(is_mobile=True)
     context = browser.new_context(viewport=dict(width=size[0], height=size[1]), reduced_motion=motion, locale='de-CH', **options)
-    context.set_default_timeout(4000)
+    context.set_default_timeout(4000 * PATIENCE)
     context.set_default_navigation_timeout(20000)  # a busy machine is no defect
     context.add_init_script(PROBE)
     page = context.new_page()
@@ -128,7 +128,7 @@ def texts(browser):
         'de': ['Apples Erkennung zeigt den Text sofort beim Sprechen. Parakeet ist genauer und lässt sich zusätzlich laden.',
                'Echtes Beispiel aus den Tests der App, bereinigt nach festen Regeln, ohne KI. Bei dir kann die Erkennung etwas anderes hören.',
                'Deine Diktate bleiben auf dem Gerät.', 'Beispiel, ohne Mikrofon', 'Der Termin ist am Mittwoch.'],
-        'en': ['Apple’s shows text instantly. Parakeet is more accurate and available as an optional download.',
+        'en': ['Apple’s shows the text while you speak. Parakeet is more accurate and available as an optional download.',
                'Swiss Standard German (ss instead of ß), German (Germany) and English (US).',
                'A real example from the app’s tests, cleaned up by fixed rules, no AI. The original is German',
                'Your dictations stay on the device.', 'Example, no microphone', 'The meeting is on Wednesday.'],
@@ -142,6 +142,7 @@ def texts(browser):
             words = page.locator('[data-word]').all_text_contents()
             check(words == ['um', 'the', 'meeting', 'is', 'on', 'Tuesday,', 'uh,', 'no,', 'on', 'Wednesday'], f'en: the example is spoken in English: {words}')
             page.locator('[data-wisper-play]').click()
+            page.wait_for_function("document.querySelector('[data-wisper-demo]').dataset.phase === 'done'")
             check(page.locator('[data-wisper-status]').inner_text() == 'In the field: The meeting is on Wednesday.', 'en: the result is announced in English')
         page.context.close()
 
@@ -523,6 +524,10 @@ def calm(browser):
         if width > 680:
             check(0 <= parts[1]['y'] - parts[0]['y'] - parts[0]['height'] < 60, f'Without JavaScript the stage has no hole where the silk would be: {width}')
     context.close()
+    page = visit(browser, motion='reduce'); page.emulate_media(media='print')
+    marks = page.evaluate("[...document.querySelectorAll('.wisper-raw del, .specimen del')].map(el => [getComputedStyle(el).textDecorationLine, getComputedStyle(el, '::after').display])")
+    check(len(marks) > 2 and all(mark == ['line-through', 'none'] for mark in marks), f'On paper the struck words are struck by the font: {marks[:3]}')
+    page.context.close()
     if args.browser == 'chromium':
         context = browser.new_context(viewport=dict(width=1440, height=900), forced_colors='active', locale='de-CH')
         page = context.new_page(); page.goto(BASE + 'wisperpfister/'); page.wait_for_timeout(2500)
@@ -672,7 +677,7 @@ def pulses(browser):
 
 def teaser(browser):
     """motion:10: the home picture answers pointer and press, stays a link and comes to rest."""
-    page = visit(browser, '')
+    page = visit(browser, '?gl=force')  # without WebGL its photograph stays there: lab_review.py
     page.mouse.move(5, 5)
     art = page.locator('.app-teaser .app-art')
     page.evaluate("document.querySelector('#apps').scrollIntoView({behavior: 'instant'})")

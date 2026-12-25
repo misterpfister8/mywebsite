@@ -92,7 +92,7 @@
   }
   function play() {
     cancel(); print();
-    if (reduced.matches || document.hidden) { complete(); return; }
+    if (document.hidden) { complete(); return; }
     route(); playing = true;
     demo.dataset.conversionPlaying = 'true';
     run.textContent = EN ? 'Restart' : 'Neu starten';

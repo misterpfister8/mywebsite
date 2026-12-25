@@ -291,9 +291,9 @@
 }
 .night-bar[data-edge=start] .midnight { align-items: flex-start; }
 .night-bar[data-edge=end] .midnight { align-items: flex-end; }
-.timeline-stops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+/* The three times stand in their order from left to right: the second follows the first, the last ends the line. */
+.timeline-stops { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px clamp(14px, 3cqi, 40px); margin-top: 14px; }
 .timeline-stops > div { display: flex; flex-direction: column; min-width: 0; }
-.timeline-stops > div:nth-child(2) { align-items: center; text-align: center; }
 .timeline-stops > div:nth-child(3) { align-items: flex-end; text-align: right; }
 .timeline-stops span { font-size: 13px; line-height: 18px; color: var(--muted); }
 .timeline-stops b {

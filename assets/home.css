@@ -37,7 +37,8 @@ font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-heig
 .hero-actions .secondary{background:var(--bg);border-color:var(--rule-strong)}
 .hero-note{margin-top:12px;color:var(--muted);font-size:13px}
 /* Keep the print and its moving part in one 1440 x 650 coordinate system. */
-.landscape{position:absolute;z-index:-1;inset:auto 0 0;aspect-ratio:1440/650;touch-action:pan-y pinch-zoom}
+.landscape,.zenith{position:absolute;z-index:-1;inset:auto 0 0}
+.landscape{aspect-ratio:1440/650;touch-action:pan-y pinch-zoom}
 .scenery{position:absolute;inset:0;background:var(--print) center/100% 100% no-repeat}
 [data-view=pass]{--print:url(pass-night.webp)}
 [data-view=lake]{--print:url(lake-night.webp)}
@@ -88,7 +89,7 @@ font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-heig
 .hero{--horizon:44px;--night-ink:#081a28}
 .deck::after{content:"";position:absolute;inset:auto 0 var(--ridge);height:calc(var(--horizon) + min(7vw,110px));background:linear-gradient(transparent,var(--night-ink) calc(100% - var(--horizon))) 0 100%/100% var(--veil,100%) no-repeat;pointer-events:none;z-index:-1}
 /* A window lower than the print keeps the sun and gives up some of the forest in front. */
-.landscape,.sky-layer{bottom:min(var(--ground),var(--ground) - (45.14vw - var(--fill)) * .4)}
+.landscape,.sky-layer,.zenith{bottom:min(var(--ground),var(--ground) - (45.14vw - var(--fill)) * .4)}
 .scenic-bar,.view-switch,.view-title,#focusOpen,.focus-header,.timer-actions,.intervals,.focus-footer button{
   display:flex;align-items:center;
 }
@@ -183,7 +184,7 @@ html:has(#cinema[open]){overflow:hidden}
 .cinema-bottom{bottom:max(5vh,env(safe-area-inset-bottom))}
 #cinemaTitle{font:italic 400 clamp(42px,7vw,124px)/1 Georgia,serif;letter-spacing:-.05em;color:inherit;text-shadow:0 2px 22px #081a2877}
 #cinema button{pointer-events:auto;background:#0d233bad}
-#cinema button:hover{background:#1c394e}
+@media(hover:hover){#cinema button:hover{background:#1c394e}}
 #cinema [data-play]{width:54px;height:54px;background:#fffaf1;color:#0d233b}
 #cinema [data-play] svg{stroke-width:2.5}
 @media(max-width:620px){
@@ -240,7 +241,7 @@ html:has(#focus[open]){overflow:hidden}
 #durationEditor label:has([aria-invalid=true]){outline:3px solid #ff9674}
 #focus [data-adjust],#focus [data-apply]{display:grid;place-items:center;padding:0;font:500 15px var(--font-mono)}
 #focus #durationEditor [data-apply]{background:#ffb092;color:#0c2232}
-#focus #durationEditor [data-apply]:hover{background:#ffceb8}
+@media(hover:hover){#focus #durationEditor [data-apply]:hover{background:#ffceb8}}
 #focus [data-extend]{padding:0 16px;font-size:14px}
 #focus [data-adjust]:disabled,#focus [data-extend]:disabled{opacity:.55;cursor:default;transform:none}
 #focus .time-left.long-time{font-size:clamp(64px,17vw,132px)}
@@ -254,7 +255,7 @@ html:has(#focus[open]){overflow:hidden}
 #focus [data-close],#focus [data-next-view]{background:#081a28b8}
 #focus [aria-pressed=true]{background:#15364d;border-color:white;box-shadow:inset 0 0 0 1px white}
 #focus [data-start]{min-width:160px;min-height:52px;background:#fffaf1;border:none;color:#0c2232;font-weight:650}
-#focus [data-start]:hover{background:#fff}
+@media(hover:hover){#focus [data-start]:hover{background:#fff}}
 #focus [data-reset]{width:52px;height:52px}
 .focus-footer{display:flex;justify-content:flex-end}
 @media(max-width:900px){
@@ -304,6 +305,7 @@ html:has(#focus[open]){overflow:hidden}
   .masthead{width:min(79%,319px)}
   .hero-description{margin-block:16px 20px;max-width:25em}
   .hero-note{margin-top:11px}
+  html:not([data-theme=light]) .hero-copy :is(.hero-description,.hero-note){text-shadow:0 0 3px #0a1626,0 0 6px #0a1626,0 0 12px #0a1626,0 0 18px #0a1626} /* they scroll across the northern lights */
   .hero-actions .button{font-size:clamp(12px,3.6vw,15px);gap:6px}
   .hero-actions .icon{width:16px}
   .section-heading .text-cta{font-size:14px}
@@ -343,7 +345,7 @@ border:0;border-radius:var(--r-pill);background:none;color:var(--muted);font-siz
 .hero-note{display:none}
 }
 
-.tools-section{padding-top:24px}
+.tools-section{padding-top:24px;scroll-margin-top:-24px}
 .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:16px}
 .section-heading .eyebrow{margin-bottom:8px}
 .tool-grid{display:grid;gap:16px}
@@ -378,7 +380,7 @@ border:0;border-radius:var(--r-pill);background:none;color:var(--muted);font-siz
 .grade-preview,.sleep-preview{position:relative}
 .grade-preview::before,.sleep-preview::before{
   content:"";position:absolute;z-index:-1;left:calc(var(--dial) / 2);top:50%;width:calc(var(--dial) * 3.3);aspect-ratio:1;translate:-50% -50%;pointer-events:none;
-  background:var(--line);opacity:.34;mask:var(--rosette) center/100% 100% no-repeat;
+  background:var(--line);opacity:.34;mask:var(--rosette) center/100% 100% no-repeat,radial-gradient(ellipse 40% 23% at 86% 50%,#0000 62%,#000);-webkit-mask-composite:source-in;mask-composite:intersect; /* clear of the figures beside the dial */
 }
 .ticket-art,.card-heading,.ticket>p{z-index:1}
 .card-heading,.ticket>p{position:relative}
@@ -518,7 +520,7 @@ html.vt-out .torn::before,html.vt-out .torn::after{visibility:hidden} /* the sha
 .mg-fill{stroke-dasharray:var(--mark) 2}
 .mg-needle{transform:rotate(calc((var(--mark) - .85) * 270deg));transform-origin:60px 60px;transform-box:view-box}
 .g-value{font:300 calc(var(--dial) * .28)/1 var(--font-display);letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums}
-.preview-stats{align-self:end;display:grid;gap:4px;line-height:1.3;letter-spacing:.1em;color:var(--muted)}
+.preview-stats{align-self:end;display:grid;gap:4px;line-height:1.3;letter-spacing:.1em;white-space:nowrap;color:var(--muted)}
 .preview-stats strong,.sleep-preview-time b{font:300 clamp(34px,3.4vw,46px)/1 var(--font-display);letter-spacing:-.05em;color:var(--ink);font-variant-numeric:tabular-nums lining-nums;text-transform:none}
 .preview-stats strong{color:var(--sleep-text)}
 .preview-chart{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;height:96px;align-self:stretch}
@@ -542,6 +544,17 @@ background:var(--grade-gfx);
 .preview-stats strong{font-size:34px}
 }
 
+/* Very wide windows: the print on the tickets grows with them. */
+@media (min-width:1921px){
+  .tool-card{--dial:clamp(212px,11.6vw,360px)}
+  .card-heading h3{font-size:clamp(48px,8.3cqw,104px)}
+  .preview-stats strong{font-size:clamp(46px,8cqw,96px)}
+  .sleep-preview-time b{font-size:clamp(60px,10cqw,120px)}
+  .preview-chart{height:clamp(96px,16cqw,200px)}
+  .ticket>p{font-size:clamp(15px,2.45cqw,30px)}
+  .card-heading .tool-number,.preview-stats,.sleep-preview-time span:nth-child(n),.preview-chart span,.mini-dial>div,.mini-clock span{font-size:clamp(12px,1.7cqw,20px)}
+}
+
 @container (max-width:315px){
   .grade-preview,.sleep-preview{--dial:118px;gap:14px}
   .preview-chart{grid-column:1 / -1;height:66px}
@@ -553,6 +566,8 @@ background:var(--grade-gfx);
   .preview-stats strong{font-size:28px}
   .sleep-preview-time b{font-size:34px}
 }
+@container (max-width:345px){.preview-stats{font-size:12px;letter-spacing:.05em}}
+@container (max-width:300px){.preview-stats{white-space:normal}}
 
 /* 7. Stages: SpasstoCSV, Wisperpfister, Spielchischte and Baseline have one picture each, from edge to edge.
    From 901px it fills the window and the words stand in its calm part, up to 900px the stages are posters (last chapter of this file). */
@@ -560,6 +575,8 @@ background:var(--grade-gfx);
 .about-section{padding-top:var(--section-gap);scroll-margin-top:-24px} /* its own padding is room enough below the header: nothing of the stage above shows */
 .project-story{padding-top:24px;overflow-x:clip} /* the stamp comes down larger than it lies */
 :is(.story-copy,.app-teaser,.app-slab){display:grid;justify-items:start}
+:is(.story-stage,.app-teaser,.app-slab){--focus:#ff997e} /* dark in both palettes */
+:is(.story-copy h2,.teaser-copy h3,.baseline-copy h3){overflow-wrap:anywhere} /* a name breaks only for readers who set wider letters */
 :is(.story-copy h2,.teaser-copy h3){font-size:clamp(38px,11.4vw,76px);line-height:.98;letter-spacing:-.06em}
 :is(.story-copy>p:not(.eyebrow),.teaser-copy p){max-width:32em;font-size:clamp(16px,2.2vw,19px);line-height:1.5;color:var(--muted)}
 .story-stage{display:grid}
@@ -594,6 +611,14 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
 }
 .app-art{container-type:inline-size}
 .app-teaser .app-art{display:flex;align-items:center;justify-content:center;perspective:680px}
+/* The cloth at rest, photographed by silk.js on black: light that falls on the stage. It hangs there until the threads themselves take its place, and
+   stays where there is no WebGL. Stretched to its box the photograph meets them exactly, as they are measured by that box too. */
+.app-teaser .sound-silk{isolation:isolate}
+.app-teaser .sound-silk::before{content:"";position:absolute;inset:0;background:var(--cloth,none) 0 0/100% 100%}
+.app-teaser .sound-silk:not([data-silk]){mix-blend-mode:screen}
+.app-teaser .sound-silk[data-silk]::before{opacity:0}
+html:not(.js) .app-teaser .sound-silk,.app-teaser .sound-silk.near{--cloth:url(seide-breit.webp?v=flug-2)}
+@media(max-width:900px) and (orientation:portrait){html:not(.js) .app-teaser .sound-silk,.app-teaser .sound-silk.near{--cloth:url(seide-hoch.webp?v=flug-2)}}
 .teaser-copy{display:grid;gap:12px;padding:24px var(--edge) 0}
 .app-teaser-section .text-cta{min-height:44px;margin:8px var(--edge) 0}
 .app-teaser-section .baseline{margin-top:0;border-radius:0}
@@ -632,18 +657,24 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
   .app-teaser .app-art{inset:0;justify-content:flex-end;padding:var(--roof) calc(var(--edge) + 6vw) max(0px,(800px - var(--pic)) * .4) 0;container-type:size;perspective:1500px;background:radial-gradient(56% 80% at 78% 74%,#7c2b54,transparent 72%),linear-gradient(100deg,#120a1f,#1d1030 60%,#160c22)}
   .app-teaser kbd{--u:min(17cqw,34cqh)}
   .app-teaser .app-art kbd{translate:clamp(0px,(100vw - 1440px) * .9,250px) calc(-1 * clamp(58px,5.4vw,104px))} /* clear of the words below it */
-  .app-teaser .sound-silk{ /* no thread behind the copy, however far the wave swings */
+  .app-teaser .sound-silk{ /* no thread behind the copy, however far the wave swings, and only dim ones behind the end of the name */
     top:var(--roof);
-    --calm:calc(clamp(72px,6.1vw,126px) + 58px + min(6.4svh,56px));
-    mask-image:linear-gradient(#000 calc(100% - var(--calm) - 70px),transparent calc(100% - var(--calm))),linear-gradient(90deg,#000 48%,transparent 58%);
+    --calm:calc(clamp(72px,6.1vw,126px) + 58px + min(6.4svh,56px));--name:clamp(88px,10.4vw,232px);
+    mask-image:radial-gradient(calc(var(--name) * 3) var(--name) at calc(var(--edge) + var(--name) * 3.9) calc(min(7svh,64px) + 34px + var(--name) * .5),#0008 70%,#000),linear-gradient(#000 calc(100% - var(--calm) - 70px),transparent calc(100% - var(--calm))),linear-gradient(90deg,#000 48%,transparent 58%);
+    mask-composite:intersect,add,add;
   }
-  /* Spielchischte: tray on the left, type on the dark wood on the right */
-  .app-slab{--muted:#eadfd2;grid-template:1fr auto auto auto auto 1fr/59.5vw minmax(0,1fr);padding:var(--roof) 6.7vw 0 0;background:#0a0403}
+  /* Spielchischte: tray on the left, type on the wood on the right, where the light of the lamp ends. The table covers the whole sheet: the live picture
+     reaches beyond its box by --bleed (tables.js), and where the print ends the ground goes on in the colours of that wood. */
+  .app-slab{--muted:#eadfd2;grid-template:1fr auto auto auto auto 1fr/59.5vw minmax(0,1fr);padding:0 6.7vw 0 0;background:linear-gradient(90deg,#371c05,#3f2004 42%,#2c1403 70%,#170800)}
+  .app-slab::before{content:"";position:absolute;inset:-1px 0 auto;height:1px;background:linear-gradient(90deg,#e2a566,#ffd9a0 24%,#8f5a2c 62%,#4b2b14)} /* the edge of the table in the light */
+  .app-slab .app-art{--bleed:calc((var(--band) - var(--pic)) / 2);inset:var(--bleed) 0 auto;height:var(--pic);background:none;overflow:visible;clip-path:inset(calc(-1 * var(--bleed)) 0)}
+  .app-slab .app-art img{top:50%;height:max(100%,57.2vw);translate:0 -50%;mask-image:linear-gradient(transparent,#000 72px calc(100% - 72px),transparent)}
   .app-slab .tool-number{grid-area:2/2;color:#f0c98e}
-  .app-slab h3{grid-area:3/2;margin-block:.16em .24em;font-size:min(6.5vw,200px)}
+  .app-slab h3{grid-area:3/2;margin-block:.16em .24em;margin-right:calc(24px - 6.7vw);font-size:min(6.5vw,200px)} /* Roboto and Arial run wider: there the name may reach into the margin instead of breaking */
+  @media(max-width:1100px){.app-slab h3{font-size:6.1vw}}
   .app-slab p{grid-area:4/2}
   .app-slab .text-cta{grid-area:5/2}
-  .app-slab .app-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0a0403,transparent calc(var(--roof) * 1.5)),linear-gradient(270deg,#0a0403e6 0,#0a0403b8 30%,transparent 50%)}
+  .app-slab .app-art::after{content:"";position:absolute;inset:calc(-1 * var(--bleed)) 0;pointer-events:none;background:radial-gradient(46% 62% at 92% 50%,#0a0403d0,#0a040399 48%,transparent)}
   .baseline{height:var(--band)}
   .baseline .baseline-copy{display:grid;align-content:center;height:100%;padding:var(--roof) 0 0 min(14.6vw,var(--side))}
   .baseline .baseline-art{top:calc(50% + var(--roof) / 2)}
@@ -653,7 +684,7 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
   @media(hover:hover){.app-teaser-section .tool-grid a:is(:hover,:focus-visible) .text-cta{color:#fff;text-decoration-color:#ff9ec7}}
   /* Every stage stays until the next one has rolled over it. A window lower than the stage shows all of it first. Once covered it lets go, so that the browser
      knows it above the window and scrolls to words that somebody looks for: a third too far up, because it puts them in the middle, where the next stage is already on its way.
-     The focus brings a stage to the top right where it is. */
+     The focus leads to the place where a stage lies open: panorama.js. */
   @supports(animation-timeline:view()){
     @media(prefers-reduced-motion:no-preference) and (min-height:501px){
       .app-teaser-section{--pin:calc(100svh - max(var(--floor),var(--band)));--from:cover max(0px,var(--floor) - var(--band));--till:cover max(var(--floor),var(--band));timeline-scope:--slab,--court}
@@ -666,12 +697,10 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
       .app-slab{view-timeline:--slab block}
       .baseline{z-index:1;view-timeline:--court block}
       .app-slab,.baseline{box-shadow:0 -30px 80px #0009}
-      :is(.app-teaser,.app-slab):focus-visible{z-index:2;animation:none}
-      :is(.app-teaser,.app-slab):focus-visible::after{visibility:hidden}
     }
-    /* Words dissolve before they reach the header, which has no ground here. */
+    /* Words and the paper form dissolve before they reach the header, which has no ground here. */
     @media(prefers-reduced-motion:no-preference) and (min-width:1101px) and (min-height:501px){
-      :is(.story-copy,.baseline .baseline-copy){mask:linear-gradient(transparent 1482px,#000 1524px) 0 0/100% 4000px repeat-x no-clip;animation:sink-under linear both;animation-timeline:view(0px);animation-range:exit-crossing calc(0% - 160px) exit-crossing 100%}
+      :is(.story-copy,.story-form,.baseline .baseline-copy){mask:linear-gradient(transparent 1482px,#000 1524px) 0 0/100% 4000px repeat-x no-clip;animation:sink-under linear both;animation-timeline:view(0px);animation-range:exit-crossing calc(0% - 160px) exit-crossing 100%}
     }
     /* One stack of prints: the sheet in front lifts off a stage that already stands in its place, the next two are laid on top, and beneath the last one waits the evening.
        Between two hand-overs a stage holds still, so that it can be read, and answers the scroll itself: the key goes down, the camera walks around the tray, the ball is in play. */
@@ -686,13 +715,11 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
         --band:calc(max(560px,100svh - var(--header-h)) + var(--roof));--hold:38svh;
         z-index:2;margin-top:calc(-1 * var(--band));scroll-margin-top:calc(-24px - var(--roof) - var(--band));view-timeline:--apps block;
       }
-      .app-teaser-section:has(.app-teaser:focus-visible){z-index:3}
       .app-teaser .app-art kbd{animation-timeline:--apps;animation-range:cover calc(var(--band) * 1.1) cover calc(var(--band) * 2)}
       .app-teaser kbd i:last-child::after{animation-timeline:--apps;animation-range:cover calc(var(--band) * 1.3) cover calc(var(--band) * 2 + var(--hold))}
       .app-teaser kbd b{animation:key-travel linear both;animation-timeline:--apps;animation-range:cover calc(var(--band) * 2) cover calc(var(--band) * 2 + var(--hold))} /* up to the point where it clicks: motion.js */
       .app-teaser-section .section-heading{position:sticky;top:calc(var(--pin) + var(--roof) + min(7svh,64px));justify-content:flex-end;align-items:flex-start;height:0;animation:recede linear both;animation-timeline:--slab;animation-range:var(--from) var(--till)}
       .app-slab{z-index:1;margin-top:calc(var(--band) + var(--hold))}
-      .app-slab .app-art{--spare:calc(var(--band) - var(--roof) - var(--pic));inset:calc(var(--roof) + var(--spare) / 2) 0 auto;height:var(--pic)}
       .app-teaser-section .baseline{position:sticky;top:var(--pin);margin-top:20svh;overflow:clip visible;clip-path:inset(-100svh 0 0)} /* open at the top: the first ball comes from there */
       .app-teaser-section .tool-grid::after{content:"";height:8svh}
     }
@@ -718,8 +745,10 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
 @media(min-width:901px){
 .about-grid{display:grid;grid-template-columns:auto 1fr}
 .about-head,#about-title{display:grid;grid-template-columns:subgrid;grid-column:1 / -1}
+#about-title{margin-left:0}
+.about-head .w:first-child{margin-left:-.036em} /* on the words themselves: as a margin of the subgrid Safari takes it off their column */
 .about-head .eyebrow{grid-column:1 / -1}
-.about-head .w{white-space:nowrap}
+.about-head .w{overflow-wrap:anywhere}
 .about-head .w+.w{padding-left:.16em}
 .about-copy{grid-column:2;padding-left:calc(var(--title) * .19)}
 }
@@ -765,6 +794,7 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
 .ticket-art{forced-color-adjust:none} /* a picture stays a picture */
 .preview-chart span:not(.ghost-bar)::before{background:CanvasText}
 .app-teaser kbd{transform:none;border:2px solid CanvasText}
+.app-teaser .sound-silk::before{display:none} /* silk.js draws lines */
 .scene-switches [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}
 }
 
@@ -779,18 +809,19 @@ html:not([data-by-hand]) :is(.app-teaser,.app-slab):focus-visible::after{
 .hero:has(.landscape .scenery:last-child[data-view=rail]) .day-switch{left:64.93%;top:30.62%;width:14.86%}
 .day-switch svg{position:absolute;inset:-17%;width:134%;height:134%;fill:none;stroke:currentColor;stroke-width:1;opacity:.48}
 .day-switch circle{stroke-dasharray:.17 .83;stroke-width:2.2}
-.day-switch:is(:hover,:focus-visible) svg{opacity:1;filter:drop-shadow(0 0 7px currentColor)}
+.day-switch:focus-visible svg{opacity:1;filter:drop-shadow(0 0 7px currentColor)}
+@media(hover:hover){.day-switch:hover svg{opacity:1;filter:drop-shadow(0 0 7px currentColor)}}
 .day-switch:focus-visible{outline:3px solid var(--ink);outline-offset:6px}
 html:not(.js) .day-switch{display:none}
 @media(prefers-reduced-motion:no-preference){
   .day-switch svg{animation:engrave 1.25s var(--ease-out) backwards;transition:rotate 1.2s var(--ease-out),opacity .35s}
-  .day-switch:hover svg{rotate:85deg}
+  @media(hover:hover){.day-switch:hover svg{rotate:85deg}}
   .landscape,.sky-layer{transform-origin:72% 54%;transition:opacity .5s ease-out} /* the print lies exactly where the live picture takes over */
   /* theme.js drops .print-due as soon as the picture is there: the scene fades in and only then the balloon rises. */
   .print-due .landscape,.print-due .sky-layer{opacity:0}
   .print-due :is(.landscape,.sky-layer) *,.print-due .landscape *::before,.print-due .landscape *::after{animation-play-state:paused}
   .hero{touch-action:pan-y pinch-zoom}
-  .voyage .hero{--flight:64svh}
+  @media(forced-colors:none){.voyage .hero{--flight:64svh}} /* without the picture there is nothing to fly into */
   .deck::before{
     content:"";position:absolute;bottom:var(--ground);inset-inline:-10%;height:calc(100% - var(--ground));
     background:url(pines.svg) center bottom/100% 64% no-repeat;pointer-events:none;
@@ -801,7 +832,7 @@ html:not(.js) .day-switch{display:none}
     .deck::before{animation:near-pines linear both;animation-timeline:scroll(root);animation-range:0 51vw}
     .voyage .deck::before{animation-name:pass-by;animation-range:var(--from,0px) calc(var(--from,0px) + var(--flight));transform-origin:61% 34%}
     /* Then the forest rolls over a picture that follows at half the speed. */
-    .voyage :is(.landscape,.sky-layer){animation:linger linear both;animation-timeline:scroll(root);animation-range:calc(var(--from,0px) + var(--flight)) calc(var(--from,0px) + var(--flight) + var(--tall,100svh))}
+    .voyage :is(.landscape,.sky-layer,.zenith){animation:linger linear both;animation-timeline:scroll(root);animation-range:calc(var(--from,0px) + var(--flight)) calc(var(--from,0px) + var(--flight) + var(--tall,100svh))}
   }
 }
 @keyframes engrave{from{transform:rotate(-67deg) scale(.62);opacity:0}}
@@ -821,9 +852,8 @@ html:not(.js) .day-switch{display:none}
 .story-copy h2 em{color:var(--data-text)}
 /* The word arrives as a password field shows it: a row of dots, then the letters. The other word moves house. */
 #story-title{view-timeline:--story-title}
-.secret{white-space:nowrap}
 .secret i{font-style:inherit;position:relative}
-.moving{display:inline-block}
+.moving{display:inline-block;max-width:100%}
 @media (prefers-reduced-motion:no-preference){
   @supports (animation-timeline:view()){
     .secret i,.secret i::before,.moving{
@@ -846,19 +876,22 @@ html:not(.js) .day-switch{display:none}
 [data-view=flight]{--print:url(flight-night.webp)}
 [data-theme=light] [data-view=flight]{--print:url(flight-day.webp)}
 [data-view=flight] .vehicle{
-  left:69%;top:10%;width:17.6%;aspect-ratio:200/270;background-image:url(balloon.svg);
-  --dx:-52%;--dy:33%;--arrival:liftoff 4.6s cubic-bezier(.15,.66,.23,1) backwards;
+  left:69%;top:10%;width:17.6%;aspect-ratio:200/270;--balloon:url(balloon-night.webp?v=flug-2);
+  --dx:-52%;--dy:33%;--arrival:liftoff 2.9s cubic-bezier(.15,.66,.23,1) backwards;
   transform-origin:50% 28%;
 }
+[data-theme=light] [data-view=flight] .vehicle{--balloon:url(balloon-day.webp?v=flug-2)}
+/* Its picture is the mesh of flight.js at rest. The mesh takes over in this pose, and only then the burner lights. */
+[data-view=flight] .vehicle::after{content:"";position:absolute;inset:0;background:var(--balloon) center/contain no-repeat}
+.vehicle:has(.envelope.seen:not([hidden]))::after{opacity:0}
 [data-theme=dark] [data-view=flight] .vehicle::before{
-  inset:47% 14% 6%;background:radial-gradient(ellipse at 50% 66%,#fff7a6a6,#ff60185c 26%,transparent 58%);mix-blend-mode:screen;
+  inset:47% 14% 6%;background:radial-gradient(ellipse at 50% 66%,#fff7a6a6,#ff60185c 26%,transparent 58%);mix-blend-mode:screen;opacity:calc(.5 + .5 * var(--fire,0));
 }
-.vehicle:has(.envelope.seen:not([hidden])){background-image:none}
 @media(prefers-reduced-motion:no-preference){
   .landscape .vehicle .envelope{pointer-events:auto;cursor:grab}
   .landscape .vehicle .envelope:active{cursor:grabbing}
 }
-.vehicle .envelope{transform-origin:50% 34%;filter:drop-shadow(0 5px 6px #5416261f)}
+.vehicle .envelope{transform-origin:50% 34%;z-index:1}
 .landscape [data-view=flight] .vehicle{z-index:1}
 @media(max-width:680px){
   .landscape [data-view=flight] .vehicle{left:69.5%;width:19%;top:11%}
@@ -870,26 +903,40 @@ html:not(.js) .day-switch{display:none}
 }
 .hero:has(.landscape .scenery:last-child[data-view=flight]) .day-switch{left:59.93%;top:32%;width:14.17%}
 @media(prefers-reduced-motion:no-preference){
-  .landscape .vehicle .envelope{
+  .landscape [data-view=flight] .vehicle::after,.landscape .vehicle .envelope{ /* both, or there would be two balloons while one covers the other */
     translate:calc(var(--tilt-x,0) * 8.8%) calc(var(--tilt-y,0) * 4.2%);
     transition:translate .65s var(--ease-out);
   }
   [data-view=flight]::before{animation:drift 4.65s var(--ease-out) backwards}
   .screen [data-view=flight]::before{animation:none}
-  [data-theme=dark] .landscape [data-view=flight] .vehicle::before{animation:burn 2.2s ease-in-out 2}
 }
-@keyframes liftoff{0%{translate:14% 36%;rotate:7deg;scale:.58}53%{translate:-4% -2%;rotate:-3deg;scale:1.04}}
+@keyframes liftoff{0%{translate:14% 36%;rotate:7deg;scale:.58}56%{rotate:-2.4deg}}
 @keyframes drift{from{translate:-40% 100%}}
-@keyframes burn{50%{opacity:.18}}
 @media(max-width:370px){.display-title{gap:8px}.section-heading{gap:8px}.section-heading .text-cta{white-space:nowrap;gap:4px}}
 /* Phones and upright tablets: a poster. The copy stands in the sky, the picture takes the height that is left
    (--copy is about where the copy ends) and shows its right-hand side. */
 .landscape{mask-image:linear-gradient(transparent,#000 10%)}
+/* The sky of the print is there from the first paint on and goes on above it, up behind the words and the header: what alps.js brings later are
+   only stars, northern lights and light. Colours, sun, halo and mist are those of its shader, in units of the print (1440 x 650). In the other
+   landscapes the sky begins in the colour of the page. Until panorama.js has set up the scene, the print that theme.js fetches tells which one it will be. */
+.home-page{--open:1}
+:is(html:not(.js),html:not(.has-panorama):has(>head>[href*="flight-"]),.has-panorama:has(.landscape .scenery:last-child[data-view=flight])) .home-page{--zenith:#191d40;--west:#643c80;--disc:255 238 188}
+[data-theme=light]:is(:not(.has-panorama):has(>head>[href*="flight-"]),.has-panorama:has(.landscape .scenery:last-child[data-view=flight])) .home-page{--zenith:#ffdeac;--west:#ff9d71;--disc:255 246 198}
+.zenith{
+  --u:calc(100vw / 1440);--mist:linear-gradient(90deg,#0000 29.7%,#00000028 35.2%,#00000080 40.8%,#000000d7 46.3%,#000 51.8%);
+  height:calc(650 * var(--u) + 120vh); /* the box itself, no pseudo-element above it: of a layer that goes with the scroll Safari paints nothing beyond its box */
+  background:
+    radial-gradient(circle at 59.93% calc(100% - 442 * var(--u)),rgb(var(--disc)) calc(101 * var(--u)),rgb(var(--disc) / .33) calc(102 * var(--u)),rgb(var(--disc) / .278) calc(138 * var(--u)),rgb(var(--disc) / .165) calc(184 * var(--u)),rgb(var(--disc) / .052) calc(230 * var(--u)),rgb(var(--disc) / 0) calc(275 * var(--u))),
+    linear-gradient(0deg,#0000 calc(220 * var(--u)),var(--west) calc(410 * var(--u)),var(--zenith) calc(650 * var(--u)));
+  mask:var(--mist),linear-gradient(0deg,#0000 calc(460 * var(--u)),#00000028 calc(545 * var(--u)),#00000080 calc(630 * var(--u)),#000000d7 calc(715 * var(--u)),#000 calc(800 * var(--u))); /* the mist thins out above: by night, and by day on a poster, where the words stand in the sky */
+}
+@media(min-width:681px) and (min-aspect-ratio:5/6){[data-theme=light] .zenith{mask:var(--mist)}}
 @media(max-width:680px),(max-aspect-ratio:5/6){
   .hero{--copy:379px;--picture:clamp(57vw,var(--fill) - var(--copy),86vw)}
   .panorama{display:block;min-height:var(--fill);padding-bottom:calc(var(--picture) - 16px)}
   .hero-copy{width:100%}
-  .landscape,.sky-layer{bottom:var(--ground);left:auto;width:calc(var(--picture) * 2.2154)}
+  .landscape,.sky-layer,.zenith{bottom:var(--ground);left:auto;width:calc(var(--picture) * 2.2154)}
+  .zenith{--u:calc(var(--picture) / 650)}
   .deck::before{height:73vw;inset-inline:-12%}
 }
 @media(max-width:680px) and (max-height:850px){
@@ -932,6 +979,7 @@ html:not(.js) .day-switch{display:none}
   box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 .2cqw .2cqw #ffffff38,inset -.3cqw -.3cqw .6cqw #ffffff14;
 }
 .app-slab .app-art.is-flick{-webkit-user-select:none;user-select:none}
+@property --bleed{syntax:"<length>";inherits:true;initial-value:0px} /* tables.js reads it in pixels */
 /* The number board on the tray: from here the board flies to its page. */
 .app-slab [data-transition-card]{position:absolute;left:14%;top:28%;width:38%;height:38%}
 @media(prefers-reduced-motion:no-preference){
@@ -995,6 +1043,8 @@ html:not(.js) .day-switch{display:none}
   [data-theme=light] [data-view=lake]{--print:image-set(url(lake-day.avif) type("image/avif"),url(lake-day.webp) type("image/webp"))}
   [data-theme=light] [data-view=rail]{--print:image-set(url(day.avif) type("image/avif"),url(day.webp) type("image/webp"))}
   [data-theme=light] [data-view=flight]{--print:image-set(url(flight-day.avif) type("image/avif"),url(flight-day.webp) type("image/webp"))}
+  [data-view=flight] .vehicle{--balloon:image-set(url(balloon-night.avif?v=flug-2) type("image/avif"),url(balloon-night.webp?v=flug-2) type("image/webp"))}
+  [data-theme=light] [data-view=flight] .vehicle{--balloon:image-set(url(balloon-day.avif?v=flug-2) type("image/avif"),url(balloon-day.webp?v=flug-2) type("image/webp"))}
   /* The viewer shows the whole valley without the mist that keeps the copy legible. */
   :is(.screen,.focus-image) [data-view=pass]{--print:image-set(url(pass-night-open.avif) type("image/avif"),url(pass-night-open.webp) type("image/webp"))}
   :is(.screen,.focus-image) [data-view=lake]{--print:image-set(url(lake-night-open.avif) type("image/avif"),url(lake-night-open.webp) type("image/webp"))}
@@ -1018,6 +1068,8 @@ html:not(.js) .day-switch{display:none}
   }
   html:not(.js) .ticket-art,.ticket-art.near{--sheet:image-set(url(ticket-grade.avif?v=flug-2) type("image/avif"),url(ticket-grade.webp?v=flug-2) type("image/webp"))}
   html:not(.js) .card-sleep .ticket-art,.card-sleep .ticket-art.near{--sheet:image-set(url(ticket-sleep.avif?v=flug-2) type("image/avif"),url(ticket-sleep.webp?v=flug-2) type("image/webp"))}
+  html:not(.js) .app-teaser .sound-silk,.app-teaser .sound-silk.near{--cloth:image-set(url(seide-breit.avif?v=flug-2) type("image/avif"),url(seide-breit.webp?v=flug-2) type("image/webp"))}
+  @media(max-width:900px) and (orientation:portrait){html:not(.js) .app-teaser .sound-silk,.app-teaser .sound-silk.near{--cloth:image-set(url(seide-hoch.avif?v=flug-2) type("image/avif"),url(seide-hoch.webp?v=flug-2) type("image/webp"))}}
 }
 
 /* Snowy firs in the page colour stand in front of the lake: a dark strip below the hero, the ridge drawn over both. */
@@ -1038,9 +1090,10 @@ html:not(.js) .day-switch{display:none}
 .landscape .still{mask-image:linear-gradient(transparent,#000 10%)}
 .still::before,.live-alps .screen::after,.live-alps .screen [data-view=rail]::after{display:none}
 .live-alps .landscape,.live-alps .sky-layer{transition:none;mask-image:none}
-/* The live forest needs neither the printed trees in front of it nor their dark haze over its mist. */
-.live-alps .deck::before{display:none}
-@media(min-width:681px){.live-alps .deck::after{--veil:calc(var(--horizon) + min(2vw,30px))}} /* the box keeps its size: nothing shifts */
+.live-alps .zenith:not(:has(+ .landscape .still)){display:none}
+/* The live forest needs neither the printed trees in front of it nor their dark haze over its mist. They leave while it fades in. */
+.live-alps .deck::before{opacity:0;visibility:hidden;transition:opacity .6s ease-out,visibility 0s .6s}
+@media(min-width:681px){.live-alps .deck::after{--veil:calc(var(--horizon) + min(2vw,30px));transition:background-size .6s ease-out}} /* the box keeps its size: nothing shifts */
 /* The copy of the print that fades into the live picture. Drawn as a border image, it does not count as a late large picture (LCP). */
 .scenery.still{background:none;border-image:var(--print) 0 fill/0}
 @media(max-width:680px){.landscape .scenery.still{left:20%}}
@@ -1051,7 +1104,8 @@ html:not(.js) .day-switch{display:none}
 .live-alps .day-switch{cursor:grab}
 .live-alps .day-switch:active{cursor:grabbing}
 .live-alps .day-switch svg{opacity:calc(.48 * (1 - var(--set,0)))}
-.live-alps .day-switch:is(:hover,:focus-visible) svg{opacity:calc(1 - var(--set,0))}
+.live-alps .day-switch:focus-visible svg{opacity:calc(1 - var(--set,0))}
+@media(hover:hover){.live-alps .day-switch:hover svg{opacity:calc(1 - var(--set,0))}}
 .live-alps .screen.on-sun{cursor:ns-resize}
 .screen .vehicle .envelope{pointer-events:auto}
 /* The camera travels, so the dialog itself only fades its lettering. */
@@ -1076,13 +1130,28 @@ html:not(.js) .day-switch{display:none}
 
 /* On an upright screen the whole first screen is the poster: the sky goes on behind the words and the header. */
 @media(max-width:680px),(max-aspect-ratio:5/6){
-  .live-alps .site-header,.live-alps .nav-shell{-webkit-backdrop-filter:none;backdrop-filter:none}
-  .live-alps .site-header{--late:clamp(0%,(var(--open,0) - .55) * 300%,100%);background:color-mix(in srgb,var(--zenith,var(--bg)) var(--late),var(--bg));border-color:color-mix(in srgb,var(--rule) calc(100% - var(--late)),transparent)} /* from when the picture reaches it */
-  .live-alps .nav-shell{background:none;border-color:transparent}
-  .live-alps .site-header :is(.main-nav a,.lang-link){color:var(--ink)} /* the evening sky is darker than paper */
-  .live-alps .hero-description,.live-alps .hero-note{color:color-mix(in srgb,var(--ink) 88%,transparent)}
-  .live-alps .hero-actions .secondary{border-color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,var(--zenith,var(--bg)) 55%,var(--bg))}
+  .home-page :is(.site-header,.hero-copy){--late:clamp(0%,(var(--open) - .55) * 300%,100%)} /* from when the picture reaches the header */
+  .home-page :is(.site-header,.nav-shell){-webkit-backdrop-filter:none;backdrop-filter:none}
+  .home-page .site-header{background:color-mix(in srgb,var(--zenith,var(--bg)) var(--late),var(--bg));border-color:color-mix(in srgb,var(--rule) calc(100% - var(--late)),transparent)}
+  .home-page .site-header:not(.in-room) :is(.main-nav a,.lang-link){color:var(--ink)} /* the evening sky is darker than paper */
+  .home-page :is(.hero-description,.hero-note){color:color-mix(in srgb,var(--ink) 88%,transparent)}
+  .home-page .hero-actions .secondary{border-color:color-mix(in srgb,var(--ink) 45%,transparent);background:color-mix(in srgb,color-mix(in srgb,var(--zenith,var(--bg)) 55%,var(--bg)) var(--late),var(--bg))}
+  .home-page>.bar:not(.foot){height:6px} /* the header is opaque: Safari shall look again (theme.js), but at the header */
 }
+/* Until panorama.js knows how far the page has been scrolled: at its very top the header lies on the sky, below that it has its own ground. */
+html:not(.has-panorama) .home-page>.site-header{animation:on-the-sky linear both;animation-timeline:scroll(root);animation-range:0 16px}
+@media(min-width:1101px){html:not(.has-panorama) .home-page>.site-header{animation-name:without-ground}}
+@keyframes on-the-sky{to{--open:0}}
+@keyframes without-ground{0%,50%{background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* The walls of the rooms on this page (core.css). Baseline's court is green, its lower half nearly black. */
+:is(.project-story,.app-teaser,.app-slab,.app-teaser-section .baseline){--room-ink:#fffaf0;--room-mark:#ffb49a}
+.project-story{--room-wall:#0a0f0b}
+.app-teaser{--room-wall:#1a1027}
+.app-slab{--room-wall:#140a06}
+.app-teaser-section .baseline{--room-wall:#115f4e}
+.app-teaser-section .baseline-copy{--room-wall:#061d21}
+@media(min-width:901px){.app-teaser-section .baseline{--room-wall:#072c2b}} /* words and court side by side */
 
 /* Focus session by day: evening light instead of a dark fog over a bright picture */
 html[data-theme=light].live-alps #focus{background:#060717} /* the foot of the scene: iOS continues this colour behind its toolbar */
@@ -1110,37 +1179,49 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
   .hero-copy :is(.eyebrow,h1,p,a){pointer-events:auto}
   .home-page .panorama{min-height:max(min(45.14vw,440px),var(--fill));padding-block:min(3vw,4svh) clamp(5vw,var(--fill) - 3vw - 560px,11.5vw)}
   .home-page .masthead{width:clamp(300px,min(48vw - max(var(--gutter),(100vw - var(--wrap-max)) / 2) - 8px,(100svh - 470px) * 1.45),1120px)}
-  .voyage .hero{--flight:max(64svh,576px)} /* on a low window the words need as long as on a high one to leave */
+  @media(prefers-reduced-motion:no-preference) and (forced-colors:none){.voyage .hero{--flight:max(64svh,576px)}} /* on a low window the words need as long as on a high one to leave */
   .home-page .hero-description{font-size:clamp(17px,1.4vw,24px)}
   @supports(animation-timeline:scroll()){
-    /* The words dissolve below the header, which has no ground of its own here (.aloft in core.css). */
-    .live-alps.voyage .hero-copy{mask:linear-gradient(transparent 1500px,#000 1580px) 0 0/100% 4000px no-repeat;animation:pass-under linear both;animation-timeline:scroll(root);animation-range:0 1000px}
+    /* The words dissolve below the header, which has no ground of its own here (.aloft in core.css). At rest none of them has reached the soft edge. */
+    .live-alps.voyage .hero-copy{mask:linear-gradient(transparent 1500px,#000 calc(1500px + min(80px,var(--top0,190px) - 76px))) 0 0/100% 4000px no-repeat;animation:pass-under linear both;animation-timeline:scroll(root);animation-range:0 1000px}
   }
 }
 /* Without its colours the picture is not shown: neither are the sun in front of it and the forest at its edge. */
-@media(forced-colors:active){.home-page .panorama{min-height:0;padding-block:36px 84px}.sky-layer,.forest,.deck::before,.deck::after{display:none}}
+@media(forced-colors:active){.home-page .panorama{min-height:0;padding-block:36px 84px}.sky-layer,.zenith,.forest,.deck::before,.deck::after{display:none}}
 @keyframes pass-under{from{mask-position:0 calc(76px - var(--top0,190px) - 1500px)}to{mask-position:0 calc(76px - var(--top0,190px) - 500px)}}
 
 
 /* The greeting stands in the evening sky of the last landscape. */
-@media(min-width:1101px) and (forced-colors:none){
-  .home-page{--sky:clamp(520px,62svh,820px)}
+@media screen and (forced-colors:none){
+  .home-page{--sky:clamp(430px,62svh,660px)}
   .home-page .about-section{position:relative;z-index:1;box-sizing:border-box;min-height:var(--sky);background:none;pointer-events:none}
   .home-page .about-section :is(p,a,h2,span){pointer-events:auto}
   .home-page .site-footer:has(.terminus){margin-top:calc(-1*var(--sky));background:linear-gradient(var(--bg) 300px,var(--evening) 300px)}
-  .home-page .terminus{height:calc(clamp(206px,37vw,900px) + var(--sky))}
-  /* While the text leaves, the sky behind it turns to dusk: only the darkest and the brightest ink stay readable. */
-  .home-page .about-section :is(.eyebrow,.about-copy p,.about-copy a){color:#fff}
-  :root[data-theme=light] .home-page .about-section :is(.eyebrow,.about-copy p,.about-copy a){color:#040b13}
+  .home-page .terminus{height:calc(max(var(--ending),clamp(206px,37vw,900px)) + var(--sky))}
+  .home-page .terminus::before{mask-image:linear-gradient(transparent,#0003 10%,#000 34%)} /* here the sky goes on above the print */
+  /* The sky behind the words turns to dusk: only the darkest and the brightest ink stay readable. With the header the last lines change
+     from one to the other, and the whole sky behind them gets a shade darker. */
+  .home-page .about-section :is(.eyebrow,.about-copy p,.about-copy a){color:#fff;transition:color .3s}
+  :root[data-theme=light]:not(.evening) .home-page .about-section :is(.eyebrow,.about-copy p,.about-copy a){color:#000}
+  .home-page .site-footer::after{content:"";position:absolute;inset:0 0 auto;height:calc(var(--sky) + 60px);pointer-events:none;background:linear-gradient(rgb(16 14 38 / .28) 80%,transparent);opacity:0;transition:opacity .3s}
+  :is(.evening,.pale:not([data-theme=light])) .home-page .site-footer::after{opacity:1}
+}
+@media screen and (max-width:1100px){
+  :root[data-theme=light].rosy .home-page .site-footer{--room-wall:#bda7b4;--room-ink:#100e18;--room-mark:#6d1c08}
+  :root[data-theme=light].evening .home-page .site-footer{--room-wall:#75587a;--room-ink:#fffaf0;--room-mark:#ffdccd}
+} /* there the header takes the colour of that dusk (core.css); by night it has it already */
+@media screen and (min-width:1101px) and (forced-colors:none){
+  .home-page{--sky:clamp(588px,62svh + 68px,888px)}
+  .home-page .about-section{padding-top:calc(var(--section-gap) + 68px)} /* a jump leaves the first line below the fade of the header */
 }
 @media(min-width:1101px) and (forced-colors:none) and (prefers-reduced-motion:no-preference){
   @supports(animation-timeline:view()){
-    .home-page .about-grid{mask:linear-gradient(transparent 1500px,#000 1580px) 0 0/100% 4000px no-repeat;animation:sink-under linear both;animation-timeline:view(0px);animation-range:exit-crossing calc(0% - 160px) exit-crossing 100%}
+    .home-page .about-grid{mask:linear-gradient(transparent 1482px,#000 1524px) 0 0/100% 4000px no-repeat;animation:sink-under linear both;animation-timeline:view(0px);animation-range:exit-crossing calc(0% - 160px) exit-crossing 100%}
     /* The evening already stands there when the last stage lifts off. */
     @media(min-height:620px) and (min-aspect-ratio:5/4){
       .home-page{timeline-scope:--last}
       .home-page .about-section{overflow:clip;view-timeline:--last block;scroll-margin-top:calc(-24px - var(--header-h))}
-      .home-page .about-section::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:clamp(70px,13svh,150px);pointer-events:none;background:linear-gradient(#0009,#0004 40%,transparent)}
+      .home-page .about-section::before{content:"";position:absolute;z-index:2;inset:0 0 auto;height:70px;pointer-events:none;background:linear-gradient(#0009,#0004 40%,transparent)}
       .home-page .terminus{animation:uncover linear;animation-timeline:--last;animation-range:cover 0% cover 100svh}
       .home-page .about-grid{animation:uncover linear,sink-under linear both;animation-timeline:--last,view(0px);animation-range:cover 0% cover 100svh,exit-crossing calc(0% - 160px) exit-crossing 100%}
       .home-page .about-grid:has(:focus-visible){animation-name:none,sink-under} /* the focus finds its words where they belong, not below the stage before */
@@ -1192,8 +1273,9 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
   .baseline-art .baseline-ball{left:25%;top:23.6%}
   .baseline-art .baseline-bat{left:52%;top:31%}
   .baseline-art .baseline-ping{left:75%;top:22%}
-  .app-teaser-section .baseline-copy{z-index:1;width:auto;padding:0 var(--edge)}
-  .baseline-copy::before{content:"";position:absolute;z-index:-1;inset:calc(-1.1 * var(--dip)) 0 0;background:linear-gradient(transparent,var(--ground) calc(1.2 * var(--dip)))} /* a mask would cut the ball that flies out of the picture */
+  .app-teaser-section .baseline-copy{z-index:1;width:auto;margin-top:calc(-2.2 * var(--dip));padding:calc(2.2 * var(--dip)) var(--edge) 0;pointer-events:none} /* its box begins where its ground does: the header asks for it (vista.js) */
+  .baseline-copy>*{pointer-events:auto}
+  .baseline-copy::before{content:"";position:absolute;z-index:-1;inset:calc(1.1 * var(--dip)) 0 0;background:linear-gradient(transparent,var(--ground) calc(1.2 * var(--dip)))} /* a mask would cut the ball that flies out of the picture */
   .app-teaser-section .baseline::before{background:
     linear-gradient(transparent 38%,var(--ground) 82%),linear-gradient(117deg,transparent 34%,#eaf7d97d 34% 34.4%,transparent 34.4%),
     linear-gradient(27deg,transparent 76%,#edfbd58a 76% 76.4%,transparent 76.4%),radial-gradient(130% 70% at 60% -4%,#1d9f7b,#063234)}
@@ -1219,10 +1301,6 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
       .app-teaser .app-art kbd{animation-range:entry 5% entry 100%}
       .secret i,.secret i::before{--at:calc(20px + var(--i,0) * 14px);animation-range:cover var(--at) cover calc(var(--at) + 64px)}
       .moving{animation-range:cover 0px cover 230px}
-      /* The focus brings a poster to the front, right where it is. */
-      :is(.app-teaser,.app-slab):focus-visible{z-index:3;animation:none}
-      :is(.app-teaser,.app-slab):focus-visible::after{visibility:hidden}
-      .story-stage:has(:focus-visible){z-index:2}
     }
   }
 }
@@ -1241,8 +1319,8 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
   .app-teaser-section .tool-number{letter-spacing:.05em}
   .app-teaser .app-art{justify-content:flex-end;padding-right:13vw}
   .app-teaser kbd{--u:min(24cqw,46svh)}
-  .app-teaser .sound-silk{mask-image:linear-gradient(90deg,#0003 30%,#000 60%)}
-  .app-slab .app-art{inset:50% auto auto 50%;translate:-50% -50%;width:auto;height:max(100%,57.3vw);aspect-ratio:1.748} /* as the photograph: transitions.js looks for the board in it */
+  .app-teaser .sound-silk{mask-image:linear-gradient(90deg,transparent 40%,#000 62%)}
+  .app-slab .app-art{inset:50% auto auto 46%;translate:-50% -50%;width:auto;height:max(100%,62vw);aspect-ratio:1.748} /* as the photograph: transitions.js looks for the board in it */
   .app-slab :is(.teaser-copy,.text-cta){margin-left:auto}
   .app-slab .app-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(270deg,#0a0403e6,#0a0403b8 30%,transparent 50%)}
   .app-teaser-section .baseline{--ground:#072c2b;container-type:normal;align-items:center;min-height:var(--band)} /* no container: its rules for narrow prints do not apply */
@@ -1259,7 +1337,7 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
 .hero h1{font-size:31cqi}
 @media print{
   .secret i::before{content:none!important}
-  .baseline::before,.baseline::after{display:none!important}
+  :is(.baseline,.app-slab)::before,.baseline::after{display:none!important}
   :is(.deck,.forest,.game-art,.app-art,.baseline-art,.conversion-run,.ticket-art,.preview-chart){display:none!important}
   .hero{display:block}
   .panorama{display:block;min-height:0;margin:0 auto;padding-block:14pt 0}

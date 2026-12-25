@@ -202,8 +202,8 @@
     cue = setTimeout(() => serve('table'), 900);
   }
   sync();
-  new IntersectionObserver(([entry]) => {
-    const next = entry.isIntersecting && entry.intersectionRatio >= .15;
+  new IntersectionObserver(entries => {
+    const entry = entries.at(-1), next = entry.isIntersecting && entry.intersectionRatio >= .15;
     if (next !== inView) { inView = next; sync(); }
     most = entry.intersectionRatio >= .6 || entry.intersectionRect.height >= innerHeight*.6;
     expect();

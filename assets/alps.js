@@ -150,7 +150,7 @@ uniform vec3 sunColor, beacon, haze; // beacon and haze: the sun and the colour 
 uniform vec2 glow, veil;           // alpenglow and its lower edge; mist between two landscapes and its direction
 uniform vec3 rise;                 // where the sky comes out of the paper, and whether the summits stand in front of it
 uniform vec2 brink;                // right edge of the mist: where it thins out, where it ends
-uniform float time, fogged, bank, dew, aurora, flock, spark, grain, sharp, alive, loft; // loft: open sky above the print, on an upright screen
+uniform float time, fogged, bank, dew, aurora, flock, spark, grain, sharp, alive, loft; // loft: open sky above the print, on an upright screen. Below zero only the clouds give way
 float hash(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -249,11 +249,11 @@ void far(vec2 p, inout vec3 o, inout float w){
   if(aurora>.001){
     // Two curtains: a sharp lower hem, long rays that fade upwards from green to violet.
     for(int i=0;i<2;i++){
-      float n=float(i), x=q.x+n*417., hem=${print === prints.rail ? '56.' : '80.'}-loft*.62-n*34.+sin(x*.011+time*.47)*33.+sin(x*.022-time*.24)*17.+36.*sin(x*.006+time*.29);
-      float h=(hem-q.y)/((150.+n*50.)*(1.+loft*.0011));
+      float n=float(i), x=q.x+n*417., hem=${print === prints.rail ? '56.' : '80.'}-max(loft,0.)*.62-n*34.+sin(x*.011+time*.47)*33.+sin(x*.022-time*.24)*17.+36.*sin(x*.006+time*.29);
+      float h=(hem-q.y)/((150.+n*50.)*(1.+max(loft,0.)*.0011));
       if(h>0.&&h<1.6){
         float ray=.42+.58*noise(vec2(x*.034+sin(x*.011+time*.3)*2.,time*.42+n*9.))+.22*noise(vec2(x*.13,time*.8));
-        c+=mix(vec3(.16,.62,.5),vec3(.34,.24,.62),smoothstep(.12,.85,h))*smoothstep(0.,.1,h)*exp(-h*2.4)*(1.-smoothstep(1.,1.6,h))*ray*(.62-.3*n)*aurora*(1.+.5*min(1.,loft/400.))*(loft>0.?smoothstep(frame.y,frame.y+46.,p.y):1.)*clamp((q.x-540.+loft*2.)/260.,0.,1.);
+        c+=mix(vec3(.16,.62,.5),vec3(.34,.24,.62),smoothstep(.12,.85,h))*smoothstep(0.,.1,h)*exp(-h*2.4)*(1.-smoothstep(1.,1.6,h))*ray*(.62-.3*n)*aurora*(1.+.5*clamp(loft/400.,0.,1.))*(loft>0.?smoothstep(frame.y,frame.y+46.,p.y):1.)*clamp((q.x-540.+max(loft,0.)*2.)/260.,0.,1.);
       }
     }
   }
@@ -268,7 +268,7 @@ void far(vec2 p, inout vec3 o, inout float w){
   float d=distance(p+cam.xy*.03,sun.xy);
   c=mix(c,sunColor,.33*sun.w*(1.-smoothstep(sun.z*.9,sun.z*2.7,d)));
   c=mix(c,sunColor,clamp((sun.z-d)*res.x/frame.z+.5,0.,1.));
-  c=mix(c,${cloud},min(1.,texture2D(s_a,(m+vec2(-time*1.6,0.)+cam.xy*.03-b_a.xy)/b_a.zw).${'rgb'[ci]})*mix(${f3(aDay)},${f3(aNight)},light.x)*min(mix(1.,smoothstep(-70.,40.,q.y),min(1.,loft/200.)),smoothstep(.07,.18,(p.y-frame.y)/frame.w))); // none behind the lettering of the header
+  c=mix(c,${cloud},min(1.,texture2D(s_a,(m+vec2(-time*1.6,0.)+cam.xy*.03-b_a.xy)/b_a.zw).${'rgb'[ci]})*mix(${f3(aDay)},${f3(aNight)},light.x)*min(mix(1.,smoothstep(-70.,40.,q.y),min(1.,abs(loft)/200.)),smoothstep(.07,.18,(p.y-frame.y)/frame.w))); // none behind the lettering of the header
   ${birds ? `c=mix(c,${birds},min(1.,texture2D(s_a,(q+vec2(time*3.,time*.6)-b_a.xy)/b_a.zw).b));` : ''}
   if(flock>.001){
     // Seven birds in loose formation, wings as two bent strokes.
@@ -363,7 +363,7 @@ void main(){
     const gl = canvas.getContext('webgl', {alpha: false, antialias: false, depth: false, powerPreference: 'high-performance'});
     if (!gl) return null;
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    if (query !== 'alps' && /swiftshader|llvmpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) {
+    if (query !== 'alps' && /swiftshader|llvmpipe|softpipe|software|basic render/i.test(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '')) {
       gl.getExtension('WEBGL_lose_context')?.loseContext();
       return null;
     }
@@ -503,15 +503,16 @@ void main(){
     const {canvas} = comp;
     // t time of day, drawn towards sunset by dusk · x, y pointer · pan, lift, zoom owner's camera
     // fog, bank, dew: how much mist, its left edge, its lower edge · veil 0 clear, 1 covered, 2 cleared again
-    const at = {t: 0, dusk: 0, x: 0, y: 0, pan: 0, lift: 0, zoom: 0, fog: 1, bank: -400, dew: 1e4, veil: 0};
+    // near: how close the next landscape is
+    const at = {t: 0, dusk: 0, x: 0, y: 0, pan: 0, lift: 0, zoom: 0, fog: 1, bank: -400, dew: 1e4, veil: 0, near: 0};
     const glides = new Map(), goals = new Map();
-    let raf = 0, last = 0, clock = 0, speed = 0, until = 0, loop = false, side = 1, rise, frame = [0, 0, W, H], quality = 1, slow = 0, host, active = true, gone = false;
+    let raf = 0, last = 0, beat = 0, clock = 0, speed = 0, until = 0, loop = false, side = 1, rise, frame = [0, 0, W, H], quality = 1, slow = 0, host, active = true, gone = false;
 
     const cam = () => [at.x + at.pan, at.y + at.lift, at.zoom];
     const hour = () => at.t + (.5 - at.t) * at.dusk;
-    let heading;
-    // While the mist closes, the sun behind it travels to its place over the next landscape and takes on its colour.
-    const bound = of => { const a = of(comp.view, hour()); return heading && at.veil < 1 ? mix(a, of(heading, hour()), smooth(.5, 1, at.veil)) : a; };
+    let heading, held;
+    // While the mist closes, the sun behind it travels to its place over the next landscape and takes on its colour. There it waits for the picture.
+    const bound = of => heading ? mix(held.get(of), of(heading, hour()), smooth(.5, 1, at.near)) : of(comp.view, hour());
     function paint() {
       if (!comp.view || comp.lost) return;
       comp.draw({t: hour(), cam: cam(), time: clock, fog: at.fog, bank: at.bank, dew: at.dew, brink: at.brink, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', frame, rise, veil: [at.veil, side], beacon: bound(sunAt).slice(0, 3), tone: bound(shine), haze: at.veil ? bound(mist) : undefined, alive: clamp(speed * 1.6), loft: at.loft ?? 0});
@@ -527,7 +528,9 @@ void main(){
       let busy = false;
       // A picture that cannot keep up gets fewer pixels, then hands back to the still print. A 30 Hz display is fine.
       slow = last && gap > .046 && gap < .5 ? slow + 1 : Math.max(0, slow - .25);
-      last = now;
+      // The picture was held up for a moment: whatever is under way goes on from where it stood.
+      if (gap > .1 && beat < .05) for (const g of glides.values()) if (g.start) g.start += 1000 * (gap - dt);
+      last = now; beat = gap;
       if (slow > 14 && query !== 'alps') {
         slow = 0;
         quality *= .7;
@@ -543,7 +546,8 @@ void main(){
         g.start ??= now - 1000 * dt;
         const n = clamp((now - g.start) / g.ms);
         at[key] = g.from + (g.to - g.from) * g.curve(n);
-        if (n === 1) { glides.delete(key); g.done(true); }
+        if (n >= g.soon) g.done(true);
+        if (n === 1) glides.delete(key);
         busy = true;
       }
       for (const [key, [goal, rate, eps]] of goals) {
@@ -601,12 +605,12 @@ void main(){
         sizes.observe(el);
         fit();
       },
-      glide(key, to, ms, curve = ease.inOut) {
+      glide(key, to, ms, curve = ease.inOut, soon = 1) { // soon: the part of the way after which it counts as done
         glides.get(key)?.done(false);
         glides.delete(key);
         goals.delete(key);
         if (!(ms > 0)) { at[key] = to; wake(); return Promise.resolve(true); }
-        return new Promise(done => { glides.set(key, {from: at[key], to, ms, curve, done}); wake(); });
+        return new Promise(done => { glides.set(key, {from: at[key], to, ms, curve, soon, done}); wake(); });
       },
       follow(key, goal, rate = 6, eps = .004) {
         glides.get(key)?.done(false);
@@ -617,7 +621,11 @@ void main(){
       play(ms) { until = Math.max(until, performance.now() + ms); wake(); },
       set loop(value) { loop = value; until = 0; wake(); },
       set side(value) { side = value; },
-      set heading(value) { heading = value; },
+      set heading(value) {
+        held = value && new Map([sunAt, shine, mist].map(of => [of, bound(of)]));
+        heading = value;
+        at.near = 0;
+      },
       // Where a point of the print is now, in CSS pixels from the canvas corner, and how much larger it is.
       where(point, depth) {
         const [x, y, scale] = project(comp.view, depth, point, cam());
@@ -630,6 +638,7 @@ void main(){
       // For good: this machine is too slow for it.
       lose() { gone = true; cancelAnimationFrame(raf); raf = 0; onlost(); comp.dispose(); },
       dispose() {
+        gone = true; // the loss that follows is no news
         cancelAnimationFrame(raf);
         raf = 0;
         host = null;

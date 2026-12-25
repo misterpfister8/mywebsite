@@ -4,6 +4,7 @@ The engine never runs on a software renderer. Without a GPU only the checks of t
 """
 import argparse
 import base64
+import os
 import re
 import sys
 import time
@@ -11,6 +12,8 @@ import traceback
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--browser', choices=['chromium', 'firefox', 'webkit'], default='chromium')
@@ -38,7 +41,7 @@ window.ticks_ = (n) => new Promise((done) => { const step = () => (n-- > 0 ? raf
 const get = HTMLCanvasElement.prototype.getContext;
 HTMLCanvasElement.prototype.getContext = function (kind, ...more) {
   const context = get.call(this, kind, ...more);
-  if (kind === 'webgl2') window.engine_ = context;
+  if (kind === 'webgl2' && more[0]?.alpha === false) window.engine_ = context; // the tables, not the puzzle above them: which of the two starts first depends on where the page stands
   return context;
 };
 let hidden = false;
@@ -91,7 +94,7 @@ class Site:
         if script:
             context.add_init_script(script)
         page = context.new_page()
-        page.set_default_timeout(15000)
+        page.set_default_timeout(15000 * PATIENCE)
         page.asked = []
         page.on('request', lambda r: page.asked.append(r.url))
         # On a busy machine the browser skips the transition between two pages; that belongs to transitions.js
@@ -411,19 +414,68 @@ def photograph_and_live_scene_agree(site):
     page = site.open(HOME + '?gl=still')
     for width, height in ((1440, 900), (1920, 1080), (1024, 768), (900, 1000), (700, 900), (393, 852), (393, 660), (844, 390)):
         page.set_viewport_size({'width': width, 'height': height})
+        page.evaluate('ticks_(3)')  # the page first brings back what was in view: transitions.js
         for name in SHAPES:
             show(page, name)
             live(page, name)
             settle(page)
             shot, still = page.locator(f'[data-table={name}]').evaluate(f"""async (el) => {{
-              const small = {SMALL}, image = el.querySelector('img'), canvas = el.querySelector('canvas'), cut = document.createElement('canvas');
+              const small = {SMALL}, image = el.querySelector('img'), canvas = el.querySelector('canvas'), [box, cut] = [0, 0].map(() => document.createElement('canvas'));
               await image.decode();
-              const k = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight), w = image.naturalWidth * k, h = image.naturalHeight * k;
+              // The live picture of the wide tray reaches beyond its box, above and below: only the box counts
+              const {{width}} = canvas, height = Math.round(width * el.clientHeight / el.clientWidth);
+              Object.assign(box, {{width, height}}).getContext('2d').drawImage(canvas, 0, (height - canvas.height) / 2);
+              const k = Math.max(width / image.naturalWidth, height / image.naturalHeight), w = image.naturalWidth * k, h = image.naturalHeight * k;
               const [x, y] = getComputedStyle(image).objectPosition.split(' ').map((share) => parseFloat(share) / 100);
-              Object.assign(cut, {{width: canvas.width, height: canvas.height}}).getContext('2d').drawImage(image, (canvas.width - w) * x, (canvas.height - h) * y, w, h);
-              return [small(canvas), small(cut)];
+              Object.assign(cut, {{width, height}}).getContext('2d').drawImage(image, (width - w) * x, (height - h) * y, w, h);
+              return [small(box), small(cut)];
             }}""")
             assert apart(shot, still) < 2.2, (name, width, height, apart(shot, still))
+
+
+@check
+def the_lamp_is_on_when_the_tray_comes(site):
+    """Between the violet stage and the wooden one the light never goes out: the wood behind the tray is lit up to the upper edge of the sheet, by the
+    print as well. The live lamp comes from the left, ahead of the tray, and stands still where the photograph was taken."""
+    glow = """async (png) => {
+      const image = await createImageBitmap(new Blob([Uint8Array.from(atob(png), (c) => c.charCodeAt(0))])), {width, height} = image, pen = new OffscreenCanvas(width, height).getContext('2d');
+      pen.drawImage(image, 0, 0);
+      const {data} = pen.getImageData(0, 0, width, height), light = (x, y) => { const i = (y * width + x) * 4; return .299 * data[i] + .587 * data[i + 1] + .114 * data[i + 2]; };
+      const mean = (x0, x1, y0, y1) => { let sum = 0, n = 0; for (let y = y0; y < y1; y += 2) for (let x = x0; x < x1; x += 4) { sum += light(x, y); n++; } return sum / n; };
+      const columns = Array.from({length: 24}, (_, i) => mean(i * width / 24 | 0, (i + 1) * width / 24 | 0, 0, height)), all = columns.reduce((a, b) => a + b);
+      return {mean: mean(0, width, 0, height), rows: Math.min(...Array.from({length: height >> 3}, (_, i) => mean(0, width, i * 8, i * 8 + 8))), middle: columns.reduce((sum, v, i) => sum + v * (i + .5) / 24, 0) / all};
+    }"""
+    for path, size in ((HOME, (1440, 900)), (HOME, (1366, 1024)), (HOME + '?gl=off', (1440, 900))):
+        page = site.open(path, size=size)
+        slab = page.locator('.app-slab')
+        slab.scroll_into_view_if_needed()
+        if 'gl' not in path:
+            live(page, 'kiste')
+            played(page, 'kiste')
+        page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+        home, seen = page.evaluate("document.querySelector('.app-slab').getBoundingClientRect().top"), []
+        for top in (size[1] - 200, size[1] - 420, 330):
+            page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", home - top)
+            page.wait_for_timeout(300)
+            settle(page) if 'gl' not in path else page.wait_for_timeout(300)
+            assert abs(slab.bounding_box()['y'] - top) < 1, (path, size, top)
+            seen.append(page.evaluate(glow, base64.b64encode(page.screenshot(clip={'x': 0, 'y': top + 1, 'width': size[0], 'height': min(280, size[1] - top) - 1 if top > 330 else 200})).decode()))
+        assert all(s['rows'] > 14 for s in seen) and 28 < seen[2]['mean'] < 60, ('dark wood', path, size, seen)
+        if 'gl' not in path:
+            assert seen[0]['middle'] < seen[2]['middle'] - .03, ('the light comes from the left', size, seen)
+            # Seen from afar, left and reached in one jump: the lamp hangs in its place at once
+            page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", home - size[1] + 40)
+            settle(page)
+            page.evaluate("scrollTo({top: 0, behavior: 'instant'})")
+            page.wait_for_timeout(300)
+            page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", home)
+            page.wait_for_timeout(120)
+            strip = {'x': 0, 'y': 130, 'width': size[0], 'height': 100}
+            early = page.evaluate(glow, base64.b64encode(page.screenshot(clip=strip)).decode())['mean']
+            settle(page)
+            late = page.evaluate(glow, base64.b64encode(page.screenshot(clip=strip)).decode())['mean']
+            assert late > 30 and abs(late - early) < 2, ('the lamp after a jump', size, early, late)
+        page.context.close()
 
 
 @check
@@ -669,6 +721,46 @@ def lost_context(site):
 
 
 @check
+def the_puzzle_goes_first(site):
+    # The page still moves in while puzzle and tables are both wanted, as after the flight from the home page: the one in view starts first.
+    page = site.open(DE + '?gl=still', script=SPY + """
+      window.order_ = [];
+      addEventListener('DOMContentLoaded', () => {
+        new MutationObserver(() => { if (document.body.hasAttribute('data-lit')) order_.push('puzzle'); }).observe(document.body, {attributeFilter: ['data-lit']});
+        document.addEventListener('tablesopen', () => order_.push('tables'));
+        const until = performance.now() + 1500, move = () => { Motion.stir(); if (performance.now() < until) setTimeout(move, 50); }; move();
+      });""")
+    page.wait_for_function('order_.length === 2', timeout=30000 * PATIENCE)
+    assert page.evaluate('order_') == ['puzzle', 'tables'], 'the tables below the window start before the puzzle in it'
+
+
+@check
+def turned_at_the_last_table(site):
+    # The landscape below moves on for seconds after a turn. The table does not wait for that: its upright picture would lie stretched behind the words.
+    page = site.open(DE + '?gl=still', (820, 1180))
+    show(page, 'kiste'); live(page, 'kiste'); settle(page)
+    page.evaluate('setInterval(Motion.stir, 50)')
+    page.set_viewport_size({'width': 1180, 'height': 820}); page.evaluate('ticks_(4)'); page.wait_for_timeout(600)
+    size = page.locator('[data-table=kiste] canvas').evaluate('(el) => [el.width / el.height, el.clientWidth / el.clientHeight, el.clientWidth]')
+    assert size[2] == 1180 and abs(size[0] - size[1]) < .02, ('the picture of the upright window is stretched', size)
+
+
+@check
+def the_header_goes_with_the_table(site):
+    # Until the last table has its live picture it is of wood in every look. The header above it follows when that comes, also without the landscape below.
+    page = site.open(DE + '?gl=still', (1440, 900), reduced_motion='reduce')
+    page.evaluate("document.querySelector('.look-swatch[data-look=minimal]').click()")
+    over = "() => scrollBy({top: document.querySelector('.kiste-end').getBoundingClientRect().bottom - innerHeight * .6, behavior: 'instant'})"
+    page.evaluate(over); page.wait_for_timeout(400)
+    wall = "getComputedStyle(document.querySelector('.site-header')).getPropertyValue('--room-wall').trim()"
+    wood = page.evaluate(wall)
+    press(page, 'muehle'); page.wait_for_function('globalThis.Tables')
+    page.evaluate(over); page.locator('.kiste-end canvas').wait_for(); page.wait_for_timeout(500)
+    now, shade = page.evaluate(f"[{wall}, getComputedStyle(document.querySelector('.kiste-end')).getPropertyValue('--shade').trim()]")
+    assert wood != now and ''.join(now.split()) == f"rgb({','.join(shade.split())})", ('the header keeps the colour of the wood', wood, now, shade)
+
+
+@check
 def sleeps_when_nobody_looks(site):
     page = site.open(HOME + '?gl=still')
     show(page, 'kiste')
@@ -740,6 +832,14 @@ def keeps_its_size(site):
     w, h, a, b = size()
     assert a > x + 100 and abs(w / a - h / b) < .02 and w * h < 1.2e6 and (w > a * 1.9 or w * h > 1.1e6), size()
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    # The wide stage fills its sheet from edge to edge, also when only the sheet grows and the box of the tray does not
+    page = site.open(HOME)
+    show(page, 'kiste')
+    live(page, 'kiste')
+    for height in (1000, 1160, 760):
+        page.set_viewport_size({'width': 1440, 'height': height})
+        page.wait_for_function("""() => { const [sheet, picture] = ['.app-slab', '.app-slab canvas'].map((q) => document.querySelector(q).getBoundingClientRect());
+            return Math.abs(sheet.top - picture.top) < 1 && Math.abs(sheet.bottom - picture.bottom) < 1 && picture.width === innerWidth; }""", timeout=4000)
 
 
 # --- The key rack
@@ -863,7 +963,7 @@ def keys_move_once_by_themselves(site):
 
 @check
 def keys_keep_calm(site):
-    """Reduced motion: nothing starts by itself, nothing swings, and the button leads straight to the result."""
+    """Reduced motion: nothing starts by itself, nothing swings, the button leads straight to the result, and the example takes the keys along in hard cuts."""
     for path, label in ((HOME, 'Schlüssel umhängen'), (HOME_EN, 'Move the keys')):
         page = site.phone(path, reduced_motion='reduce')
         button = page.locator('[data-table=schluessel] .game-move')
@@ -878,10 +978,12 @@ def keys_keep_calm(site):
         before = picture(page, 'schluessel')
         stroke(page)
         page.evaluate("scrollBy({top: -60, behavior: 'instant'})")
-        page.locator('[data-conversion-run]').evaluate('(b) => b.click()')
-        page.wait_for_timeout(200)
-        settle(page)
         assert state(page, 'schluessel')['acts'] == 1 and picture(page, 'schluessel') == before
+        page.locator('[data-conversion-run]').evaluate('(b) => b.click()')
+        page.wait_for_function("(d => d.dataset.conversionStage === 'output' && d.dataset.conversionPlaying === 'false')(document.querySelector('[data-conversion-demo]'))")
+        settle(page)
+        now, off = state(page, 'schluessel'), apart(picture(page, 'schluessel'), before)  # dry friction: not to the last pixel
+        assert now['acts'] == 3 and now['turned'] and not now['moving'] and off < .6, (now, off)
 
 
 @check

@@ -3,15 +3,12 @@
   'use strict';
   const root = document.documentElement, order = { home: 0, grade: 1, sleep: 2, wisper: 3, kiste: 4, privacy: 5 };
   const $ = (s) => document.querySelector(s), rechner = (page) => page === 'grade' || page === 'sleep';
-  let clicked = null, undo = [];
+  let undo = [];
   // Chromium asks for this rule before it has evaluated the style sheets of a new page, and without it the transition is lost.
   document.head.append(Object.assign(document.createElement('style'), { textContent: '@view-transition { navigation: auto; }' }));
   // Smooth scrolling is for links within the page. Chromium would also roll all the way back to the old place on a return.
   root.style.scrollBehavior = 'auto';
   addEventListener('load', () => requestAnimationFrame(() => { root.style.scrollBehavior = ''; }), { once: true });
-  document.addEventListener('click', (e) => {
-    if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.button)) clicked = e.target.closest?.('a[href]');
-  }, true);
   const pageOf = (url) => {
     try {
       const { origin, pathname: p } = new URL(url, location.href);
@@ -53,13 +50,14 @@
     return move;
   }
   const LIDS = ['aloft', 'pale', 'dusk', 'evening', 'staged']; // what the header may lie on without a ground of its own: core.css
+  const PAINTS = ['--room-wall', '--room-ink', '--room-mark'], paintsOf = (header) => header?.matches('.in-room') ? PAINTS.map((paint) => header.style.getPropertyValue(paint)) : []; // the room it belongs to: vista.js
   // The header's pane of glass is part of the page's picture and lies below everything that travels, only its content has a
   // name. So a solid copy of the pane goes along in front of the travellers. Over a landscape there is none. It hangs in the
   // header itself: while Safari's toolbar comes back, nothing that is fixed or measured stands where the header does.
   function nameGround() {
     const header = $('.site-header'), r = header.getBoundingClientRect(), pane = document.createElement('i');
     if (r.bottom <= 0 || (innerWidth > 1100 && LIDS.some((lid) => root.classList.contains(lid)))) return;
-    const { backgroundColor: tint } = getComputedStyle(header);
+    const tint = paintsOf(header)[0] || getComputedStyle(header).backgroundColor;
     pane.className = 'site-header';
     pane.style.cssText = `position:absolute;inset:0 0 auto;height:${r.height}px;z-index:-1;background:linear-gradient(${tint},${tint}) var(--bg);backdrop-filter:none;transition:none`;
     header.append(pane); undo.push(() => pane.remove());
@@ -157,6 +155,21 @@
     stage.parentElement.dataset.ready = ''; // or kiste.js drops the board onto the page a second time
   }
   // Both snapshots follow the same corners, so that the photographed and the painted board stay on top of each other.
+  const seat = (part) => {
+    const { transform, transformOrigin, width, height } = getComputedStyle(root, `::view-transition-group(${part})`), [cx, cy] = transformOrigin.split(' ').map(parseFloat);
+    return { at: new DOMMatrix().translate(cx, cy).multiply(new DOMMatrix(transform)).translate(-cx, -cy), width: parseFloat(width), height: parseFloat(height) };
+  };
+  // The page of an app opens as a circle around the thing that flies there, and closes around its place on the way back. Both pages
+  // stay opaque: nothing dissolves, so no moment of it is grey.
+  function circle(back, [cx, cy], dy = 0) {
+    const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight + dy - cy));
+    const disc = (x, y, r) => `circle(${r}px at ${x}px ${y}px)`, hole = (x, y, r) => `path(evenodd, "M-9999 -9999H9999V9999H-9999ZM${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}A${r} ${r} 0 0 1 ${x - r} ${y}Z")`;
+    const open = (kind, part, at, shape) => {
+      const { x, y } = at.inverse().transformPoint({ x: cx, y: cy }), way = [0, far].map((r) => ({ clipPath: shape(x, y, r) }));
+      animate(`${kind}(${part})`, back ? way.reverse() : way, back ? { duration: 520, delay: 90, easing: 'cubic-bezier(.8, 0, .7, .34)' } : { duration: 520, delay: 0, easing: 'cubic-bezier(.3, .66, .2, 1)' });
+    };
+    return { disc, hole, open, whole: (kind, part) => animate(`${kind}(${part})`, [{ opacity: 1 }, { opacity: 1 }], { duration: 1, delay: 0, easing: 'linear' }) };
+  }
   function fly(back) {
     const part = (kind) => `::view-transition-${kind}(kiste-tool)`, preset = document.getAnimations().filter((a) => a.effect.pseudoElement?.endsWith('(kiste-tool)'));
     const target = $(back ? '[data-table] [data-transition-card=kiste]' : '.kiste-stage'), [leaves, arrives] = ['old', 'new'].map((kind) => preset.some((a) => a.effect.pseudoElement === part(kind)));
@@ -165,7 +178,6 @@
     const left = new DOMMatrix().translate(cx, cy).multiply(new DOMMatrix(transform)).translate(-cx, -cy), from = { x: left.e, y: left.f, width: parseFloat(width), height: parseFloat(height) };
     const to = arrives ? target.getBoundingClientRect() : from, { width: w, height: h } = back ? from : to;
     const play = (kind, frames, duration = 680) => animate(`${kind}(kiste-tool)`, frames, { duration });
-    for (const [kind, way] of [['old', [1, 0]], ['new', [0, 1]]]) animate(`${kind}(site-header)`, way.map((opacity) => ({ opacity, mixBlendMode: 'plus-lighter' })), { duration: 200 }); // dark words here, light ones there
     const hold = (style) => [style, style], spots = (box, shares) => shares.map(([u, v]) => [u * box.width, v * box.height]);
     // On its page the sun ends at the header.
     play('image-pair', hold({ clipPath: `inset(${$('.site-header').getBoundingClientRect().bottom - to.y}px -100vw -100vh)` }), 1);
@@ -173,10 +185,15 @@
     const landing = () => (back ? trayOf(target)?.corners.map((p) => p.map((v) => v * to.width / target.offsetWidth)) : spots(to, STAGE));
     let end = leaves && arrives && landing();
     if (!end) return;
+    const top = ['header-ground', 'site-header'].map((name) => [name, seat(name)]);
     preset.forEach((a) => a.cancel()); // a second animation of the opacity would tie the flight to the main thread
+    document.getAnimations().forEach((a) => { if (/\(root\)$|-(old|new|image-pair)\((header-ground|site-header)\)$/.test(a.effect.pseudoElement)) a.cancel(); });
     const steps = Array.from({ length: 31 }, (_, i) => i / 30), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
     const ease = (t) => (!back ? 1 - (1 - t ** 1.6) ** 4 : t < .5 ? 4 * t ** 3 : 1 - 4 * (1 - t) ** 3);
     const start = spots(from, back ? STAGE : TRAY).map(([x, y]) => { const p = left.transformPoint({ x, y }); return [p.x - to.x, p.y - to.y]; });
+    const mid = (quad) => [0, 1].map((k) => quad.reduce((sum, p) => sum + p[k] / 4, 0)), [mx, my] = mid(back ? end : start), { disc, hole, open, whole } = circle(back, [mx + to.x, my + to.y]);
+    animate('old(root)', hold({ opacity: 1, zIndex: back ? 1 : 0 }), { duration: 1 }); whole('new', 'root'); open(back ? 'old' : 'new', 'root', new DOMMatrix(), disc);
+    for (const [name, { at, width }] of top) if (width) { whole('old', name); whole('new', name); open('old', name, at, back ? disc : hole); open('new', name, at, back ? hole : disc); }
     const move = (kind, box, shares, opacity) => {
       const own = lay(spots(box, shares)).inverse(), way = () => steps.map((t) => ({ opacity: opacity(t), transform: `${lay(start.map((s, i) => s.map((v, k) => mix(v, end[i][k], ease(t))))).multiply(own)}` }));
       play(kind, hold({ width: `${box.width}px`, height: `${box.height}px` }), 1);
@@ -191,8 +208,9 @@
         requestAnimationFrame(wait);
       })();
     };
-    move('old', from, back ? STAGE : TRAY, (t) => 1 - smooth(...(back ? [.86, 1] : [.5, .7]), t));
-    if (!back) move('new', to, STAGE, (t) => smooth(.09, .24, t));
+    // One board gives way to the other within a frame or two: its last tile lies elsewhere, and a slow change would show it twice.
+    move('old', from, back ? STAGE : TRAY, (t) => 1 - smooth(...(back ? [.94, 1] : [.5, .7]), t));
+    if (!back) move('new', to, STAGE, (t) => smooth(.13, .17, t));
     // The sun rises behind the board once that has landed and sets before it leaves, together with the shadow. The window cuts it, so it must not travel.
     const sun = $('.kiste-sun')?.getBoundingClientRect(), x = sun ? sun.x + sun.width / 2 - to.x : .89 * w, y = sun ? sun.y + sun.height / 2 - to.y : .34 * h;
     const board = `M${BOARD.map(([u, v]) => `${u * w} ${v * h}`).join('L')}z`;
@@ -249,10 +267,6 @@
   document.addEventListener('DOMContentLoaded', () => { wrapKey(); setTimeout(() => { read = true; }); }, { once: true });
   function flyKey(back) {
     const parts = ['wisper-tool', 'wisper-silk', 'wisper-key'], words = ['wisper-name', 'wisper-words'], top = ['header-ground', 'site-header'], MS = 760;
-    const seat = (part) => {
-      const { transform, transformOrigin, width, height } = getComputedStyle(root, `::view-transition-group(${part})`), [cx, cy] = transformOrigin.split(' ').map(parseFloat);
-      return { at: new DOMMatrix().translate(cx, cy).multiply(new DOMMatrix(transform)).translate(-cx, -cy), width: parseFloat(width), height: parseFloat(height) };
-    };
     const old = Object.fromEntries([...parts, ...words, ...top, 'wisper-cap'].map((part) => [part, seat(part)]));
     if (!old['wisper-cap'].width) return; // the key was not on screen
     const play = (kind, part, frames, duration = 1, delay = 0, easing = 'linear') => animate(`${kind}(${part})`, frames, { duration, delay, easing });
@@ -284,12 +298,7 @@
       const put = ({ x, y }) => new DOMMatrix().translate(x, y), mid = (quad) => [0, 1].map((k) => quad.reduce((sum, p) => sum + p[k] / 4, 0)), mix = (a, b, t) => a + (b - a) * t, smooth = (a, b, t) => { const k = Math.min(1, Math.max(0, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
       play('new', 'wisper-tool', hold({ ...size(tool), transform: `${put(tool)}`, opacity: 1 })); play('new', 'root', hold({ opacity: 1 }));
       // At home the ground below the key is a picture of its own in front of the page: it gets a hole where the circle is
-      const [cx, cy] = mid(back ? to : from), far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight + dy - cy));
-      const disc = (x, y, r) => `circle(${r}px at ${x}px ${y}px)`, hole = (x, y, r) => `path(evenodd, "M-9999 -9999H9999V9999H-9999ZM${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}A${r} ${r} 0 0 1 ${x - r} ${y}Z")`;
-      const open = (kind, part, at, shape) => {
-        const { x, y } = at.inverse().transformPoint({ x: cx, y: cy }), way = [0, far].map((r) => ({ clipPath: shape(x, y, r) }));
-        if (back) play(kind, part, way.reverse(), 520, 90, 'cubic-bezier(.8, 0, .7, .34)'); else play(kind, part, way, 520, 0, 'cubic-bezier(.3, .66, .2, 1)');
-      };
+      const { disc, hole, open } = circle(back, mid(back ? to : from), dy);
       open(back ? 'old' : 'new', 'root', new DOMMatrix(), disc);
       open('old', 'wisper-tool', old['wisper-tool'].at, back ? disc : hole); open('new', 'wisper-tool', put(tool), back ? hole : disc);
       if (back) words.forEach((part) => open('old', part, old[part].at, disc));
@@ -366,13 +375,12 @@
       if (rechner(from) && rechner(to)) name($('[data-transition-target]'), `${to}-tool`); // one instrument turns into the other
       freeze();
     }
-    clicked = null;
   });
   // Safari shows a page you return to before it has gone back to where you left it, and a flight would land in the wrong
   // place. So every page notes that place itself.
   const NOTE = 'mp.places.v1', places = () => { try { return JSON.parse(sessionStorage.getItem(NOTE)) || {}; } catch { return {}; } };
   let returned = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
-  addEventListener('pagehide', () => { try { sessionStorage.setItem(NOTE, JSON.stringify({ ...places(), [location.pathname]: [Math.round(scrollY), ...LIDS.filter((lid) => root.classList.contains(lid))] })); } catch {} });
+  addEventListener('pagehide', () => { try { sessionStorage.setItem(NOTE, JSON.stringify({ ...places(), [location.pathname]: [Math.round(scrollY), ...LIDS.filter((lid) => root.classList.contains(lid)), paintsOf($('.site-header'))] })); } catch {} });
   addEventListener('pageshow', (e) => { if (e.persisted) { returned = true; wakeUp(); } });
   addEventListener('pagereveal', (e) => {
     quiet(e.viewTransition);
@@ -382,6 +390,8 @@
     if (left && !scrollY) scrollTo({ top: left, behavior: 'instant' });
     // The header looks at once as it did there. The scripts that watch what passes below it take over from here.
     if (left) for (const lid of LIDS) root.classList.toggle(lid, lids.includes(lid));
+    const paints = left && lids.find(Array.isArray), header = $('.site-header');
+    if (paints?.length && header) { header.classList.add('in-room'); PAINTS.forEach((paint, i) => header.style.setProperty(paint, paints[i])); }
     const vt = e.viewTransition, url = cameFrom(), from = pageOf(url), to = pageOf(location.href), twin = isTwin(url);
     if (!vt || !prepare(vt, from, to, twin)) return;
     root.classList.add('vt-arrival');
@@ -395,4 +405,53 @@
     const done = () => { root.classList.replace('vt-arrival', 'vt-arrived'); restore(); };
     vt.finished.then(done, done);
   });
+
+  // A turned phone or a window of another width changes every height of the page, and the same number of pixels is somewhere else. What the
+  // reader has in front of them stays there: a stage at the upper edge, of anything else the point a little above the middle.
+  const PLACE = ':is(section, article, .panel, .app-teaser, .app-slab, .site-footer, main > *):not(.fits-viewport)', EYE = .45; // not the result that runs along
+  let width = 0, held = null, since = 0, resting;
+  // Not in the <head>: there the page has no scrollbar yet, which takes its width from it on Windows.
+  document.addEventListener('DOMContentLoaded', () => { width = root.clientWidth; });
+  function hold() {
+    if (root.clientWidth !== width) return; // already turned, but not reported yet: the browser has cut the page to its new length
+    since = performance.now();
+    if ($('dialog[open]')) return;
+    const el = scrollY > 60 && document.elementFromPoint(innerWidth / 2, innerHeight * EYE)?.closest(PLACE), box = el && el.getBoundingClientRect();
+    held = el ? { el, top: Math.abs(box.top) < innerHeight * .12 ? box.top : null, share: (innerHeight * EYE - box.top) / box.height } : null;
+  }
+  function keep() {
+    const { el, top, share } = held, { position, animation } = el.style;
+    Object.assign(el.style, { position: 'static', animation: 'none' }); // where it lies in the page, also while it sticks to the window
+    const box = el.getBoundingClientRect(), y = box.top + scrollY;
+    Object.assign(el.style, { position, animation });
+    const place = top === null ? y + share * box.height - innerHeight * EYE : y - top;
+    scrollTo({ top: Math.min(place, root.scrollHeight - innerHeight), behavior: 'instant' }); // while it turns, an iPhone goes past the end as well
+    const lid = document.elementFromPoint(innerWidth / 2, innerHeight * EYE)?.closest('main > *'); // on a wide window the stage before may still lie on top
+    if (lid && !lid.contains(el) && lid.compareDocumentPosition(el) & 4) scrollBy({ top: lid.getBoundingClientRect().bottom, behavior: 'instant' });
+  }
+  addEventListener('scroll', () => {
+    if (performance.now() - since > 200) hold(); // also on the way: a phone is turned while the page still coasts
+    clearTimeout(resting); resting = setTimeout(hold, 160);
+  }, { passive: true });
+  addEventListener('resize', () => {
+    if (root.clientWidth === width) return;
+    width = root.clientWidth; clearTimeout(resting);
+    if (held) keep();
+  });
+
+  // Safari leaves a field that a script has chosen (a new row) behind the keyboard of an iPhone, now and then also one that was tapped.
+  // Once the keyboard stands and nothing scrolls, the page moves by what is missing. A finger that scrolls ends this.
+  const view = window.visualViewport;
+  let until = 0, settled;
+  const raise = (height) => {
+    if (view.height !== height) { settle(); return; } // the keyboard is still on its way
+    const field = document.activeElement, low = field.getBoundingClientRect().bottom + scrollY - view.pageTop + 16 - view.height;
+    if (view.height < innerHeight - 150 && view.scale === 1 && field.matches('main input') && low > 0) scrollBy({ top: low, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  };
+  const settle = () => { clearTimeout(settled); if (performance.now() < until) settled = setTimeout(raise, 180, view.height); };
+  if (view) {
+    document.addEventListener('focusin', () => { until = performance.now() + 1500; settle(); });
+    addEventListener('touchmove', () => { until = 0; }, { passive: true });
+    for (const type of ['resize', 'scroll']) view.addEventListener(type, settle);
+  }
 })();

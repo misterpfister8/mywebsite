@@ -2,11 +2,14 @@
 import argparse
 import base64
 import json
+import os
 import re
 import sys
 import traceback
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--browser', choices=['chromium', 'firefox', 'webkit'], default='chromium')
@@ -39,7 +42,7 @@ class Site:
         if script:
             context.add_init_script(script)
         page = context.new_page()
-        page.set_default_timeout(6000)
+        page.set_default_timeout(6000 * PATIENCE)
         page.on('pageerror', lambda e: self.errors.append(f'{path}: {e}'))
         page.on('console', lambda m: m.type == 'error' and self.errors.append(f'{path}: {m.text}'))
         page.on('requestfailed', lambda r: self.errors.append(f'{path}: {r.url}'))
@@ -143,8 +146,9 @@ def first_screen(site):
                 assert sizes[3] >= 1.08 * sizes[0] - .1, ('the lines of the title keep their distance', where, sizes)
         for width, height in ((568, 320), (667, 375), (740, 360), (844, 390)):  # a phone held sideways: the board fits next to the title
             page.set_viewport_size({'width': width, 'height': height})
-            title, board = page.evaluate("() => ['h1', '.kiste-board'].map(name => document.querySelector(name).getBoundingClientRect().toJSON())")
+            title, board, looks, button = page.evaluate("() => ['h1', '.kiste-board', '.board-looks', '.kiste-foot .button'].map(name => document.querySelector(name).getBoundingClientRect().toJSON())")
             assert board['bottom'] <= height + 2 and title['right'] <= board['left'] and page.evaluate('document.documentElement.scrollWidth') <= width, (path, width, height, title, board)
+            assert button['right'] <= looks['left'] or button['top'] >= looks['bottom'] or button['bottom'] <= looks['top'], (path, width, height, 'the button stands clear of the switch', button, looks)
         page.set_viewport_size({'width': 1440, 'height': 900})
         assert page.locator('.kiste-stage').evaluate('el => el.clientWidth') >= 590
 
@@ -675,6 +679,7 @@ def paper(site):
     for path in PAGES:
         page = site.open(path)
         page.emulate_media(media='print')
+        page.evaluate("dispatchEvent(new Event('resize'))")  # the cards measure themselves again while they are hidden: no error (site.close)
         assert page.locator('.skip-link, .kiste-play, .look-swatch').evaluate_all('els => els.every(el => !el.getClientRects().length)'), path
         assert page.locator('main .reveal').evaluate_all("els => els.every(el => getComputedStyle(el).clipPath === 'none')"), path
         for card in page.locator('.kiste-game, .kiste-look').all():  # texts from top to bottom, dark on the bare sheet
@@ -765,17 +770,69 @@ def ending_alive(site):
     assert page.evaluate('contexts_.size') == 1 and page.locator('.kiste-end canvas').count() == 1, 'one engine for all six tables'
     page.locator('.kiste-end .game-art').click(position={'x': 200, 'y': 200})
     page.wait_for_function('Tables.stats.tables.kiste.acts === 2 && !Tables.stats.tables.kiste.moving', timeout=30000)
-    for look in LOOKS:
+    for look, size in [(look, (1440, 900)) for look in LOOKS] + [('minimal', (3440, 1440))]:  # on a very wide window the words stand over the end of the tray and its shadow
+        page.set_viewport_size({'width': size[0], 'height': size[1]})
         page.locator(f'.board-looks [data-look={look}]').evaluate('el => el.click()')
         page.wait_for_function("(look) => document.body.dataset.look === look && !document.documentElement.matches('.look-vt')", arg=look)
+        page.evaluate("document.querySelector('.kiste-end').scrollIntoView({block: 'end', behavior: 'instant'})")
         page.wait_for_timeout(500)
         lines = page.evaluate(LINES)
         page.add_style_tag(content='.kiste-facts { visibility: hidden; }')
         ratios = page.evaluate(BEHIND, [base64.b64encode(page.screenshot()).decode(), lines])
         page.evaluate("document.querySelector('head style:last-of-type').remove()")
-        assert len(ratios) >= 8 and min(ratios) >= 4.5, (look, 'the promises can be read on the picture', ratios)
+        assert len(ratios) >= 8 and min(ratios) >= 4.5, (look, size, 'the promises can be read on the picture', ratios)
     page.mouse.move(5, 5)
     assert rests(page, 1500), 'at rest the tray asks for no frame'
+
+
+@check
+def table_edge(site):
+    """The table does not stop at a cut: it ends in its front edge and lies over the last landscape, which goes on below it at full strength. From 1101px on the
+    landscape stands still while the table lifts off. The header stays with the table until the edge has passed, then it goes with the sky: never paper in between.
+    At the end of the page the landscape has the window for itself."""
+    where = """() => { const [table, land, foot, bar] = ['.kiste-end', '.terminus', '.site-footer', '.site-header'].map(q => document.querySelector(q).getBoundingClientRect()), style = document.documentElement.className;
+        const nose = parseFloat(getComputedStyle(document.querySelector('.kiste-end'), '::after').height) || 0, room = document.querySelector('.site-header').matches('.in-room');
+        return {nose, room, style, edge: table.bottom + nose, land: land.top, foot: foot.top, end: foot.bottom, bar: bar.bottom, on: document.elementFromPoint(innerWidth / 3, table.bottom + nose / 2)?.className,
+            mask: getComputedStyle(document.querySelector('.terminus')).maskImage, wall: getComputedStyle(document.querySelector('.site-header')).getPropertyValue('--room-wall')}; }"""
+    lift = "y => scrollBy({top: document.querySelector('.kiste-end').getBoundingClientRect().bottom - y, behavior: 'instant'})"
+    for path, size, options in ((DE, (1440, 900), {}), (EN, (1024, 768), {}), (DE, (768, 1024), {}), (EN, (393, 852), {}), (DE, (1440, 900), {'reduced_motion': 'reduce'})):
+        page, seen = site.open(path + '?gl=off', size, **options), []
+        for share in (.8, .4):
+            page.evaluate(lift, size[1] * share)
+            page.wait_for_timeout(250)
+            now = page.evaluate(where)
+            assert now['on'] == 'kiste-end' and 14 <= now['nose'] <= 24 and now['foot'] < now['edge'] - 50 and now['mask'] == 'none', ('the edge lies over the landscape', path, size, now)
+            seen.append(now['land'])
+        stands = size[0] > 1100 and not options and page.evaluate("CSS.supports('animation-timeline: view()')")
+        assert abs(seen[0] - seen[1] - (0 if stands else size[1] * .4)) < 2, ('the landscape stands while the table lifts off', path, size, options, seen)
+        page.evaluate("scrollTo({top: 1e6, behavior: 'instant'})")
+        now = page.evaluate(where)
+        assert now['edge'] <= now['bar'] + .5 and abs(now['end'] - size[1]) < 1, ('the landscape fills the window', path, size, now)
+    # By night the still print is enough for the evening, by day it takes the live picture
+    page = site.open(DE + '?gl=off')
+    page.locator('.theme-toggle').click()
+    for y in range(140, 0, -20):
+        page.evaluate(lift, y)
+        page.wait_for_timeout(330)
+        now = page.evaluate(where)
+        assert re.search(r'\b(staged|evening)\b', now['style']) and ('evening' in now['style']) == (now['edge'] <= now['bar'] + 1), ('no paper between table and evening', y, now)
+    page, walls = site.phone(DE + '?gl=off'), []
+    page.evaluate("document.querySelector('.terminus').classList.add('live')")  # as if it were drawn: only then the sun sets
+    for y in (200, 100, 60, 0):
+        page.evaluate(lift, y)
+        page.wait_for_timeout(700)
+        now = page.evaluate(where)
+        assert now['room'], ('the header keeps its colour', y, now)
+        walls.append(now['wall'])
+    assert walls[0] == walls[1] != walls[3] == 'rgb(117, 88, 122)', ('from the table into the dusk', walls)
+    # The print shows wood in every look: without the engine the room around it, its edge and the header stay of wood too
+    page = site.open(DE + '?gl=off')
+    page.locator('.board-looks [data-look=minimal]').click()
+    page.wait_for_function("document.body.dataset.look === 'minimal'")
+    page.evaluate(lift, 400)
+    page.wait_for_timeout(500)
+    rooms = page.evaluate("['.kiste-end', '.site-header'].map(q => getComputedStyle(document.querySelector(q)).getPropertyValue('--room-wall')).concat(getComputedStyle(document.querySelector('.kiste-facts strong')).color)")
+    assert rooms == ['rgb(10, 4, 3)', 'rgb(10, 4, 3)', 'rgb(255, 247, 238)'], ('one table of wood', rooms)
 
 
 @check

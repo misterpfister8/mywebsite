@@ -93,13 +93,16 @@
   }
   globalThis.LabFigure = {
     lines, step, get version() { return version; },
-    // The first look: four grades average 5.25, the slider adds a fifth
-    enter() { const r = reading.grade; if (calm.matches || lines[0].to || r.x !== r.t) return; Object.assign(r, {x: 100 * base.sum / base.weight, k: 34, c: 10}); turn(); },
+    // The first look: four grades average 5.25, the slider adds a fifth. The number goes back while nobody sees it and counts when the glass opens.
+    hold() { const r = reading.grade; if (calm.matches || lines[0].to || r.x !== r.t) return; r.x = 100 * base.sum / base.weight; print(); },
+    enter() { const r = reading.grade; if (r.x === r.t) return; Object.assign(r, {k: 34, c: 10}); turn(); },
   };
   doc.addEventListener('visibilitychange', () => { if (doc.hidden && turning) { cancelAnimationFrame(raf); raf = 0; settle(); } });
 
   const write = (selector, value) => { for (const el of all(selector)) el.textContent = value; };
   const polar = (degrees, radius) => { const a = degrees * Math.PI / 180; return [Math.sin(a) * radius, -Math.cos(a) * radius].map(v => v.toFixed(3)); };
+  // The photograph of the glass shows one form at one value
+  const pictured = () => visual.toggleAttribute('data-pictured', panel.dataset.selection === 'grade' && grade.value === grade.defaultValue);
   function sync() {
     const next = Number(grade.value), length = Number(sleep.value), average = (base.sum + next) / (base.weight + 1);
     const night = M.sleepPlan('wake', '07:00', Math.floor(length / 60), length % 60, 10), result = M.round(average, .01).toFixed(2);
@@ -111,7 +114,7 @@
     reading.grade.t = Math.round(result * 100);
     reading.sleep.t = reading.sleep.x + modulo(night.bed - reading.sleep.x + 720, 1440) - 720; // the short way round, also past midnight
     for (const r of Object.values(reading)) Object.assign(r, {k: 230, c: 26});
-    turn();
+    turn(); pictured();
 
     // The drawn instruments show the same sample while no picture of the engine is there.
     const drawn = name => part => visual.querySelector(`.glass-fallback [data-form=${name}] ${part}`), scale = drawn('grade'), ring = drawn('sleep');
@@ -123,7 +126,7 @@
   function selection() {
     const name = panel.dataset.selection;
     for (const el of all('[data-demo-panel], [data-demo-note]')) el.hidden = (el.dataset.demoPanel || el.dataset.demoNote) !== name;
-    show(name);
+    show(name); pictured();
   }
   function appearance() {
     const side = Number(light.value);
@@ -147,6 +150,10 @@
   material.addEventListener('change', appearance); palette.addEventListener('change', appearance); light.addEventListener('input', appearance);
   $('[data-look-reset]').addEventListener('click', () => { material.value = 'default'; palette.value = 'original'; light.value = '0'; appearance(); });
   look.addEventListener('keydown', event => { if (event.key === 'Escape') { look.open = false; look.querySelector('summary').focus(); } });
+  // A tap elsewhere puts the panel away; scrolling, and turning the figure to see the new look, leave it open.
+  let pressed = null;
+  document.addEventListener('pointerdown', event => { pressed = event.target; });
+  document.addEventListener('pointerup', () => { if (look.open && !look.contains(pressed) && !visual.contains(pressed)) look.open = false; });
   const availability = () => { look.hidden = !globalThis.HeroGL || visual.dataset.glassTier === 'fallback'; };
   new MutationObserver(availability).observe(visual, {attributes: true, attributeFilter: ['data-glass-tier']});
   panel.addEventListener('benchselect', selection);

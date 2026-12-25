@@ -11,12 +11,12 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <!-- GitHub Pages serves this file for every unknown path, so all URLs are root-absolute. Both languages are in it;
        lost.js chooses one before the first paint, without scripts it stays German. -->
-  <script src="/assets/lost.js?v=flug-8"></script>
-  <script src="/assets/theme.js?v=flug-9"></script>
-  <script src="/assets/finder.js?v=flug-8" defer></script>
-  <script src="/assets/motion.js?v=flug-8" defer></script>
-  <script src="/assets/vista.js?v=flug-8" data-engine="/assets/alps.js?v=flug-8" defer></script>
-  <link rel="stylesheet" href="/assets/core.css?v=flug-8">
+  <script src="/assets/lost.js?v=flug-10"></script>
+  <script src="/assets/theme.js?v=flug-10"></script>
+  <script src="/assets/finder.js?v=flug-10" defer></script>
+  <script src="/assets/motion.js?v=flug-10" defer></script>
+  <script src="/assets/vista.js?v=flug-10" data-engine="/assets/alps.js?v=flug-10" defer></script>
+  <link rel="stylesheet" href="/assets/core.css?v=flug-10">
   <style>
     html:not([lang=en]) [data-l=en], html[lang=en] [data-l=de] { display: none; }
     body { display: flex; flex-direction: column; min-height: 100svh; }
@@ -30,8 +30,8 @@
     .board-top { display: flex; gap: 20px; padding-block: 12px 10px; color: var(--muted); font: 500 12.5px/20px var(--font-mono); }
     html:not([lang=en]) .board-top :first-child, html[lang=en] .board-top span:last-of-type { color: #FAF6EB; }
     .board-top time { margin-left: auto; color: #FAF6EB; }
-    .board-now { --lines: 1; --cell: 28px; margin-bottom: 12px; font: 600 24px/1.3 var(--font-display); overflow-wrap: anywhere; }
-    .board-now canvas { display: block; width: 100%; height: 46px; }
+    .board-now { --cell: 28px; margin-bottom: 12px; font: 600 24px/1.3 var(--font-display); overflow-wrap: anywhere; }
+    .board-now canvas { display: block; width: 100%; height: 87px; }
     html:not(.js) .board-now canvas { display: none; }
     html.js .board-now span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .halt { color: #FF997E; }
@@ -59,7 +59,6 @@
     [data-tone=kiste] { --tone: #FFCF8A; --wash: #3E301D; }
     [data-tone=game] { --tone: #B9E04A; --wash: #1F3826; }
     @media (min-width: 901px) { .board ul { grid: repeat(3, auto) / auto-flow 1fr; column-gap: 32px; } }
-    @media (max-width: 1199px) { .board-now { --lines: 2; } .board-now canvas { height: 87px; } }
     /* Wide windows: one poster on one screen. The board hangs in front of the mountains, the viaduct stands on the lower edge of the window. */
     @media (min-width: 1101px) {
       body { position: relative; min-height: max(100svh, 860px); }
@@ -84,7 +83,7 @@
     }
   </style>
 </head>
-<body class="tool-page">
+<body class="tool-page lost-page">
   <a href="#main" class="skip-link" data-l="de">Zum Inhalt springen</a>
   <a href="#main" class="skip-link" data-l="en">Skip to content</a>
   <header class="site-header">
@@ -119,20 +118,20 @@
         <p class="board-top" aria-hidden="true"><span>Abfahrt</span><span>Départ</span><span>Partenza</span><span>Departures</span><time></time></p>
         <p class="board-now"><span class="asked">Diese Adresse</span> <span class="halt" data-l="de">hält hier nicht</span><span class="halt" data-l="en">does not stop here</span><canvas aria-hidden="true"></canvas></p>
         <ul data-l="de">
-          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01"></i><span class="to">Notenrechner</span><span class="via">Schnitt und Zielnote</span></a></li>
-          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02"></i><span class="to">Schlafrechner</span><span class="via">Bett- und Aufstehzeit</span></a></li>
-          <li><a href="/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03"></i><span class="to">SpasstoCSV</span><span class="via">Passwörter umziehen</span></a></li>
-          <li><a href="/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04"></i><span class="to">Wisperpfister</span><span class="via">Diktier-App, demnächst</span></a></li>
-          <li><a href="/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05"></i><span class="to">Spielchischte</span><span class="via">21 Spiele, demnächst</span></a></li>
-          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06"></i><span class="to">Baseline</span><span class="via">Browserspiel</span></a></li>
+          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01" aria-hidden="true"></i><span class="to">Notenrechner</span><span class="via">Schnitt und Zielnote</span></a></li>
+          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02" aria-hidden="true"></i><span class="to">Schlafrechner</span><span class="via">Bett- und Aufstehzeit</span></a></li>
+          <li><a href="/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03" aria-hidden="true"></i><span class="to">SpasstoCSV</span><span class="via">Passwörter umziehen</span></a></li>
+          <li><a href="/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04" aria-hidden="true"></i><span class="to">Wisperpfister</span><span class="via">Diktier-App, demnächst</span></a></li>
+          <li><a href="/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05" aria-hidden="true"></i><span class="to">Spielchischte</span><span class="via">21 Spiele, demnächst</span></a></li>
+          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06" aria-hidden="true"></i><span class="to">Baseline</span><span class="via">Browserspiel</span></a></li>
         </ul>
         <ul data-l="en">
-          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01"></i><span class="to">Grade calculator</span><span class="via">In German</span></a></li>
-          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02"></i><span class="to">Sleep calculator</span><span class="via">In German</span></a></li>
-          <li><a href="/en/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03"></i><span class="to">SpasstoCSV</span><span class="via">Move your passwords</span></a></li>
-          <li><a href="/en/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04"></i><span class="to">Wisperpfister</span><span class="via">Dictation app, coming soon</span></a></li>
-          <li><a href="/en/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05"></i><span class="to">Spielchischte</span><span class="via">21 games, coming soon</span></a></li>
-          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06"></i><span class="to">Baseline</span><span class="via">Browser game, in German</span></a></li>
+          <li><a href="/sechserrechner/" data-tone="grade" data-words="note schnitt grade sechs average"><i data-no="01" aria-hidden="true"></i><span class="to">Grade calculator</span><span class="via">In German</span></a></li>
+          <li><a href="/sleepcalculator/" data-tone="sleep" data-words="schlaf sleep bett bed wecker"><i data-no="02" aria-hidden="true"></i><span class="to">Sleep calculator</span><span class="via">In German</span></a></li>
+          <li><a href="/en/#format-demo" data-tone="data" data-words="spass csv passw"><i data-no="03" aria-hidden="true"></i><span class="to">SpasstoCSV</span><span class="via">Move your passwords</span></a></li>
+          <li><a href="/en/wisperpfister/" data-tone="wisper" data-words="wisp whisp dikt dict"><i data-no="04" aria-hidden="true"></i><span class="to">Wisperpfister</span><span class="via">Dictation app, coming soon</span></a></li>
+          <li><a href="/en/spielchischte/" data-tone="kiste" data-words="spiel kiste pfisterk game"><i data-no="05" aria-hidden="true"></i><span class="to">Spielchischte</span><span class="via">21 games, coming soon</span></a></li>
+          <li><a href="https://misterpfister.net/baseline-tennis/" data-tone="game" data-words="baseline tennis tisch table ping"><i data-no="06" aria-hidden="true"></i><span class="to">Baseline</span><span class="via">Browser game, in German</span></a></li>
         </ul>
       </div>
     </div>
@@ -145,5 +144,6 @@
       <a href="https://github.com/misterpfister8" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
     </div>
   </footer>
+  <script>/* Safari does not let deferred scripts wait for the stylesheets. This one waits, and they come after it. */</script>
 </body>
 </html>

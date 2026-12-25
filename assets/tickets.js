@@ -5,6 +5,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const HOLES = 11, STEP = 1 / 120, SLOP = 6;
   const UNITS = { x: 'px', y: 'px', turn: 'deg', lift: '', give: 'deg' };
+  const hints = new Map();
   for (const card of document.querySelectorAll('.tool-card')) {
     const stub = card.querySelector('.ticket-stub');
     // A spring for everything that moves: where the stub is, how far it turns and lifts, how much the ticket gives
@@ -63,6 +64,7 @@
     });
     stub.addEventListener('pointermove', e => {
       if (e.pointerId !== grab?.id || grab.own === false) return;
+      if (!e.buttons) { grab = null; return; } // let go outside the stub, before it held the pointer
       grab.dx = e.clientX - grab.x; grab.dy = e.clientY - grab.y;
       if (grab.reach || Math.hypot(grab.dx, grab.dy) < SLOP) return;
       // It gives on the side of the finger and turns around the other end; from the middle the direction decides.
@@ -101,5 +103,26 @@
     for (const type of ['pointerup', 'pointercancel']) stub.addEventListener(type, drop);
     card.addEventListener('click', e => { if (swallow && e.isTrusted) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
     addEventListener('pagehide', whole);
+    // One corner comes loose, as far as the first holes, and springs back.
+    hints.set(stub, () => {
+      if (grab || frame || calm.matches || card.matches('.torn')) return;
+      card.style.setProperty('--side', 1); pivot(0, 0); card.classList.add('pulled');
+      tune(150, 13, turn, lift, y, give);
+      turn.to = 3.8; lift.to = .85; y.to = 2; give.to = -.3;
+      last = performance.now(); frame = requestAnimationFrame(tick);
+      setTimeout(() => { if (!grab) for (const spring of Object.values(parts)) spring.to = 0; }, 300);
+    });
+  }
+  // Under a mouse the stub answers. A thumb learns it once, from the first ticket whose stub comes to rest in the middle of the window.
+  if (matchMedia('(hover: none)').matches && hints.size) {
+    let timer = 0, resting = null;
+    const wait = () => { clearTimeout(timer); if (resting) timer = setTimeout(() => { hints.get(resting)(); done(); }, 500); };
+    const eye = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) { if (isIntersecting) resting = target; else if (resting === target) resting = null; }
+      wait();
+    }, { rootMargin: '-25% 0px' });
+    const done = () => { clearTimeout(timer); eye.disconnect(); removeEventListener('scroll', wait); for (const stub of hints.keys()) stub.removeEventListener('pointerdown', done); };
+    addEventListener('scroll', wait, { passive: true });
+    for (const stub of hints.keys()) { eye.observe(stub); stub.addEventListener('pointerdown', done); }
   }
 })();
