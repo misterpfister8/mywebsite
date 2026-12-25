@@ -486,6 +486,13 @@ def seams(browser, errors):
                     (args.output / f'seam-{address.strip("/")}-{i}{name}.png').write_bytes(picture)
                 fields = apart(*pair)
                 check(fields < 60, f'The {what} in {fields} fields' + (f', their light: {[lab.evaluate(LIGHT, base64.b64encode(p).decode()) for p in pair]}' if fields >= 60 else ''))
+    # Before the engine starts, and wherever it cannot run, the cloth is a photograph on black. Of that only the light may be seen on the way.
+    page = pages['wisperpfister/']; page.goto(base + '?gl=off')
+    page.locator('.app-teaser').evaluate(BRING); until(page, f"{CLOTH}.includes('url')"); page.wait_for_timeout(1500)
+    before = at_rest(page)
+    page.locator('.app-teaser').first.evaluate('e => e.click()'); page.wait_for_url(base + 'wisperpfister/', wait_until='commit')
+    after = held(page, False)
+    check(after and apart(before, after[0]) < 60, f'The photograph of the cloth keeps its ground on the way to wisperpfister/: {after and apart(before, after[0])} fields')
     for page in (lab, *pages.values()):
         page.context.close()
 

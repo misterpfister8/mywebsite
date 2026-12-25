@@ -21,6 +21,7 @@ args = parser.parse_args()
 base = args.base_url.rstrip('/') + '/'
 args.output.mkdir(parents=True, exist_ok=True)
 PATIENCE = float(os.environ.get('PATIENCE', 3 if os.environ.get('CI') else 1))  # GitHub's machines are slow and draw without a graphics card
+expect.set_options(timeout=5000 * PATIENCE)
 
 COUNT = """
 window.frames_ = 0;
@@ -427,7 +428,7 @@ def status_bar(visit):
     page = visit.open(script=IPHONE, **HAND)
     page.wait_for_function(LIVE, timeout=60000 * PATIENCE)
     colour = lambda selector: page.evaluate(COLOUR, selector)
-    jump = lambda y: (page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", y), page.wait_for_timeout(700))
+    jump = lambda y: (page.evaluate("y => scrollTo({top: y, behavior: 'instant'})", y), page.wait_for_timeout(700 * PATIENCE))
     paper = {'light': [250, 246, 235], 'dark': [16, 30, 49]}
     def toggle():
         theme = page.evaluate("document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'")
@@ -463,10 +464,10 @@ def status_bar(visit):
             jump(99999)
     check(page.evaluate("!document.querySelector('body > .bar') || getComputedStyle(document.querySelector('body > .bar')).maskImage.includes('rgba(0, 0, 0, 0)')"), 'Nobody sees the strip')
     page.locator('.find-trigger').evaluate('el => el.click()')
-    page.wait_for_timeout(900)
+    page.wait_for_timeout(900 * PATIENCE)
     under = [.42 * a + .58 * b for a, b in zip([117, 88, 122] if theme == 'light' else paper[theme], [4, 16, 28])]
     check(near(colour('.finder > .bar'), under), 'The search dims the clock like the header', colour('.finder > .bar'), under)
-    page.keyboard.press('Escape'); page.wait_for_timeout(400)
+    page.keyboard.press('Escape'); page.wait_for_timeout(400 * PATIENCE)
     check(page.locator('.finder > .bar').count() == 0, 'The strip of the search goes with it')
     # The toolbar takes the ground of whatever poster lies on top at the foot of the window, down and up again, and none beside the posters
     top, end = page.evaluate("['.project-story', '#hintergrund'].map(s => document.querySelector(s).getBoundingClientRect().top + scrollY - innerHeight)")

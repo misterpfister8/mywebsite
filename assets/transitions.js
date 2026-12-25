@@ -250,13 +250,14 @@
     if (own) name($('.wisper-stage'), inView($('.wisper-stage'), .3) ? 'wisper-tool' : 'none');
     if (!inView(key, .3)) return;
     wrapKey();
-    name(own ? key : key.parentElement, 'wisper-key'); name($(own ? '.wisper-demo .sound-silk' : '.app-teaser .sound-silk'), 'wisper-silk');
+    const silk = $(own ? '.wisper-demo .sound-silk' : '.app-teaser .sound-silk');
+    name(own ? key : key.parentElement, 'wisper-key'); name(silk, 'wisper-silk');
     if (own) { name($('.tool-intro'), 'wisper-name'); name(own, 'wisper-words'); }
     else if ($('.app-teaser').style.viewTransitionName) document.querySelectorAll('.app-teaser :is(.tool-number, h3, p, .text-cta)').forEach((el, i) => name(el, `teaser-${i}`)); // on phones they stand below the picture
     if (!outgoing) return;
-    // A marker is laid onto the top of the key: its matrix is all that the next page gets to know.
+    // A marker is laid onto the top of the key: its matrix is all that the next page gets to know, and by its width whether the silk is still the photograph on black (home.css).
     const mark = document.createElement('i');
-    mark.style.cssText = `position:fixed;top:0;left:0;width:1px;height:1px;transform-origin:0 0;transform:${lay(capOf())}`;
+    mark.style.cssText = `position:fixed;top:0;left:0;width:${own || silk.dataset.silk && !silk.getAnimations().length ? 1 : 2}px;height:1px;transform-origin:0 0;transform:${lay(capOf())}`;
     document.body.append(mark); undo.push(() => mark.remove());
     name(mark, 'wisper-cap');
   }
@@ -281,6 +282,8 @@
       play('old', part, hold({ ...size(old[part]), transform: `${old[part].at}` }));
       play('new', part, hold({ opacity: 0 }));
     }
+    const print = old['wisper-cap'].width > 1; // only its light may be seen, as on the page
+    if (print) play('group', 'wisper-silk', hold({ mixBlendMode: 'screen' }));
     const show = [{ opacity: 0 }, { opacity: 1 }], hide = [{ opacity: 1 }, { opacity: 0 }], soft = 'cubic-bezier(.16, 1, .3, 1)';
     play('old', 'root', hold({ opacity: 1, zIndex: back ? 1 : 0 })); play('new', 'root', hold({ opacity: 0 }));
     for (const part of top) { play('old', part, hold({ opacity: 1 })); play('new', part, hold({ opacity: 0 })); }
@@ -314,7 +317,7 @@
       // The photographed silk stays until the living one hangs in the same place.
       let drawn = false;
       play('new', 'wisper-silk', hold({ ...size(silk), transform: `${put(silk)}` }));
-      const begin = performance.now(), dissolve = () => { if (drawn || over()) return; drawn = true; play('old', 'wisper-silk', hide.map((f) => ({ ...f, mixBlendMode: 'plus-lighter' })), 140); play('new', 'wisper-silk', show.map((f) => ({ ...f, mixBlendMode: 'plus-lighter' })), 140); };
+      const begin = performance.now(), dissolve = () => { if (drawn || over()) return; drawn = true; play('old', 'wisper-silk', hide.map((f) => ({ ...f, mixBlendMode: 'plus-lighter' })), 140); play('new', 'wisper-silk', show.map((f) => ({ ...f, mixBlendMode: 'plus-lighter' })), 140); if (print) play('group', 'wisper-silk', [{ mixBlendMode: 'screen' }, { mixBlendMode: 'normal' }], 140, 0, 'step-end'); };
       setTimeout(dissolve, MS - 160);
       const { at, width, height } = old['wisper-silk'];
       globalThis.KeyTrip = { silk: { x: at.e - dx, y: at.f - dy, width, height }, key: a[0] - dx, end: begin + MS, spot: (time) => { const [x, y] = spot(Math.min(1, (time - begin) / MS)); return [x - dx, y - dy]; }, drawn: dissolve };

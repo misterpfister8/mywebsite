@@ -588,7 +588,11 @@ def slow_devices(site):
         full = page.evaluate('pictures.at(-1).view[2] * 2 * document.querySelector(".kiste-stage").clientWidth * Math.min(2.5, Math.max(1.5, devicePixelRatio))')
         while page.evaluate('pictures.length') < 100:
             page.locator('[data-kiste-shuffle]').click()
-            page.wait_for_function(PICTURED, polling=50, timeout=40000 * PATIENCE)  # not on frames: every frame moves the clock, and a shuffle needs up to 170 of them
+            for _ in range(int(40000 * PATIENCE / 50)):  # not on frames: every frame moves the clock, and a shuffle needs up to 170 of them
+                if page.evaluate(PICTURED): break
+                page.wait_for_timeout(50)
+            else:
+                raise AssertionError((name, 'the shuffle does not end', page.evaluate("[pictures.length, performance.now(), document.hidden, scrollY, document.querySelector('[data-kiste-status]').textContent, ...[...document.querySelectorAll('.kiste-tile')].map(t => t.ariaLabel.match(/\\d/g).join('') + ' ' + t.style.getPropertyValue('--x') + ' ' + t.style.getPropertyValue('--y'))]")))
         assert abs(page.evaluate('board.width') - full * share) < 3, (name, page.evaluate('board.width'), full * share)
 
 

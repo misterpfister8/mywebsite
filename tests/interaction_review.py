@@ -235,7 +235,7 @@ with sync_playwright() as pw:
                 assert moving_width * moving_height <= 5e5, f'Moving phone frames keep a small budget: {moving_width}x{moving_height}'
             seen.add((p.locator('.hero-visual').get_attribute('data-glass-form'), p.locator('.lab-figure.on').get_attribute('data-figure'), p.locator('[data-workbench]').get_attribute('data-selection')))
         assert seen == {('sleep',) * 3}, f'Object, number and switch stay on the choice of the visitor while the page scrolls: {seen}'
-        stopped, gap = frames_stop(p, 1200)
+        stopped, gap = frames_stop(p, int(1200 * PATIENCE))
         assert stopped and p.evaluate(STATE) == 'idle', f'Band frames stop after scrolling ({gap} ms)'
         assert p.evaluate('HeroGL.stats.backing[0] * HeroGL.stats.backing[1]') <= 1.1e6
         band_stats, band_css = p.evaluate('HeroGL.stats'), p.locator('.glass-stage').bounding_box()

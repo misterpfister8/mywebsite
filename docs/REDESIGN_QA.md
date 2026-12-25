@@ -77,13 +77,12 @@ Jobs. Dort fehlt eine GPU: `alps_review.py` rechnet die Landschaften mit
 
 ### Beobachtete Prüfungen
 
-Lokal auf macOS (Apple Silicon) am Stand `49b5309`: 30 Läufe, alle bestanden. Danach kamen nur
-noch diese Dokumentation und eine Prüfung: `wisper_review.py` hatte auf der ausgelasteten
-Maschine einen Zähler zu spät gelesen, der Lauf bestand in drei Wiederholungen.
+Lokal auf macOS (Apple Silicon) am Stand `cf4b33a`: 30 Läufe, alle bestanden. Danach kamen nur
+noch diese Dokumentation und mehr Geduld in zwei Teilen von `alps_review.py`.
 
 - `math.test.js`: 40 820 Vergleiche.
 - `browser`: 1606 Prüfungen in Chromium, 1583 in WebKit.
-- `showcase` 847 und 840, `lab` 719 und 710, `meta` 640 und 580, `wisper` 252 und
+- `showcase` 847 und 840, `lab` 719 und 710, `meta` 641 und 580, `wisper` 252 und
   240, `grades` je 54 Fälle, `sleep` 37 und 33, `kiste` 32 und 31, `tables` 28 und 27
   (jeweils Chromium und WebKit).
 - `persistence`, `interaction` und `compatibility` (13 Adressen) in beiden Browsern.
@@ -140,6 +139,9 @@ Acht von neun Funden hielten stand und sind behoben.
 - **Landschaftspfeil kurz vor dem Live-Bild:** Traf der Druck der nächsten Landschaft
   erst nach der Übernahme ein, warf er das Canvas aus der Seite, und bis zum Neuladen
   blieb das Papier leer. Der Fehler war älter als diese Runde.
+- **Klick auf Wisperpfister, solange die Seide noch ein Foto ist** (langsamer Start, keine
+  Grafikkarte): Das Foto liegt auf Schwarz und stand im Übergang als schwarzer Kasten
+  vor dem violetten Grund. GitHubs Rechner ohne Grafikkarte hat das gefunden.
 - **Letzter Tisch der Spielchischte gedreht:** Das hochkant gerechnete Bild lag vier bis
   sechs Sekunden gestreckt hinter den Wörtern.
 - **Handy am Seitenende gedreht:** Der Merker für die Leseposition hielt in WebKit
