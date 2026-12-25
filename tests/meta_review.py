@@ -404,6 +404,11 @@ APART = '''async sources => {
   for (let y = 0; y < a.height; y++) for (let x = 0; x < wide * 20; x++) if (y >= 80 || x >= 440 && x < 920) for (let i = 0; i < 3; i++) sums[(Math.floor(y / 20) * wide + Math.floor(x / 20)) * 3 + i] += a.data[(y * a.width + x) * 4 + i] - b.data[(y * a.width + x) * 4 + i];
   let fields = 0; for (let i = 0; i < sums.length; i += 3) fields += Math.max(...sums.subarray(i, i + 3).map(Math.abs)) > 40 * 400; return fields;
 }'''
+# How light a picture is: tells which of two lacks something
+LIGHT = '''async src => { const i = Object.assign(new Image(), {src: 'data:image/png;base64,' + src}); await i.decode();
+  const pen = Object.assign(document.createElement('canvas'), {width: i.width, height: i.height}).getContext('2d'); pen.drawImage(i, 0, 0);
+  const data = pen.getImageData(0, 0, i.width, i.height).data; let sum = 0; for (let k = 0; k < data.length; k++) if (k % 4 < 3) sum += data[k]; return Math.round(sum / data.length * 40) / 30; }'''
+CLOTH = "getComputedStyle(document.querySelector('.app-teaser .sound-silk'), '::before').backgroundImage"
 
 
 def seams(browser, errors):
@@ -456,6 +461,9 @@ def seams(browser, errors):
         lab.wait_for_timeout(1500)
         for address, link in todo.items():
             page = pages[address]
+            if address == 'wisperpfister/' and until(page, f"{CLOTH}.includes('url')"):  # a busy machine shows the photograph of the cloth late
+                page.evaluate(f"() => {{ const print = new Image(); print.src = {CLOTH}.match(/url\\(\"(.+?)\"/)[1]; return print.decode(); }}")
+                page.wait_for_timeout(300)
             pairs[address] = [at_rest(page)]
             page.locator(link).first.evaluate('e => e.click()')
             page.wait_for_url(base + address, wait_until='commit')
@@ -477,7 +485,7 @@ def seams(browser, errors):
                 for picture, name in zip(pair, 'ab'):
                     (args.output / f'seam-{address.strip("/")}-{i}{name}.png').write_bytes(picture)
                 fields = apart(*pair)
-                check(fields < 60, f'The {what} in {fields} fields')
+                check(fields < 60, f'The {what} in {fields} fields' + (f', their light: {[lab.evaluate(LIGHT, base64.b64encode(p).decode()) for p in pair]}' if fields >= 60 else ''))
     for page in (lab, *pages.values()):
         page.context.close()
 

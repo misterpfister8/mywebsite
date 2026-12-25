@@ -1262,7 +1262,7 @@ html[data-theme=light] .sun-tip i{border-color:#12293a8c}
   :is(.game-art,.app-slab .app-art) img{object-position:50% 0}
   :is(.game-art,.app-art)::after{content:"";position:absolute;inset:auto 0 0;height:calc(var(--dip) * 2.4);pointer-events:none;background:linear-gradient(transparent,var(--ground) 74%)}
   :is(.story-copy,.teaser-copy,.app-teaser-section .text-cta){margin-inline:var(--edge)}
-  :is(.story-copy h2,.teaser-copy h3){font-size:clamp(48px,min(16.4vw,11.6svh),136px)}
+  :is(.story-copy h2,.teaser-copy h3){margin-right:-12px;font-size:clamp(48px,min(16.4vw,11.6svh),136px)} /* room for wider fonts, as below: a name does not break */
   .game-move{top:8px;bottom:auto} /* above the rail, where no key ever hangs */
   .app-teaser .app-art{padding-bottom:var(--dip)}
   .app-teaser kbd{--u:min(33cqw,21svh)}

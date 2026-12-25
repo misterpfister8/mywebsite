@@ -77,14 +77,13 @@ Jobs. Dort fehlt eine GPU: `alps_review.py` rechnet die Landschaften mit
 
 ### Beobachtete Prüfungen
 
-Lokal auf macOS (Apple Silicon) am Stand `d93bf7d`: 30 Läufe, alle bestanden. Danach kam
-nur noch diese Dokumentation. Drei Läufe waren auf der ausgelasteten Maschine zuerst rot
-(zweimal eine Zeitgrenze, einmal der gedrückte Zustand eines Billetts) und bestanden in der
-vollständigen Wiederholung.
+Lokal auf macOS (Apple Silicon) am Stand `49b5309`: 30 Läufe, alle bestanden. Danach kamen nur
+noch diese Dokumentation und eine Prüfung: `wisper_review.py` hatte auf der ausgelasteten
+Maschine einen Zähler zu spät gelesen, der Lauf bestand in drei Wiederholungen.
 
 - `math.test.js`: 40 820 Vergleiche.
 - `browser`: 1606 Prüfungen in Chromium, 1583 in WebKit.
-- `showcase` 839 und 832, `lab` 719 und 710, `meta` 640 und 580, `wisper` 252 und
+- `showcase` 847 und 840, `lab` 719 und 710, `meta` 640 und 580, `wisper` 252 und
   240, `grades` je 54 Fälle, `sleep` 37 und 33, `kiste` 32 und 31, `tables` 28 und 27
   (jeweils Chromium und WebKit).
 - `persistence`, `interaction` und `compatibility` (13 Adressen) in beiden Browsern.
@@ -97,7 +96,11 @@ vollständigen Wiederholung.
   durchläuft alle sechs Jobs. In der ersten Runde waren drei Läufe rot. Echte Fehler
   darunter: Mit den breiteren Ersatzschriften lief die Spielchischte über den Rand,
   im Satz von Wisperpfister kreuzten sich Wörter, und im Schlafrechner brach bei
-  320 px ein Titel um. Der Rest lag an Prüfungen, die eine schnelle Maschine oder die
+  320 px ein Titel um. In der letzten Runde kam derselbe Grund nochmals vor: «Spielchischte.»
+  füllte seine Spalte in Apples Schrift auf ein Pixel genau, in jeder breiteren fiel der
+  Punkt auf eine eigene Zeile, und auf dem Handy brachen beide App-Namen mitten im Wort.
+  Jetzt haben sie Platz für Schriften bis zur Breite von Arial; `kiste_review.py` und
+  `showcase_review.py` prüfen das auf jeder Maschine. Der Rest lag an Prüfungen, die eine schnelle Maschine oder die
   Schweizer Zeitzone voraussetzten.
 
 Vor der letzten Veröffentlichung lasen drei unabhängige Prüfer die Änderungen dieser

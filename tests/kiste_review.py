@@ -151,6 +151,13 @@ def first_screen(site):
             assert button['right'] <= looks['left'] or button['top'] >= looks['bottom'] or button['bottom'] <= looks['top'], (path, width, height, 'the button stands clear of the switch', button, looks)
         page.set_viewport_size({'width': 1440, 'height': 900})
         assert page.locator('.kiste-stage').evaluate('el => el.clientWidth') >= 590
+        # Segoe, Roboto and Arial run wider than Apple's font: the name keeps its full stop on the line and stays clear of the board
+        page.add_style_tag(content='h1 { font-family: Arial, "Liberation Sans", sans-serif !important; }')
+        for width, height in wide + tablets + phones + [(568, 320), (844, 390)]:
+            page.set_viewport_size({'width': width, 'height': height})
+            rows, right, edge, over = page.evaluate("""() => { const words = document.createRange(); words.selectNodeContents(document.querySelector('h1').firstChild);
+                return [words.getClientRects().length, words.getBoundingClientRect().right, document.querySelector('.kiste-board').getBoundingClientRect().left, document.documentElement.scrollWidth - innerWidth]; }""")
+            assert rows == 1 and over <= 0 and (height > width or right <= edge), ('the name stays whole in a wide font', path, width, height, rows, right, edge, over)
 
 
 @check
@@ -581,7 +588,7 @@ def slow_devices(site):
         full = page.evaluate('pictures.at(-1).view[2] * 2 * document.querySelector(".kiste-stage").clientWidth * Math.min(2.5, Math.max(1.5, devicePixelRatio))')
         while page.evaluate('pictures.length') < 100:
             page.locator('[data-kiste-shuffle]').click()
-            page.wait_for_function(PICTURED, polling=50)  # not on frames: every frame moves the clock
+            page.wait_for_function(PICTURED, polling=50, timeout=40000 * PATIENCE)  # not on frames: every frame moves the clock, and a shuffle needs up to 170 of them
         assert abs(page.evaluate('board.width') - full * share) < 3, (name, page.evaluate('board.width'), full * share)
 
 

@@ -379,10 +379,10 @@ def details(browser):
                 check(abs(found[0] - wanted) < .1 and found[1] < 1.1 and found[2], f'/{path} at {width}px: {kind} at {wanted}px, no line broken: {found}')
                 if kind == 'csv': high = found[3]
                 else: check(abs(found[3] - high) <= 3, f'/{path} at {width}px: the form keeps its height: {high} {found[3]}')
-        page.add_style_tag(content='.app-slab h3{font-family:Arial,"Liberation Sans",sans-serif!important}')  # wider than the fonts of all systems
-        for width in (901, 1024, 1101, 1280, 1440, 2560):
+        page.add_style_tag(content=':is(.app-teaser,.app-slab) h3{font-family:Arial,"Liberation Sans",sans-serif!important}')  # wider than the fonts of all systems
+        for width in (320, 360, 393, 430, 901, 1024, 1101, 1280, 1440, 2560):
             page.set_viewport_size({'width': width, 'height': 800}); page.wait_for_timeout(120)
-            check(page.evaluate(lines, '.app-slab h3') == [1] and page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'/{path} at {width}px: the name of the app stays in one piece in Arial, too')
+            check(page.evaluate(lines, ':is(.app-teaser, .app-slab) h3') == [1, 1] and page.evaluate('document.documentElement.scrollWidth <= innerWidth'), f'/{path} at {width}px: the names of the apps stay in one piece in Arial, too')
     context.close()
     context = browser.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='no-preference', locale='de-CH'); page = context.new_page(); watch(page)
     page.goto(BASE + '?gl=off', wait_until='networkidle')

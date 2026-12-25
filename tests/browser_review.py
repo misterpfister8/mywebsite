@@ -59,9 +59,10 @@ ASSET_VERSIONS = {
     **dict.fromkeys(('kiste-gl.js', 'tool-storage.js', 'weather.js', 'workbench.js'), 'flug-8'),
     **dict.fromkeys(('alps.js', 'baseline.css', 'baseline.js', 'conversion.css', 'conversion.js', 'core.css',
                      'finder.js', 'flight.js', 'grades.css', 'grades.js', 'hero-demo.css', 'hero-demo.js',
-                     'hero-gl.js', 'home.css', 'kiste.css', 'kiste.js', 'lost.js', 'motion.js', 'panorama.js',
-                     'silk.js', 'sleep.css', 'sleep.js', 'tables.js', 'theme.js', 'tickets.js', 'tool-math.js',
-                     'transitions.js', 'vista.js', 'wisper.css', 'wisper.js'), 'flug-10'),
+                     'hero-gl.js', 'kiste.js', 'lost.js', 'motion.js', 'panorama.js', 'silk.js', 'sleep.css',
+                     'sleep.js', 'tables.js', 'theme.js', 'tickets.js', 'tool-math.js', 'transitions.js', 'vista.js',
+                     'wisper.css', 'wisper.js'), 'flug-10'),
+    **dict.fromkeys(('home.css', 'kiste.css'), 'flug-11'),
 }
 
 
@@ -1215,7 +1216,7 @@ def turning(r):
             before = p.evaluate(eye); size(across); turned = found(p, before); size(upright); back = found(p, before)
             r.check(before == turned == back, f'Turning {upright[0]}x{upright[1]} at {part:.0%} keeps the place: {before}, {turned}, {back}')
         # The page still coasts when the phone turns: what counts is where it is, not where the scroll began.
-        size(upright); p.evaluate("y => new Promise(done => { scrollTo({top: y, behavior: 'instant'}); setTimeout(done, 600); })", end * .2)
+        size(upright); p.evaluate("y => new Promise(done => { scrollTo({top: y, behavior: 'instant'}); setTimeout(() => setTimeout(done, 300), 300); })", end * .2)
         p.evaluate("y => scrollTo({top: y, behavior: 'instant'})", end * .65); r.frames()
         before = p.evaluate(eye); size(across); turned = found(p, before)
         r.check(before == turned, f'Turning {upright[0]}x{upright[1]} in the middle of a scroll keeps the place: {before}, {turned}')

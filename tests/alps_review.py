@@ -614,7 +614,7 @@ def hand_overs(visit):
         page.context.close()
     # Whoever comes back to the middle of the flight sees the print first. The camera glides from there to its place, it does not leap.
     page = visit.open(viewport=dict(width=1100, height=700))
-    page.wait_for_function(LIVE, timeout=60000 * PATIENCE); page.evaluate("scrollTo({top: 500, behavior: 'instant'})"); page.wait_for_timeout(1500)
+    page.wait_for_function(LIVE, timeout=60000 * PATIENCE); page.evaluate("scrollTo({top: 500, behavior: 'instant'})"); page.wait_for_timeout(1500); settle(page)
     size = "document.querySelector('.landscape .scenery:last-child .vehicle').getBoundingClientRect().height"
     there = page.evaluate(size)
     page.context.add_init_script(f"new MutationObserver((_, eye) => {{ if (document.documentElement.classList.contains('live-alps')) {{ eye.disconnect(); requestAnimationFrame(() => {{ window.first = {size}; }}); }} }}).observe(document, {{attributes: true, subtree: true, attributeFilter: ['class']}})")
